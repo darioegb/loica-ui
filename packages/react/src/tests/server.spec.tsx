@@ -18,6 +18,8 @@ import {
   Avatar,
   AvatarGroup,
   Badge,
+  Board,
+  BoardZone,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -240,6 +242,20 @@ const entries: Entry[] = [
     ),
   ],
   ['Badge', () => <Badge>New</Badge>],
+  [
+    'Board',
+    () => (
+      <Board
+        areas={['todo done']}
+        aria-label="Tasks"
+        defaultValue={[{ id: '1', text: 'Write the guide', zone: 'todo' }]}
+      >
+        <BoardZone label="To do" name="todo" />
+        <BoardZone label="Done" name="done" />
+      </Board>
+    ),
+    ['Board', 'BoardZone'],
+  ],
   [
     'Breadcrumb',
     () => (

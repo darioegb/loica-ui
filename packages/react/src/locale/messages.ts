@@ -1,4 +1,5 @@
 import type { AvatarGroupLabels, AvatarLabels } from '../components/presentation/avatar'
+import type { BoardLabels } from '../components/interaction/board'
 import type { BreadcrumbLabels } from '../components/navigation/breadcrumb'
 import type { CarouselLabels } from '../components/utility/carousel'
 import type { ChipLabels } from '../components/presentation/chip'
@@ -31,6 +32,7 @@ export interface SingleLabel {
 export interface MessageMap {
   avatar: AvatarLabels
   avatarGroup: Pick<AvatarGroupLabels, 'overflow'>
+  board: BoardLabels
   breadcrumb: BreadcrumbLabels
   carousel: CarouselLabels
   chip: ChipLabels

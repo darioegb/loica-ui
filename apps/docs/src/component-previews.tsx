@@ -12,6 +12,8 @@ import {
   Autocomplete,
   Avatar,
   Badge,
+  Board,
+  boardTemplates,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -158,6 +160,20 @@ const previews: Record<string, ReactNode> = {
       <Badge variant="subtle">Paid</Badge>
       <Badge variant="outline">Overdue</Badge>
     </div>
+  ),
+  Board: (
+    <Board
+      {...boardTemplates.kanban}
+      aria-label="Tasks"
+      defaultValue={[
+        { color: 'warning', id: '1', text: 'Write', zone: 'todo' },
+        { color: 'info', id: '2', text: 'Review', zone: 'doing' },
+        { color: 'success', id: '3', text: 'Ship', zone: 'done' },
+      ]}
+      minColumnWidth="4rem"
+      size="sm"
+      style={{ width: '14rem' }}
+    />
   ),
   Breadcrumb: (
     <Breadcrumb aria-label="Path">

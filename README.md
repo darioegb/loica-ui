@@ -82,6 +82,7 @@ import '@loica-ui/react/css/input.css'
 | Autocomplete | [Autocomplete](https://darioegb.github.io/loica-ui/?path=/docs/components-autocomplete--docs) |
 | Avatar | [Avatar](https://darioegb.github.io/loica-ui/?path=/docs/components-avatar--docs) |
 | Badge | [Badge](https://darioegb.github.io/loica-ui/?path=/docs/components-badge--docs) |
+| Board | [Board](https://darioegb.github.io/loica-ui/?path=/docs/components-board--docs) |
 | Breadcrumb | [Breadcrumb](https://darioegb.github.io/loica-ui/?path=/docs/components-breadcrumb--docs) |
 | Button | [Button](https://darioegb.github.io/loica-ui/?path=/docs/components-button--docs) |
 | Card | [Card](https://darioegb.github.io/loica-ui/?path=/docs/components-card--docs) |

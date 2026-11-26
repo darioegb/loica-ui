@@ -14,6 +14,25 @@ const rejections = {
 export const it: LocaleMessages = {
   avatar: { away: 'Assente', busy: 'Occupato', offline: 'Offline', online: 'Online' },
   avatarGroup: { overflow: (hidden) => `altri ${number(hidden)}` },
+  board: {
+    addNote: (zone) => `Aggiungi una nota a ${zone}`,
+    cancelled: (zone) => `Spostamento annullato. La nota resta in ${zone}.`,
+    colors: 'Colore',
+    deleteNote: 'Elimina nota',
+    deleted: (note) => `Nota eliminata: ${note}`,
+    dropped: (zone, position, total) =>
+      `Rilasciata in ${zone}, posizione ${number(position)} di ${number(total)}.`,
+    editNote: 'Modifica nota',
+    emptyNote: 'Nota vuota',
+    instructions:
+      'Premi Spazio per prendere la nota, Invio per modificarla e Canc per eliminarla. Mentre è presa, le frecce la spostano, Spazio la rilascia ed Esc annulla.',
+    moveNote: (note) => `Sposta nota: ${note}`,
+    moved: (zone, position, total) => `${zone}, posizione ${number(position)} di ${number(total)}.`,
+    notePlaceholder: 'Scrivi una nota',
+    pickedUp: (zone, position, total) =>
+      `Nota presa, posizione ${number(position)} di ${number(total)} in ${zone}. Usa le frecce per spostarla, Spazio per rilasciarla ed Esc per annullare.`,
+    saveNote: 'Salva nota',
+  },
   breadcrumb: { breadcrumb: 'Percorso di navigazione' },
   carousel: {
     dot: (index, count) => `Diapositiva ${number(index + 1)} di ${number(count)}`,

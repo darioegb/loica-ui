@@ -1,0 +1,5 @@
+export { Board, type BoardOwnProps, type BoardProps } from './board'
+export type { BoardEditorProps, BoardLabels, BoardVariant } from './board-context'
+export type { BoardNote } from './board-grid'
+export { boardTemplates, type BoardTemplate, type BoardZoneDefinition } from './board-templates'
+export { BoardZone, type BoardZoneOwnProps, type BoardZoneProps } from './board-zone'

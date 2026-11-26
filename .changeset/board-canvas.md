@@ -1,0 +1,5 @@
+---
+'@loica-ui/react': minor
+---
+
+Add `Board`, a board split in fixed zones where people stick notes, for methods such as the Business Model Canvas, the Lean Canvas, the Empathy Map, a SWOT analysis or a Kanban. The zones are laid out with `grid-template-areas` (`areas`), and `boardTemplates` has the layouts of the common methods. The app owns the notes: `value` and `onValueChange` hold the whole list, and a note is added, edited, colored, deleted and moved between zones with the pointer (touch included, from its grip), and with the keyboard (the grip of each note is a button: `Space` to pick up, the arrows to move, `Space` to drop, `Escape` to cancel) with every step announced to screen readers. The `http`, `https` and `mailto` addresses in a note are links. `renderNote`, `renderEditor` and `noteText` let an app show and edit richer notes, such as HTML with the `RichTextEditor`, without the Board depending on it. The texts come from the `board` key of the `LocaleProvider`, in the five languages that ship with the library.

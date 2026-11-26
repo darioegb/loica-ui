@@ -177,3 +177,27 @@ export function EyeDropperIcon(): ReactNode {
     </svg>
   )
 }
+
+export function GripIcon(): ReactNode {
+  return (
+    <svg {...strokeProps} strokeWidth="2.5">
+      <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+    </svg>
+  )
+}
+
+export function PencilIcon(): ReactNode {
+  return (
+    <svg {...strokeProps} strokeWidth="2">
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" />
+    </svg>
+  )
+}
+
+export function TrashIcon(): ReactNode {
+  return (
+    <svg {...strokeProps} strokeWidth="2">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  )
+}

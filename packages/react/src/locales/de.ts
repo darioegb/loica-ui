@@ -15,6 +15,25 @@ const rejections = {
 export const de: LocaleMessages = {
   avatar: { away: 'Abwesend', busy: 'Beschäftigt', offline: 'Offline', online: 'Online' },
   avatarGroup: { overflow: (hidden) => `${number(hidden)} weitere` },
+  board: {
+    addNote: (zone) => `Notiz zu ${zone} hinzufügen`,
+    cancelled: (zone) => `Verschieben abgebrochen. Die Notiz bleibt in ${zone}.`,
+    colors: 'Farbe',
+    deleteNote: 'Notiz löschen',
+    deleted: (note) => `Notiz gelöscht: ${note}`,
+    dropped: (zone, position, total) =>
+      `Abgelegt in ${zone}, Position ${number(position)} von ${number(total)}.`,
+    editNote: 'Notiz bearbeiten',
+    emptyNote: 'Leere Notiz',
+    instructions:
+      'Mit der Leertaste nimmst du die Notiz auf, mit der Eingabetaste bearbeitest du sie und mit Entf löschst du sie. Solange sie aufgenommen ist, verschieben die Pfeiltasten sie, die Leertaste legt sie ab und Escape bricht ab.',
+    moveNote: (note) => `Notiz verschieben: ${note}`,
+    moved: (zone, position, total) => `${zone}, Position ${number(position)} von ${number(total)}.`,
+    notePlaceholder: 'Notiz schreiben',
+    pickedUp: (zone, position, total) =>
+      `Notiz aufgenommen, Position ${number(position)} von ${number(total)} in ${zone}. Mit den Pfeiltasten verschieben, mit der Leertaste ablegen, mit Escape abbrechen.`,
+    saveNote: 'Notiz speichern',
+  },
   breadcrumb: { breadcrumb: 'Brotkrümelnavigation' },
   carousel: {
     dot: (index, count) => `Folie ${number(index + 1)} von ${number(count)}`,
