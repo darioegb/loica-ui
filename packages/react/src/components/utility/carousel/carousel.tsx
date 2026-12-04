@@ -21,7 +21,8 @@ import styles from './carousel.module.css'
 export interface CarouselOwnProps {
   /**
    * Time in milliseconds between slides. Without it the Carousel only moves when the user asks.
-   * It pauses on hover and focus and never runs with `prefers-reduced-motion`.
+   * It pauses on hover, on focus and while a finger is on it, and never runs with
+   * `prefers-reduced-motion`.
    * @default false
    */
   autoplay?: number | false
@@ -148,6 +149,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(
     const [count, setCount] = useState(0)
     const [playing, setPlaying] = useState(autoplay !== false)
     const [interacting, setInteracting] = useState(false)
+    const [touching, setTouching] = useState(false)
     const reducedMotion = useMediaQuery(reducedMotionQuery)
 
     const go = useCallback(
@@ -163,7 +165,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(
     const prev = useCallback(() => go(index - 1), [go, index])
 
     const playingNow = autoplay !== false && playing && !reducedMotion
-    const running = playingNow && !interacting && count > 1
+    const running = playingNow && !interacting && !touching && count > 1
     useEffect(() => {
       if (!running) return undefined
       const timer = setInterval(() => setIndex(index + 1 >= count ? 0 : index + 1), autoplay)
@@ -212,6 +214,9 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(
           onFocus={() => setInteracting(true)}
           onMouseEnter={() => setInteracting(true)}
           onMouseLeave={() => setInteracting(false)}
+          onTouchCancel={() => setTouching(false)}
+          onTouchEnd={() => setTouching(false)}
+          onTouchStart={() => setTouching(true)}
           ref={ref}
           style={carouselColorVars(colorScheme, style)}
           {...rest}

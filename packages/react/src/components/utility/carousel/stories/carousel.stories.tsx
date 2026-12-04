@@ -87,7 +87,7 @@ function Arrows(): React.ReactNode {
  * gliding.
  *
  * **Autoplay.** With **autoplay** (the time in milliseconds between slides) the carousel moves by itself, and goes
- * back to the first slide after the last. It pauses while the pointer is over it or the focus is inside, and it
+ * back to the first slide after the last. It pauses while the pointer is over it, the focus is inside or a finger is on it, and it
  * doesn't run at all with `prefers-reduced-motion`. Moving content has to be stoppable, so always add a
  * `CarouselPlayPause` button, before the slides so it is the first stop of the Tab order. While it runs, the slides
  * are not announced by screen readers.
