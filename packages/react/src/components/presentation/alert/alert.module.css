@@ -1,11 +1,12 @@
 :global(:where([data-loica-alert])) {
   align-items: flex-start;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--loica-space-3);
 }
 
 :global(:where([data-loica-alert-content])) {
-  flex: 1 1 auto;
+  flex: 1 1 8rem;
   min-inline-size: 0;
 }
 
@@ -58,6 +59,10 @@
 .action {
   align-self: center;
   flex: none;
+}
+
+.alert > .action {
+  margin-inline-end: auto;
 }
 
 .dismiss {
