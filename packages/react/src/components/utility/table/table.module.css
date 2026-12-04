@@ -82,6 +82,61 @@
   display: inline-flex;
 }
 
+@media (--below-sm) {
+  :global(
+    :where(
+      [data-loica-table-head][data-hide-below='sm'],
+      [data-loica-table-cell][data-hide-below='sm']
+    )
+  ) {
+    display: none;
+  }
+}
+
+@media (--below-md) {
+  :global(
+    :where(
+      [data-loica-table-head][data-hide-below='md'],
+      [data-loica-table-cell][data-hide-below='md']
+    )
+  ) {
+    display: none;
+  }
+}
+
+@media (--below-lg) {
+  :global(
+    :where(
+      [data-loica-table-head][data-hide-below='lg'],
+      [data-loica-table-cell][data-hide-below='lg']
+    )
+  ) {
+    display: none;
+  }
+}
+
+@media (--below-xl) {
+  :global(
+    :where(
+      [data-loica-table-head][data-hide-below='xl'],
+      [data-loica-table-cell][data-hide-below='xl']
+    )
+  ) {
+    display: none;
+  }
+}
+
+@media (--below-2xl) {
+  :global(
+    :where(
+      [data-loica-table-head][data-hide-below='2xl'],
+      [data-loica-table-cell][data-hide-below='2xl']
+    )
+  ) {
+    display: none;
+  }
+}
+
 .container {
   border-radius: var(--loica-radius-3);
 }
