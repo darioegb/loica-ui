@@ -121,6 +121,11 @@ function Example({
  * The options are mounted (and hidden) while the list is closed, so the trigger can show the label of the value
  * from the start, but the server renders no label: it appears when the page hydrates.
  *
+ * **Width.** The `Select` renders no element, so its `className` and `style` go on the `SelectTrigger`: write one
+ * as a child to size or style the field. Like the `Input`, a field is never narrower than `--field-min-width`, which
+ * is `18rem` (or the width of its parent, when that is smaller) unless you set it, so a `width` below that does
+ * nothing: set `--field-min-width: 0` on the `SelectTrigger`, or `min-w-0` with Tailwind, and then give it a `width`.
+ *
  * Every part takes `className`, `style` and `ref`, carries a `data-loica-select-<part>` attribute, and with `variant="unstyled"` it has no Loica class.
  */
 export default {

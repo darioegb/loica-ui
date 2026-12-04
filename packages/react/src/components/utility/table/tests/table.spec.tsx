@@ -320,6 +320,14 @@ describe('Table component', () => {
       expect(container.firstChild).toHaveAttribute('data-scrollable')
     })
 
+    it('gives the visible width to the cells that fill the table', () => {
+      const { container } = render(<Demo />)
+      expect(container.firstChild).not.toHaveStyle('--table-visible-width: 100px')
+      width = 300
+      act(() => observe?.())
+      expect(container.firstChild).toHaveStyle('--table-visible-width: 100px')
+    })
+
     it('can be named by another element', () => {
       width = 300
       render(

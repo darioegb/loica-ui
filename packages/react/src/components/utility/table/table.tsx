@@ -59,16 +59,27 @@ export type TableProps = Omit<ComponentProps, 'index'> & TableRootAttributes & T
 
 const TABLE_PARTS = [TableElement, TableLoading]
 
-function useOverflow(container: HTMLElement | null): boolean {
-  const [overflowing, setOverflowing] = useState(false)
+interface Overflow {
+  overflowing: boolean
+  visibleWidth: number
+}
+
+function useOverflow(container: HTMLElement | null): Overflow {
+  const [overflow, setOverflow] = useState<Overflow>({ overflowing: false, visibleWidth: 0 })
 
   useEffect(() => {
     if (!container) return undefined
-    const measure = (): void =>
-      setOverflowing(
+    const measure = (): void => {
+      const overflowing =
         container.scrollWidth > container.clientWidth ||
-          container.scrollHeight > container.clientHeight,
+        container.scrollHeight > container.clientHeight
+      const visibleWidth = overflowing ? container.clientWidth : 0
+      setOverflow((current) =>
+        current.overflowing === overflowing && current.visibleWidth === visibleWidth
+          ? current
+          : { overflowing, visibleWidth },
       )
+    }
     measure()
     if (typeof ResizeObserver === 'undefined') return undefined
     const observer = new ResizeObserver(measure)
@@ -77,7 +88,7 @@ function useOverflow(container: HTMLElement | null): boolean {
     return () => observer.disconnect()
   }, [container])
 
-  return overflowing
+  return overflow
 }
 
 export const Table = forwardRef<HTMLTableElement, TableProps>(
@@ -100,9 +111,15 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
   ) => {
     const isStyled = variant !== 'unstyled'
     const [container, setContainer] = useState<HTMLElement | null>(null)
-    const scrollable = useOverflow(container)
+    const { overflowing: scrollable, visibleWidth } = useOverflow(container)
     const containerStyle: CSSProperties | undefined =
-      maxHeight === undefined ? style : { maxHeight, ...style }
+      maxHeight === undefined && !scrollable
+        ? style
+        : {
+            maxHeight,
+            ...(scrollable && { '--table-visible-width': `${visibleWidth}px` }),
+            ...style,
+          }
     const context = useMemo(
       () => ({
         ariaLabel,

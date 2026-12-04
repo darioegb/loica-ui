@@ -8,6 +8,12 @@
   width: 100%;
 }
 
+:global(:where([data-loica-table-empty-cell] > *)) {
+  inline-size: var(--table-visible-width, 100%);
+  inset-inline-start: 0;
+  position: sticky;
+}
+
 :global(:where([data-loica-table-loading])) {
   align-items: center;
   display: flex;
