@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { createRef, type CSSProperties } from 'react'
 import {
@@ -195,5 +195,97 @@ describe('CarouselPrev and CarouselNext', () => {
     expect(prev).not.toHaveAttribute('data-loica-carousel-next')
     expect(next).toHaveAttribute('data-loica-carousel-next')
     expect(next).not.toHaveAttribute('data-loica-carousel-prev')
+  })
+})
+
+describe('swiping from the arrows', () => {
+  const setup = (props: Partial<React.ComponentProps<typeof Carousel>> = {}) => {
+    render(
+      <Carousel aria-label="x" defaultIndex={1} {...props}>
+        {slides(4)}
+        <CarouselPrev />
+        <CarouselNext />
+      </Carousel>,
+    )
+    const [prev, next] = screen.getAllByRole('button')
+    const active = (): number =>
+      Array.from(screen.getAllByRole('tabpanel', { hidden: true })).findIndex(
+        (panel) => !panel.hasAttribute('inert'),
+      )
+    const swipe = (
+      button: HTMLElement,
+      [dx, dy]: [number, number],
+      pointerType = 'touch',
+    ): void => {
+      fireEvent.pointerDown(button, { clientX: 100, clientY: 100, pointerType })
+      fireEvent.pointerUp(button, { clientX: 100 + dx, clientY: 100 + dy, pointerType })
+    }
+    return { active, next, prev, swipe }
+  }
+
+  it('moves forward with a swipe towards the start, from either button', () => {
+    const { active, next, prev, swipe } = setup()
+    swipe(next, [-60, 4])
+    expect(active()).toBe(2)
+    swipe(prev, [-60, 0])
+    expect(active()).toBe(3)
+  })
+
+  it('moves back with a swipe towards the end', () => {
+    const { active, next, swipe } = setup()
+    swipe(next, [60, 0])
+    expect(active()).toBe(0)
+  })
+
+  it('reverses the swipe in a right-to-left context', () => {
+    const { active, next, swipe } = setup()
+    document.documentElement.dir = 'rtl'
+    try {
+      swipe(next, [-60, 0])
+      expect(active()).toBe(0)
+    } finally {
+      document.documentElement.removeAttribute('dir')
+    }
+  })
+
+  it('follows the vertical axis in a vertical carousel', () => {
+    const { active, next, swipe } = setup({ orientation: 'vertical' })
+    swipe(next, [0, -60])
+    expect(active()).toBe(2)
+    swipe(next, [60, 0])
+    expect(active()).toBe(2)
+  })
+
+  it('ignores a short move, a mostly crosswise one and a mouse drag', () => {
+    const { active, next, swipe } = setup()
+    swipe(next, [-10, 0])
+    swipe(next, [-40, 80])
+    swipe(next, [-60, 0], 'mouse')
+    expect(active()).toBe(1)
+  })
+
+  it('ignores a cancelled touch', () => {
+    const { active, next } = setup()
+    fireEvent.pointerDown(next, { clientX: 100, clientY: 100, pointerType: 'touch' })
+    fireEvent.pointerCancel(next)
+    fireEvent.pointerUp(next, { clientX: 20, clientY: 100, pointerType: 'touch' })
+    expect(active()).toBe(1)
+  })
+
+  it('does not swipe with the buttons outside the slides', () => {
+    const { active, next, swipe } = setup({ controls: 'inline' })
+    swipe(next, [-60, 0])
+    expect(active()).toBe(1)
+  })
+
+  it('does not turn the swipe into a click on the button, and a tap still works', () => {
+    const { active, next, swipe } = setup()
+    swipe(next, [-60, 0])
+    fireEvent.click(next)
+    expect(active()).toBe(2)
+    fireEvent.pointerDown(next, { clientX: 100, clientY: 100, pointerType: 'touch' })
+    fireEvent.pointerUp(next, { clientX: 102, clientY: 100, pointerType: 'touch' })
+    fireEvent.click(next)
+    expect(active()).toBe(3)
   })
 })

@@ -37,6 +37,8 @@ interface CarouselArrowInternalProps extends CarouselArrowProps {
   part: string
 }
 
+const swipeDistance = 30
+
 const defaultIcon = (isNext: boolean, vertical: boolean): ReactNode => {
   if (vertical) return isNext ? <ChevronDownIcon /> : <ChevronUpIcon />
   return isNext ? <ChevronRightIcon /> : <ChevronLeftIcon />
@@ -63,6 +65,8 @@ export const CarouselArrow = forwardRef<HTMLButtonElement, CarouselArrowInternal
     const atEdge = isNext ? carousel.index >= carousel.count - 1 : carousel.index <= 0
     const blocked = disabled || carousel.count < 2 || (!carousel.loop && atEdge)
     const activated = useRef(false)
+    const swipeStart = useRef<{ x: number; y: number } | null>(null)
+    const swiped = useRef(false)
     const { baseId, index } = carousel
 
     useEffect(() => {
@@ -90,10 +94,37 @@ export const CarouselArrow = forwardRef<HTMLButtonElement, CarouselArrowInternal
         data-loica-carousel-prev={isNext ? undefined : ''}
         disabled={blocked}
         onClick={(event) => {
+          if (swiped.current) {
+            swiped.current = false
+            return
+          }
           onClick?.(event)
           if (event.defaultPrevented) return
           activated.current = true
           if (isNext) carousel.next()
+          else carousel.prev()
+        }}
+        onPointerCancel={() => {
+          swipeStart.current = null
+        }}
+        onPointerDown={(event) => {
+          swiped.current = false
+          swipeStart.current =
+            carousel.controls === 'overlay' && event.pointerType !== 'mouse'
+              ? { x: event.clientX, y: event.clientY }
+              : null
+        }}
+        onPointerUp={(event) => {
+          const start = swipeStart.current
+          swipeStart.current = null
+          if (!start) return
+          const vertical = carousel.orientation === 'vertical'
+          const along = vertical ? event.clientY - start.y : event.clientX - start.x
+          const across = vertical ? event.clientX - start.x : event.clientY - start.y
+          if (Math.abs(along) < swipeDistance || Math.abs(along) < Math.abs(across)) return
+          swiped.current = true
+          const rtl = !vertical && getComputedStyle(event.currentTarget).direction === 'rtl'
+          if (rtl ? along > 0 : along < 0) carousel.next()
           else carousel.prev()
         }}
         ref={ref}

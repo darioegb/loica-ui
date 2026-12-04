@@ -24,6 +24,7 @@ export interface CarouselLabels {
 
 export interface CarouselContextValue {
   baseId: string
+  controls: CarouselControls
   count: number
   index: number
   isStyled: boolean

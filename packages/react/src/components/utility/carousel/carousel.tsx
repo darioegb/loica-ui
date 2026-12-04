@@ -178,6 +178,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(
     const context = useMemo(
       () => ({
         baseId,
+        controls,
         count,
         index,
         isStyled,
@@ -191,7 +192,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(
         setIndex: go,
         setPlaying,
       }),
-      [baseId, count, go, index, isStyled, loop, next, orientation, playingNow, prev, resolvedLabels],
+      [baseId, controls, count, go, index, isStyled, loop, next, orientation, playingNow, prev, resolvedLabels],
     )
 
     return (

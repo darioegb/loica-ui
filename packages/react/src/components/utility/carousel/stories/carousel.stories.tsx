@@ -83,7 +83,8 @@ function Arrows(): React.ReactNode {
  * and the last.
  *
  * The slides scroll with the browser's own scrolling and snap in place, so a swipe, the wheel, the scroll keys and
- * the buttons all work and stay in sync with the dots. With `prefers-reduced-motion` the slides jump instead of
+ * the buttons all work and stay in sync with the dots. A swipe that starts on an overlay button works too: the button
+ * hands it over as a move to the next or the previous slide. With `prefers-reduced-motion` the slides jump instead of
  * gliding.
  *
  * **Autoplay.** With **autoplay** (the time in milliseconds between slides) the carousel moves by itself, and goes
