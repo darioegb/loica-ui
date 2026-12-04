@@ -87,6 +87,10 @@ What these check, so a failure is easy to place:
 - `apps/docs/scripts/check-api.mjs`: every own prop and every exported part has a JSDoc description.
 - `apps/docs/scripts/check-a11y.mjs`: every story has no axe violation in light and dark mode. What keeps a story
   measurable is in AUTHORING.md, under the story rules.
+- `apps/docs/scripts/check-popups.mjs`: on every docs page no ancestor of an example makes a containing block for
+  `position: fixed` (a transform, a filter, a containment), and the popup of the DatePicker and the TimePicker opens next
+  to its trigger. Storybook wraps the examples in a box with a transform and has moved it between releases; the rule of
+  `.storybook/preview-head.html` that removes it matches by what the box holds, not by its depth.
 - `apps/docs/scripts/check-visual.mjs`: the `Default` and `Variants` story of every component, in light and dark mode,
   rendered in the static Storybook of the base (the first parent of the PR merge) and of the PR on the same runner, and
   compared byte by byte, except for the anti-aliasing noise of a rounded corner (at most 100 pixels, by 2 levels). A difference fails unless the PR has the `visual-change` label; there are no baselines to
