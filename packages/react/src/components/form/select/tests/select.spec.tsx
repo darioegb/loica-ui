@@ -1,5 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import type { CSSProperties } from 'react'
 import { createRef, useState } from 'react'
 import { LocaleProvider } from '../../../../locale/locale-provider'
 import { Field } from '../../field'
@@ -271,6 +272,31 @@ describe('Select component', () => {
         </Field>,
       )
       expect(trigger()).toBeInTheDocument()
+    })
+
+    it('gives its className and style to the trigger it draws', () => {
+      render(
+        <Select
+          aria-label="Fruit"
+          className="wide"
+          options={fruits}
+          style={{ '--field-min-width': '0' } as CSSProperties}
+        />,
+      )
+      const root = trigger().closest('[data-loica-select-trigger]')
+      expect(root).toHaveClass('wide')
+      expect(root).toHaveStyle('--field-min-width: 0')
+    })
+
+    it('leaves its className to the trigger of its own', () => {
+      render(
+        <Select className="wide" options={fruits}>
+          <SelectTrigger aria-label="Fruit" className="own" />
+        </Select>,
+      )
+      const root = trigger().closest('[data-loica-select-trigger]')
+      expect(root).toHaveClass('own')
+      expect(root).not.toHaveClass('wide')
     })
 
     it('keeps a trigger of its own and fills the content', async () => {
