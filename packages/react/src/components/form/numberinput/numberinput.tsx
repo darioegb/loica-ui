@@ -38,6 +38,13 @@ export interface NumberInputOwnProps {
    */
   formatValue?: (value: number) => string
   /**
+   * Whether <kbd>Home</kbd> and <kbd>End</kbd> jump to `min` and `max`, as the spin button pattern of ARIA suggests. Turn it off in a field where they should move the caret, such as a quantity whose `max` is the stock.
+   *
+   * @default true
+   * @since 1.7
+   */
+  jumpKeys?: boolean
+  /**
    * BCP 47 tag (`es`, `es-AR`, `en-US`) that sets the decimal separator of the number the field shows, such as `1,5`, unless you give a `formatValue`. A typed number can use a dot or a comma either way. Falls back to the `locale` of the `LocaleProvider`, then to `en`.
    */
   locale?: string
@@ -156,6 +163,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       disabled = false,
       format,
       formatValue,
+      jumpKeys = true,
       largeStep,
       locale,
       max,
@@ -182,6 +190,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const number = useNumberInput({
       defaultValue,
       format: formatValue ?? format,
+      jumpKeys,
       largeStep,
       locale: language,
       max,

@@ -16,6 +16,7 @@ import {
 export interface UseNumberInputOptions {
   defaultValue?: number | null
   format?: (value: number) => string
+  jumpKeys?: boolean
   largeStep?: number
   locale?: string
   max?: number
@@ -49,6 +50,7 @@ export interface NumberInputState {
 export function useNumberInput({
   defaultValue = null,
   format,
+  jumpKeys = true,
   largeStep,
   locale = 'en',
   max = Number.POSITIVE_INFINITY,
@@ -117,11 +119,10 @@ export function useNumberInput({
     const keyActions: Record<string, () => void> = {
       ArrowDown: () => stepBy(-1),
       ArrowUp: () => stepBy(1),
-      End: () => jumpTo(max),
       Enter: commit,
-      Home: () => jumpTo(min),
       PageDown: () => stepBy(-1, true),
       PageUp: () => stepBy(1, true),
+      ...(jumpKeys && { End: () => jumpTo(max), Home: () => jumpTo(min) }),
     }
 
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
@@ -147,6 +148,7 @@ export function useNumberInput({
   }, [
     draft,
     format,
+    jumpKeys,
     largeStep,
     locale,
     max,
