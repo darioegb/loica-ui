@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { ForwardedRef, HTMLAttributes, KeyboardEvent, ReactNode } from 'react'
 import { forwardRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { logicalKey } from '../../../overlay/direction'
