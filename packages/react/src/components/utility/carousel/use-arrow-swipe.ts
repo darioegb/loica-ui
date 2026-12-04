@@ -9,6 +9,38 @@ const slop = 10
 const distance = 30
 const settleDelay = 700
 
+const stepIndex = (from: number, step: number, count: number, loop: boolean): number => {
+  const next = from + step
+  if (next >= 0 && next < count) return next
+  if (!loop) return next < 0 ? 0 : count - 1
+  return next < 0 ? count - 1 : 0
+}
+
+const glideTo = (
+  scroller: HTMLElement,
+  slide: Element,
+  vertical: boolean,
+  snap: string,
+  onSettled: () => void,
+): (() => void) => {
+  const reduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  scroller.scrollTo({
+    behavior: reduced ? 'auto' : 'smooth',
+    [vertical ? 'top' : 'left']: slideOffset(scroller, slide, vertical),
+  })
+  const done = (): void => {
+    clearTimeout(timer)
+    scroller.removeEventListener('scrollend', done)
+    scroller.style.scrollSnapType = snap
+    onSettled()
+  }
+  const timer = setTimeout(done, settleDelay)
+  scroller.addEventListener('scrollend', done)
+  return done
+}
+
 interface Drag {
   dragging: boolean
   index: number
@@ -56,28 +88,14 @@ export function useArrowSwipe(carousel: CarouselContextValue): ArrowSwipe {
       if (!current.dragging && !committed) return
       swiped.current = true
       const forward = rtl ? along > 0 : along < 0
-      let target = committed ? current.index + (forward ? 1 : -1) : current.index
-      if (target < 0) target = loop ? count - 1 : 0
-      else if (target >= count) target = loop ? 0 : count - 1
-      const { scroller } = current
-      const slide = scroller.children.item(target)
+      const target = committed
+        ? stepIndex(current.index, forward ? 1 : -1, count, loop)
+        : current.index
+      const slide = current.scroller.children.item(target)
       if (current.dragging && slide) {
-        const reduced =
-          typeof window.matchMedia === 'function' &&
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        scroller.scrollTo({
-          behavior: reduced ? 'auto' : 'smooth',
-          [vertical ? 'top' : 'left']: slideOffset(scroller, slide, vertical),
-        })
-        const done = (): void => {
-          clearTimeout(timer)
-          scroller.removeEventListener('scrollend', done)
-          scroller.style.scrollSnapType = current.snap
+        restore.current = glideTo(current.scroller, slide, vertical, current.snap, () => {
           restore.current = null
-        }
-        const timer = setTimeout(done, settleDelay)
-        scroller.addEventListener('scrollend', done)
-        restore.current = done
+        })
       }
       setIndex(target)
     },
