@@ -89,7 +89,7 @@
   font-family: var(--loica-font-family);
   font-size: var(--loica-font-size-base);
   min-height: var(--loica-control-height-md);
-  min-width: min(var(--loica-container-2xs), calc(100vw - var(--loica-space-8)));
+  min-width: var(--field-min-width, min(var(--loica-container-2xs), 100%));
   position: relative;
   width: 100%;
 }

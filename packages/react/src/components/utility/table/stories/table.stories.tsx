@@ -1220,7 +1220,8 @@ export const Loading: Story = {
 
 /**
  * When there are no rows, a `TableEmpty` gives the reason instead of leaving the table blank. It holds an
- * `EmptyState`, so it can have a title, a description, an icon and an action.
+ * `EmptyState`, so it can have a title, a description, an icon and an action. In a table that scrolls sideways the
+ * message stays in the visible part of the box instead of going off with the columns.
  */
 export const Empty: Story = {
   render: () => (

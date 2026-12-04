@@ -40,6 +40,10 @@ const readEuros = (text: string): number | null => {
  * `data-loica-numberinput-hidden`, so they can be styled from the NumberInput. The buttons are named by the
  * `numberInput` texts of the `LocaleProvider`. It takes the native attributes of an `<input>`, which go to the
  * field.
+ *
+ * **Width.** Like the `Input`, the control is never narrower than `--field-min-width`, which is `12rem` (or the width
+ * of its parent, when that is smaller) unless you set it, so a `width` below that does nothing. To size it, set
+ * `--field-min-width: 0` on it, or `min-w-0` with Tailwind, and then give it a `width`.
  */
 export default {
   title: 'Components/NumberInput',
