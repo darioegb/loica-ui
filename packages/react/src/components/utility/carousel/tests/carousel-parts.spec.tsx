@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { createRef, type CSSProperties } from 'react'
 import {
@@ -287,5 +287,134 @@ describe('swiping from the arrows', () => {
     fireEvent.pointerUp(next, { clientX: 102, clientY: 100, pointerType: 'touch' })
     fireEvent.click(next)
     expect(active()).toBe(3)
+  })
+
+  describe('following the finger', () => {
+    const drag = (
+      button: HTMLElement,
+      moves: Array<[number, number]>,
+      end: [number, number] = moves[moves.length - 1],
+    ): void => {
+      fireEvent.pointerDown(button, { clientX: 100, clientY: 100, pointerType: 'touch' })
+      moves.forEach(([dx, dy]) =>
+        fireEvent.pointerMove(button, {
+          clientX: 100 + dx,
+          clientY: 100 + dy,
+          pointerType: 'touch',
+        }),
+      )
+      fireEvent.pointerUp(button, {
+        clientX: 100 + end[0],
+        clientY: 100 + end[1],
+        pointerType: 'touch',
+      })
+    }
+    const strip = (): HTMLElement =>
+      document.querySelector<HTMLElement>('[data-loica-carousel-slides]')!
+    let left = 0
+    beforeEach(() => {
+      left = 200
+      Object.defineProperty(HTMLElement.prototype, 'scrollLeft', {
+        configurable: true,
+        get: () => left,
+        set: (value: number) => {
+          left = value
+        },
+      })
+      Object.defineProperty(HTMLElement.prototype, 'scrollTop', {
+        configurable: true,
+        get: () => 0,
+        set: () => undefined,
+      })
+    })
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollLeft')
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollTop')
+    })
+
+    it('scrolls the slides with the finger and turns the snapping off while it drags', () => {
+      const { next } = setup()
+      fireEvent.pointerDown(next, { clientX: 100, clientY: 100, pointerType: 'touch' })
+      fireEvent.pointerMove(next, { clientX: 95, clientY: 100, pointerType: 'touch' })
+      expect(left).toBe(200)
+      expect(strip().style.scrollSnapType).toBe('')
+      fireEvent.pointerMove(next, { clientX: 60, clientY: 100, pointerType: 'touch' })
+      expect(left).toBe(240)
+      expect(strip().style.scrollSnapType).toBe('none')
+      fireEvent.pointerMove(next, { clientX: 130, clientY: 100, pointerType: 'touch' })
+      expect(left).toBe(170)
+    })
+
+    it('settles on the next slide and gives the snapping back when the scroll ends', () => {
+      const { active, next } = setup()
+      drag(next, [[-60, 0]])
+      expect(active()).toBe(2)
+      expect(Element.prototype.scrollTo).toHaveBeenCalledWith(
+        expect.objectContaining({ left: expect.any(Number) }),
+      )
+      expect(strip().style.scrollSnapType).toBe('none')
+      fireEvent(strip(), new Event('scrollend'))
+      expect(strip().style.scrollSnapType).toBe('')
+    })
+
+    it('gives the snapping back after a moment when the browser sends no scrollend', () => {
+      vi.useFakeTimers()
+      try {
+        const { next } = setup()
+        drag(next, [[-60, 0]])
+        expect(strip().style.scrollSnapType).toBe('none')
+        act(() => {
+          vi.advanceTimersByTime(700)
+        })
+        expect(strip().style.scrollSnapType).toBe('')
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('goes back to the slide it started on when the drag is short', () => {
+      const { active, next } = setup()
+      drag(next, [[-15, 0]])
+      expect(active()).toBe(1)
+      expect(Element.prototype.scrollTo).toHaveBeenCalled()
+      expect(next).toBeEnabled()
+    })
+
+    it('does not click the button after a drag', () => {
+      const { active, next } = setup()
+      drag(next, [[-15, 0]])
+      fireEvent.click(next)
+      expect(active()).toBe(1)
+    })
+
+    it('goes back to the slide it started on when the browser cancels the touch', () => {
+      const { active, next } = setup()
+      fireEvent.pointerDown(next, { clientX: 100, clientY: 100, pointerType: 'touch' })
+      fireEvent.pointerMove(next, { clientX: 40, clientY: 100, pointerType: 'touch' })
+      fireEvent.pointerCancel(next)
+      expect(active()).toBe(1)
+      expect(Element.prototype.scrollTo).toHaveBeenCalled()
+    })
+
+    it('follows the vertical axis in a vertical carousel', () => {
+      const { active, next } = setup({ orientation: 'vertical' })
+      drag(next, [[0, -60]])
+      expect(active()).toBe(2)
+      expect(left).toBe(200)
+    })
+
+    it('stays on the first slide when it is dragged back', () => {
+      const first = setup({ defaultIndex: 0 })
+      drag(first.prev, [[60, 0]])
+      expect(first.active()).toBe(0)
+    })
+
+    it('takes the snapping back at once when a new touch starts before the old one settles', () => {
+      const { next } = setup()
+      drag(next, [[-60, 0]])
+      expect(strip().style.scrollSnapType).toBe('none')
+      fireEvent.pointerDown(next, { clientX: 100, clientY: 100, pointerType: 'touch' })
+      expect(strip().style.scrollSnapType).toBe('')
+    })
   })
 })
