@@ -423,6 +423,45 @@ describe('Carousel component', () => {
       expect(slide(2)).not.toHaveAttribute('inert')
     })
 
+    it('pauses while a finger is on it and starts counting again when it lifts', () => {
+      render(<Demo autoplay={1000} />)
+      fireEvent.touchStart(screen.getByRole('region'))
+      act(() => {
+        vi.advanceTimersByTime(3000)
+      })
+      expect(slide(1)).not.toHaveAttribute('inert')
+      fireEvent.touchEnd(screen.getByRole('region'))
+      act(() => {
+        vi.advanceTimersByTime(999)
+      })
+      expect(slide(1)).not.toHaveAttribute('inert')
+      act(() => {
+        vi.advanceTimersByTime(1)
+      })
+      expect(slide(2)).not.toHaveAttribute('inert')
+    })
+
+    it('starts again when the touch is cancelled', () => {
+      render(<Demo autoplay={1000} />)
+      fireEvent.touchStart(screen.getByRole('region'))
+      fireEvent.touchCancel(screen.getByRole('region'))
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
+      expect(slide(2)).not.toHaveAttribute('inert')
+    })
+
+    it('stays paused when the finger lifts but the focus is still inside', () => {
+      render(<Demo autoplay={1000} />)
+      fireEvent.focus(next())
+      fireEvent.touchStart(screen.getByRole('region'))
+      fireEvent.touchEnd(screen.getByRole('region'))
+      act(() => {
+        vi.advanceTimersByTime(3000)
+      })
+      expect(slide(1)).not.toHaveAttribute('inert')
+    })
+
     it('pauses while something inside has the focus', () => {
       render(<Demo autoplay={1000} />)
       fireEvent.focus(next())

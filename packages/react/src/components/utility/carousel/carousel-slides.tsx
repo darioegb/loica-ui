@@ -9,6 +9,7 @@ import { useMediaQuery } from '../../../overlay/use-media-query'
 import type { ComponentProps } from '../../../theme'
 import { CarouselSlideIndexContext, useCarouselContext } from './carousel-context'
 import styles from './carousel.module.css'
+import { slideOffset } from './slide-offset'
 
 type CarouselSlidesRootAttributes = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -78,14 +79,9 @@ export const CarouselSlides = forwardRef<HTMLDivElement, CarouselSlidesProps>(
       timer.current = setTimeout(() => {
         programmatic.current = false
       }, scrollEndDelay)
-      const edge = vertical ? 'top' : 'left'
-      const offset =
-        slide.getBoundingClientRect()[edge] -
-        scroller.getBoundingClientRect()[edge] +
-        (vertical ? scroller.scrollTop : scroller.scrollLeft)
       scroller.scrollTo({
         behavior: first || reducedMotion ? 'auto' : 'smooth',
-        [edge]: offset,
+        [vertical ? 'top' : 'left']: slideOffset(scroller, slide, vertical),
       })
     }, [index, reducedMotion, scroller, count, vertical])
 

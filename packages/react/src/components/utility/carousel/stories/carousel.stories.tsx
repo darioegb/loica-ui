@@ -83,11 +83,12 @@ function Arrows(): React.ReactNode {
  * and the last.
  *
  * The slides scroll with the browser's own scrolling and snap in place, so a swipe, the wheel, the scroll keys and
- * the buttons all work and stay in sync with the dots. With `prefers-reduced-motion` the slides jump instead of
+ * the buttons all work and stay in sync with the dots. A swipe that starts on an overlay button works too: the slides follow the finger from there and settle on the
+ * next or the previous slide when it lifts. With `prefers-reduced-motion` the slides jump instead of
  * gliding.
  *
  * **Autoplay.** With **autoplay** (the time in milliseconds between slides) the carousel moves by itself, and goes
- * back to the first slide after the last. It pauses while the pointer is over it or the focus is inside, and it
+ * back to the first slide after the last. It pauses while the pointer is over it, the focus is inside or a finger is on it, and it
  * doesn't run at all with `prefers-reduced-motion`. Moving content has to be stoppable, so always add a
  * `CarouselPlayPause` button, before the slides so it is the first stop of the Tab order. While it runs, the slides
  * are not announced by screen readers.
