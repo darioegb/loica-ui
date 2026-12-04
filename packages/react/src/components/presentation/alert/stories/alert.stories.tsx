@@ -287,6 +287,45 @@ export const WithAction: Story = {
 }
 
 /**
+ * The Alert wraps: when the text would be left narrower than `8rem` beside the action, the action goes under it. The
+ * dismiss button follows the action, to the end of that line. Here the container is narrow, as on a phone or in a
+ * sidebar. The Alert needs no width of its own, and it does not collapse in a row or a column that sizes it from its
+ * content.
+ */
+export const NarrowContainer: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<div style={{ maxWidth: '100%', width: '18rem' }}>
+  <Alert
+    action={<Button colorScheme="warning" size="sm">Choose a plan</Button>}
+    description="Your trial ends in two days."
+    dismissible
+    status="warning"
+    title="Trial ending"
+  />
+</div>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ maxWidth: '100%', width: '18rem' }}>
+      <Alert
+        action={
+          <Button colorScheme="warning" size="sm">
+            Choose a plan
+          </Button>
+        }
+        description="Your trial ends in two days."
+        dismissible
+        status="warning"
+        title="Trial ending"
+      />
+    </div>
+  ),
+}
+
+/**
  * An `error` is announced right away (`role="alert"`) and the other statuses politely (`role="status"`). When the
  * Alert is part of the page from the start, give it `role="note"` so it is not announced when the page loads.
  * Use `as="h2"` in the title when it belongs in the outline of the page.

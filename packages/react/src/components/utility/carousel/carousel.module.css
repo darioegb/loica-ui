@@ -43,6 +43,14 @@
   justify-content: center;
 }
 
+:global(:where([data-loica-carousel][data-controls='overlay'] [data-loica-carousel-arrow])) {
+  touch-action: pan-y;
+}
+
+:global(:where([data-loica-carousel][data-controls='overlay'] [data-loica-carousel-arrow][data-orientation='vertical'])) {
+  touch-action: pan-x;
+}
+
 :global(:where([data-loica-carousel-dots])) {
   display: flex;
   justify-content: center;
@@ -140,6 +148,12 @@
 .arrow:disabled {
   cursor: not-allowed;
   opacity: var(--loica-opacity-disabled);
+}
+
+@media (hover: none) {
+  .arrow:disabled {
+    pointer-events: none;
+  }
 }
 
 .arrow:focus-visible,

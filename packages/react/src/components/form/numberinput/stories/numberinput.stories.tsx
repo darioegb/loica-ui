@@ -303,7 +303,9 @@ function ControlledNumberInput(): React.ReactNode {
 
 /**
  * Pass **value** and **onValueChange** to control the NumberInput. The value is a number, or `null` when the field
- * is empty.
+ * is empty. While the field has focus it shows what the user types even if the parent does not take it, so a
+ * field that cannot be empty can still be emptied and rewritten, and it goes back to **value** when the field loses
+ * focus or on <kbd>Enter</kbd>. A **value** the parent sets to another number wins at once, as the Reset button does.
  */
 export const Controlled: Story = {
   render: () => <ControlledNumberInput />,

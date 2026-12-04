@@ -513,6 +513,71 @@ describe('NumberInput component', () => {
     })
   })
 
+  describe('a controlled value that the parent does not take', () => {
+    function Stock({ accept }: Readonly<{ accept: (value: number | null) => number | null | false }>) {
+      const [value, setValue] = useState<number | null>(5)
+      return (
+        <>
+          <NumberInput
+            aria-label="Quantity"
+            onValueChange={(next) => {
+              const result = accept(next)
+              if (result !== false) setValue(result)
+            }}
+            value={value}
+          />
+          <button type="button">Other</button>
+        </>
+      )
+    }
+
+    it('lets a field that cannot be empty be emptied and rewritten while it has focus', async () => {
+      render(<Stock accept={(next) => (next === null ? false : next)} />)
+      await userEvent.clear(spin())
+      expect(spin()).toHaveValue('')
+      await userEvent.type(spin(), '8')
+      expect(spin()).toHaveValue('8')
+    })
+
+    it('goes back to the value of the parent when the field loses focus', async () => {
+      render(<Stock accept={() => false} />)
+      await userEvent.clear(spin())
+      await userEvent.type(spin(), '7')
+      expect(spin()).toHaveValue('7')
+      await userEvent.click(screen.getByRole('button', { name: 'Other' }))
+      expect(spin()).toHaveValue('5')
+    })
+
+    it('goes back to the value of the parent on Enter', async () => {
+      render(<Stock accept={() => false} />)
+      await userEvent.clear(spin())
+      await userEvent.type(spin(), '7{Enter}')
+      expect(spin()).toHaveValue('5')
+    })
+
+    it('keeps the aria value on the number of the parent while the text differs', async () => {
+      render(<Stock accept={() => false} />)
+      await userEvent.clear(spin())
+      expect(spin()).toHaveAttribute('aria-valuenow', '5')
+    })
+
+    it('shows the number the parent gives instead when it changes what was typed', async () => {
+      render(<Stock accept={(next) => (next === null ? null : Math.min(next, 10))} />)
+      await userEvent.clear(spin())
+      await userEvent.type(spin(), '12')
+      expect(spin()).toHaveValue('10')
+    })
+
+    it('does not bring back a draft after the parent set another number', () => {
+      const { rerender } = render(<NumberInput aria-label="Quantity" value={5} />)
+      fireEvent.change(spin(), { target: { value: '7' } })
+      expect(spin()).toHaveValue('7')
+      rerender(<NumberInput aria-label="Quantity" value={9} />)
+      rerender(<NumberInput aria-label="Quantity" value={5} />)
+      expect(spin()).toHaveValue('5')
+    })
+  })
+
   describe('format and parse', () => {
     const money = (value: number): string => `$${value.toFixed(2)}`
     const read = (text: string): number | null => {
