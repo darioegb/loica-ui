@@ -69,6 +69,7 @@ export type { DatePickerDayData, DatePickerMonthData, DatePickerYearData } from 
 export type { DatePickerViewName } from './datepicker-page-context'
 export type {
   DatePickerLabels,
+  DatePickerPicker,
   DatePickerRootAttributes,
   DatePickerVariant,
   DateRange,

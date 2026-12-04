@@ -51,8 +51,8 @@ const StatefulDatePicker = ({ maxDate, minDate, ...args }: DatePickerProps): Rea
 
 /**
  * A field to type a date or pick it from a calendar.
- * It picks a single date or a range (`range`), takes a `colorScheme`, and is translated with `locale` and the
- * `LocaleProvider`.
+ * It picks a single date or a range (`range`), or only a month of a year (`picker="month"`), takes a `colorScheme`, and is
+ * translated with `locale` and the `LocaleProvider`.
  *
  * It is also the calendar of the library: with `panel` it shows only the calendar, always visible and without the
  * input, for a booking form, an agenda or a side panel (see the `Panel` example). There is no separate `Calendar`
@@ -325,6 +325,33 @@ export const RangeSelection: Story = {
   },
   args: {
     range: true,
+  },
+}
+
+/**
+ * With `picker="month"` the calendar picks only a month of a year, for a billing period, a card expiry or a report
+ * month. It opens on the months with no days, the button of the year opens the years, and the arrows move a year at a
+ * time. The value is the first day of the month, and the input takes a format with no day (`mm/yyyy` in the order of the
+ * `locale`, or your own `displayFormat`). `minDate` and `maxDate` disable the months and the years that fall entirely
+ * outside them, and the months can be reached with the arrow keys. It does not support `range`.
+ */
+export const MonthPicker: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `<DatePicker
+  aria-label="Month"
+  maxDate={new Date(new Date().getFullYear() + 1, 5, 30)}
+  minDate={new Date(new Date().getFullYear() - 1, 2, 1)}
+  picker="month"
+/>`,
+      },
+    },
+  },
+  args: {
+    maxDate: new Date(new Date().getFullYear() + 1, 5, 30),
+    minDate: new Date(new Date().getFullYear() - 1, 2, 1),
+    picker: 'month',
   },
 }
 

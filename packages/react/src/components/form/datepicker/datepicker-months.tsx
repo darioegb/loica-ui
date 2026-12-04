@@ -1,10 +1,17 @@
 'use client'
 
 import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
+import type { KeyboardEvent } from 'react'
 import { forwardRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
+import { logicalKey } from '../../../overlay/direction'
 import type { ComponentProps } from '../../../theme'
-import { renderItems, type DatePickerMonthData, type DatePickerYearData } from './calendar-utils'
+import {
+  moveInGrid,
+  renderItems,
+  type DatePickerMonthData,
+  type DatePickerYearData,
+} from './calendar-utils'
 import { useDatePickerContext } from './datepicker-context'
 import { useDatePickerPageContext } from './datepicker-page-context'
 import styles from './datepicker.module.css'
@@ -34,6 +41,23 @@ export type DatePickerYearOptionProps = PartProps &
     year: DatePickerYearData
   }
 
+const moveBetweenOptions = (event: KeyboardEvent<HTMLButtonElement>): void => {
+  const grid = event.currentTarget.parentElement
+  if (!grid) return
+  const options = Array.from(grid.querySelectorAll<HTMLButtonElement>('button:enabled'))
+  const index = options.indexOf(event.currentTarget)
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length
+  const target = moveInGrid(
+    logicalKey(event.key, grid),
+    index,
+    Math.max(columns, 1),
+    options.length - 1,
+  )
+  if (target === null) return
+  event.preventDefault()
+  options[target].focus()
+}
+
 /** One month of the month view. */
 export const DatePickerMonthOption = forwardRef<HTMLButtonElement, DatePickerMonthOptionProps>(
   (
@@ -54,9 +78,11 @@ export const DatePickerMonthOption = forwardRef<HTMLButtonElement, DatePickerMon
         )}
         data-loica-datepicker-month-option=""
         data-selected={month.selected ? '' : undefined}
+        disabled={month.disabled}
         onClick={() => {
           selectMonth(month.index)
         }}
+        onKeyDown={moveBetweenOptions}
         ref={ref}
         style={style}
         type="button"
@@ -114,9 +140,11 @@ export const DatePickerYearOption = forwardRef<HTMLButtonElement, DatePickerYear
         )}
         data-loica-datepicker-year-option=""
         data-selected={year.selected ? '' : undefined}
+        disabled={year.disabled}
         onClick={() => {
           selectYear(year.value)
         }}
+        onKeyDown={moveBetweenOptions}
         ref={ref}
         style={style}
         type="button"

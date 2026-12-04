@@ -81,7 +81,7 @@
   justify-content: center;
 }
 
-:global(:where([data-loica-datepicker-day]:disabled)) {
+:global(:where([data-loica-datepicker-day]:disabled, [data-loica-datepicker-month-option]:disabled, [data-loica-datepicker-year-option]:disabled)) {
   cursor: not-allowed;
 }
 
@@ -223,13 +223,13 @@
   border-radius: var(--loica-radius-4);
 }
 
-.year:not(.selected):hover,
-.month:not(.selected):hover {
+.year:enabled:not(.selected):hover,
+.month:enabled:not(.selected):hover {
   background-color: var(--datepicker-hover-color);
 }
 
-.year:hover,
-.month:hover {
+.year:enabled:hover,
+.month:enabled:hover {
   background-color: var(--datepicker-selected-hover-color);
 }
 
@@ -305,7 +305,9 @@
   cursor: not-allowed;
 }
 
-.day:disabled {
+.day:disabled,
+.month:disabled,
+.year:disabled {
   cursor: not-allowed;
   opacity: var(--loica-opacity-disabled);
 }
