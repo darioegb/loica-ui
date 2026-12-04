@@ -121,10 +121,11 @@ function Example({
  * The options are mounted (and hidden) while the list is closed, so the trigger can show the label of the value
  * from the start, but the server renders no label: it appears when the page hydrates.
  *
- * **Width.** The `Select` renders no element, so its `className` and `style` go on the `SelectTrigger`: write one
- * as a child to size or style the field. Like the `Input`, a field is never narrower than `--field-min-width`, which
- * is `18rem` (or the width of its parent, when that is smaller) unless you set it, so a `width` below that does
- * nothing: set `--field-min-width: 0` on the `SelectTrigger`, or `min-w-0` with Tailwind, and then give it a `width`.
+ * **Width.** The `Select` renders no element, so its `className` and `style` go to the `SelectTrigger` it draws for
+ * **options**; when you write your own `SelectTrigger`, give it the class there. Like the `Input`, a field is never
+ * narrower than `--field-min-width`, which is `18rem` (or the width of its parent, when that is smaller) unless you
+ * set it, so a `width` below that does nothing: set `--field-min-width: 0` on it, or `min-w-0` with Tailwind, and then
+ * give it a `width`.
  *
  * Every part takes `className`, `style` and `ref`, carries a `data-loica-select-<part>` attribute, and with `variant="unstyled"` it has no Loica class.
  */
@@ -444,7 +445,8 @@ export const Colors: Story = {
  * Give the Select its **options** as data and it draws the `SelectTrigger` and a `SelectOption` for each one, so it
  * closes on itself. **placeholder**, **aria-label** and **aria-labelledby** go to that trigger; inside a `Field` the
  * label names it. An option takes a `value`, a `label`, and optionally a `description`, an `icon` and `disabled`.
- * Give it your own `SelectTrigger` or `SelectContent` as children and it keeps them.
+ * Give it your own `SelectTrigger` or `SelectContent` as children and it keeps them. The **className** and **style** of
+ * the Select go to the trigger it draws, so a width class or a CSS variable needs no wrapper.
  */
 export const Options: Story = {
   parameters: {
@@ -461,6 +463,12 @@ export const Options: Story = {
   <Field label="Fruit">
     <Select options={fruits} placeholder="Pick a fruit" />
   </Field>
+  <Select
+    aria-label="Fruit"
+    className="min-w-0 w-40"
+    options={fruits}
+    placeholder="Pick a fruit"
+  />
 </div>`,
       },
     },
@@ -477,6 +485,12 @@ export const Options: Story = {
         <Field label="Fruit">
           <Select options={fruits} placeholder="Pick a fruit" />
         </Field>
+        <Select
+          aria-label="Fruit"
+          className="min-w-0 w-40"
+          options={fruits}
+          placeholder="Pick a fruit"
+        />
       </div>
     )
   },

@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Placement } from '../../../overlay'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
@@ -42,6 +42,12 @@ interface SelectBaseProps {
   'aria-labelledby'?: string
   /** The `SelectTrigger` and the `SelectContent`. Optional when the select has `options`. */
   children?: ReactNode
+  /**
+   * Class of the `SelectTrigger` the select draws for `options`, since the select renders no element
+   * of its own. It has no effect when you write your own `SelectTrigger`: give it the class there.
+   * @since 1.7
+   */
+  className?: string
   /**
    * Shows a button to clear the value, and lets <kbd>Backspace</kbd> clear a single value.
    * @default false
@@ -159,6 +165,12 @@ interface SelectBaseProps {
    */
   size?: Size
   /**
+   * Style of the `SelectTrigger` the select draws for `options`, applied last so it can override the
+   * CSS variables of the field. It has no effect when you write your own `SelectTrigger`.
+   * @since 1.7
+   */
+  style?: CSSProperties
+  /**
    * Visual variant, the same ones as `Input`. `unstyled` drops the Loica styles so you can bring
    * your own.
    * @default 'outline'
@@ -230,7 +242,10 @@ export interface SelectOptionData {
 function withOptions(
   children: ReactNode,
   options: readonly SelectOptionData[] | undefined,
-  trigger: Pick<SelectBaseProps, 'aria-label' | 'aria-labelledby' | 'placeholder'>,
+  trigger: Pick<
+    SelectBaseProps,
+    'aria-label' | 'aria-labelledby' | 'className' | 'placeholder' | 'style'
+  >,
 ): ReactNode {
   if (!options) return children
   return (
@@ -239,7 +254,9 @@ function withOptions(
         <SelectTrigger
           aria-label={trigger['aria-label']}
           aria-labelledby={trigger['aria-labelledby']}
+          className={trigger.className}
           placeholder={trigger.placeholder}
+          style={trigger.style}
         />
       )}
       {children}
@@ -295,6 +312,7 @@ export function Select({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   children,
+  className,
   clearable = false,
   closeOnSelect,
   colorScheme = 'secondary',
@@ -321,6 +339,7 @@ export function Select({
   shape = 'rounded',
   shift = true,
   size = 'md',
+  style,
   value,
   variant = 'outline',
 }: Readonly<SelectProps>): ReactNode {
@@ -558,7 +577,9 @@ export function Select({
       {withOptions(children, optionsData, {
         'aria-label': ariaLabel,
         'aria-labelledby': ariaLabelledby,
+        className,
         placeholder,
+        style,
       })}
     </SelectContext.Provider>
   )
