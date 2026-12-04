@@ -286,6 +286,16 @@ describe('NumberInput component', () => {
       expect(spin()).toHaveValue('5')
     })
 
+    it('leaves Home and End to the caret with jumpKeys off', async () => {
+      render(<NumberInput aria-label="Quantity" defaultValue={5} jumpKeys={false} max={10} min={1} />)
+      spin().focus()
+      expect(fireEvent.keyDown(spin(), { key: 'End' })).toBe(true)
+      expect(fireEvent.keyDown(spin(), { key: 'Home' })).toBe(true)
+      expect(spin()).toHaveValue('5')
+      await userEvent.keyboard('{ArrowUp}')
+      expect(spin()).toHaveValue('6')
+    })
+
     it('starts from zero when it is empty', async () => {
       render(<NumberInput aria-label="Quantity" />)
       spin().focus()

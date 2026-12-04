@@ -28,7 +28,7 @@ const readEuros = (text: string): number | null => {
  * <kbd>Enter</kbd>.
  *
  * <kbd>↑</kbd> and <kbd>↓</kbd> add or subtract `step`, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> a `largeStep`
- * (ten steps by default), and <kbd>Home</kbd> and <kbd>End</kbd> go to `min` and `max`. The buttons are out of the
+ * (ten steps by default), and <kbd>Home</kbd> and <kbd>End</kbd> go to `min` and `max`, unless `jumpKeys` is `false`. The buttons are out of the
  * tab order, as the keyboard has its own shortcuts, and keep adding while they are held. The value is `null` when
  * the field is empty.
  *
@@ -189,6 +189,15 @@ export const Shapes: Story = {
  */
 export const Limits: Story = {
   args: { 'aria-label': 'Guests', defaultValue: 2, max: 10, min: 1 },
+}
+
+/**
+ * In a field where the user types, <kbd>Home</kbd> and <kbd>End</kbd> may be expected to move the caret, not to jump
+ * to `min` and `max`: a quantity whose `max` is the stock is one. Set **jumpKeys** to `false` and they do what they do
+ * in any text field. The arrows and <kbd>PageUp</kbd> and <kbd>PageDown</kbd> keep working.
+ */
+export const Quantity: Story = {
+  args: { 'aria-label': 'Quantity', defaultValue: 2, jumpKeys: false, max: 8, min: 1 },
 }
 
 /**
