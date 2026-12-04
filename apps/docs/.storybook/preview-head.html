@@ -32,8 +32,9 @@
   }
 
   /* The identity transform of the zoom box makes it the containing block of the fixed popups, which
-     would open far from their trigger. */
-  .docs-story > div > div {
+     would open far from their trigger. Storybook has moved the box between releases, so it is matched
+     by holding the example, not by its depth. */
+  .docs-story div:has(.sb-story) {
     transform: none !important;
   }
 

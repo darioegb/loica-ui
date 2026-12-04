@@ -116,6 +116,10 @@ jobs:
       - name: Check the stories with axe
         run: pnpm --filter @loica-ui/docs check:a11y --shard ${{ matrix.shard }}/2
 
+      - name: Check that the popups open next to their trigger in the docs pages
+        if: matrix.shard == 1
+        run: pnpm --filter @loica-ui/docs check:popups
+
   visual:
     name: Visual
     needs: changes
