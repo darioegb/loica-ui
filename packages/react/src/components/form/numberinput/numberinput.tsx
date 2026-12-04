@@ -100,7 +100,7 @@ export interface NumberInputOwnProps {
    */
   steppers?: boolean
   /**
-   * The number, or `null` when it is empty. Makes the NumberInput controlled: pass `onValueChange` to update it.
+   * The number, or `null` when it is empty. Makes the NumberInput controlled: pass `onValueChange` to update it. While the field has focus it keeps showing what the user types even if you do not take that number (an empty field you do not allow, a value you refuse), so it can be emptied and rewritten with no draft of your own; it goes back to `value` when the field loses focus or on <kbd>Enter</kbd>. A `value` you set to another number while the user types wins at once.
    */
   value?: number | null
   /**

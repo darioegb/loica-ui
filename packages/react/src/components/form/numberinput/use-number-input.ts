@@ -1,7 +1,7 @@
 'use client'
 
 import type { KeyboardEvent } from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useControllableState } from '../../../overlay/use-controllable-state'
 import {
   clamp,
@@ -26,6 +26,12 @@ export interface UseNumberInputOptions {
   readOnly: boolean
   step?: number
   value?: number | null
+}
+
+interface Draft {
+  base: number | null
+  emitted: number | null
+  text: string
 }
 
 export interface NumberInputState {
@@ -59,7 +65,13 @@ export function useNumberInput({
     onChange: onValueChange,
     value: valueProp,
   })
-  const [draft, setDraft] = useState<string | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const showsDraft =
+    draft !== null && (sameNumber(draft.emitted, value) || sameNumber(draft.base, value))
+
+  useEffect(() => {
+    if (draft !== null && !showsDraft) setDraft(null)
+  }, [draft, showsDraft])
 
   return useMemo(() => {
     const read = parse ?? defaultParse
@@ -84,13 +96,14 @@ export function useNumberInput({
 
     const onTextChange = (text: string): void => {
       if (readOnly || (!parse && !isPartialNumber(text, precision))) return
-      setDraft(text)
-      setValue(read(text))
+      const emitted = read(text)
+      setDraft({ base: value, emitted, text })
+      setValue(emitted)
     }
 
     const commit = (): void => {
       if (draft === null) return
-      const parsed = read(draft)
+      const parsed = read(draft.text)
       setDraft(null)
       setValue(parsed === null ? null : normalize(parsed, precision))
     }
@@ -118,19 +131,32 @@ export function useNumberInput({
       action()
     }
 
-    const showsDraft = draft !== null && sameNumber(read(draft), value)
     const formatted = value === null ? '' : formatValue(value)
 
     return {
       canDecrement: !readOnly && (value === null || value > min),
       canIncrement: !readOnly && (value === null || value < max),
       commit,
-      display: showsDraft ? draft : formatted,
+      display: showsDraft && draft ? draft.text : formatted,
       onKeyDown,
       onTextChange,
       stepBy,
       value,
       valueText: format && value !== null ? formatted : undefined,
     }
-  }, [draft, format, largeStep, locale, max, min, parse, precision, readOnly, setValue, step, value])
+  }, [
+    draft,
+    format,
+    largeStep,
+    locale,
+    max,
+    min,
+    parse,
+    precision,
+    readOnly,
+    setValue,
+    showsDraft,
+    step,
+    value,
+  ])
 }
