@@ -3,7 +3,7 @@
 import type { ForwardedRef, MouseEventHandler, ReactNode, ThHTMLAttributes } from 'react'
 import { forwardRef } from 'react'
 import { hasPart } from '../../../overlay/has-part'
-import type { ComponentProps } from '../../../theme'
+import type { Breakpoints, ComponentProps } from '../../../theme'
 import { TableHeadSort } from './table-head-sort'
 import { TableHeadSortIcon } from './table-head-sort-icon'
 
@@ -12,6 +12,14 @@ export type TableSortDirection = 'ascending' | 'descending' | 'none'
 export interface TableHeadOwnProps {
   /** The alignment of the text of the cell. */
   align?: 'start' | 'center' | 'end'
+  /**
+   * Hides the head on a screen narrower than this breakpoint of the theme, so a secondary column
+   * can leave a small screen. Give it to every cell of the column too. The widths are the ones of
+   * the default theme.
+   *
+   * @since 1.7
+   */
+  hideBelow?: keyof Breakpoints
   /**
    * Makes the head sortable: its content becomes a `TableHeadSort` button that calls this on
    * click.
@@ -41,13 +49,24 @@ const HEAD_PARTS = [TableHeadSort, TableHeadSortIcon]
  */
 export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
   (
-    { align, children, className, onSort, scope = 'col', sort, style, ...rest }: TableHeadProps,
+    {
+      align,
+      children,
+      className,
+      hideBelow,
+      onSort,
+      scope = 'col',
+      sort,
+      style,
+      ...rest
+    }: TableHeadProps,
     ref: ForwardedRef<HTMLTableCellElement>,
   ): ReactNode => (
     <th
       aria-sort={sort}
       className={className}
       data-align={align}
+      data-hide-below={hideBelow}
       data-loica-table-head=""
       data-sort={sort}
       ref={ref}

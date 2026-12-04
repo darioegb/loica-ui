@@ -547,6 +547,47 @@ export const Alignment: Story = {
   ),
 }
 
+/**
+ * **hideBelow** on a `TableHead` and on the `TableCell` of its column hides them on a screen narrower than a
+ * breakpoint of the theme, so the secondary columns leave a phone with no media query of your own. Resize the
+ * window: here Stock goes away below `sm` (40rem) and Restock below `md` (48rem). The widths are the ones of the
+ * default theme.
+ */
+export const HiddenColumns: Story = {
+  render: () => (
+    <Table aria-label="Stock" style={{ maxWidth: '100%', width: '32rem' }}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Product</TableHead>
+          <TableHead align="end" hideBelow="sm">
+            Stock
+          </TableHead>
+          <TableHead hideBelow="md">Restock</TableHead>
+          <TableHead align="end">Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Keyboard</TableCell>
+          <TableCell align="end" hideBelow="sm">
+            12
+          </TableCell>
+          <TableCell hideBelow="md">Next week</TableCell>
+          <TableCell align="end">$120.00</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Mouse</TableCell>
+          <TableCell align="end" hideBelow="sm">
+            0
+          </TableCell>
+          <TableCell hideBelow="md">Today</TableCell>
+          <TableCell align="end">$35.50</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+}
+
 function SortableTable(): React.ReactNode {
   const { getSortProps, rows } = useTableState({
     defaultSort: { column: 'name', direction: 'ascending' },

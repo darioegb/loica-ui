@@ -101,6 +101,29 @@ describe('Table component', () => {
       expect(screen.getByText('Ada')).not.toHaveAttribute('data-align')
     })
 
+    it('marks the heads and the cells that hide on a narrow screen', () => {
+      render(
+        <Table aria-label="Stock">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Product</TableHead>
+              <TableHead hideBelow="md">Restock</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell>Mouse</TableCell>
+              <TableCell hideBelow="md">Today</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      )
+      expect(screen.getByText('Restock')).toHaveAttribute('data-hide-below', 'md')
+      expect(screen.getByText('Today')).toHaveAttribute('data-hide-below', 'md')
+      expect(screen.getByText('Product')).not.toHaveAttribute('data-hide-below')
+      expect(screen.getByText('Mouse')).not.toHaveAttribute('data-hide-below')
+    })
+
     it('passes the span and header attributes of the cells', () => {
       render(
         <Table aria-label="t">
