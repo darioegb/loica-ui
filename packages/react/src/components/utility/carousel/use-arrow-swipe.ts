@@ -88,9 +88,8 @@ export function useArrowSwipe(carousel: CarouselContextValue): ArrowSwipe {
       if (!current.dragging && !committed) return
       swiped.current = true
       const forward = rtl ? along > 0 : along < 0
-      const target = committed
-        ? stepIndex(current.index, forward ? 1 : -1, count, loop)
-        : current.index
+      const step = forward ? 1 : -1
+      const target = committed ? stepIndex(current.index, step, count, loop) : current.index
       const slide = current.scroller.children.item(target)
       if (current.dragging && slide) {
         restore.current = glideTo(current.scroller, slide, vertical, current.snap, () => {
