@@ -15,21 +15,24 @@ import {
 import type {
   DateRange,
   DatePickerLabels,
+  DatePickerPicker,
   DatePickerVariant,
   WeekStartsOn,
 } from './datepicker-types'
 import { resolveWeekStart } from './week-start'
 
 const DEFAULT_LANGUAGE = 'en'
-const DEFAULT_LABELS: DatePickerLabels = {
+const DEFAULT_LABELS: Required<DatePickerLabels> = {
   apply: 'Apply',
   calendar: 'Calendar',
   cancel: 'Cancel',
   format: (format) => `Format: ${format}`,
   nextMonth: 'Next month',
+  nextYear: 'Next year',
   nextYears: 'Next years',
   openCalendar: 'Open calendar',
   previousMonth: 'Previous month',
+  previousYear: 'Previous year',
   previousYears: 'Previous years',
 }
 
@@ -45,6 +48,7 @@ interface DatePickerControllerOptions {
   minDate?: Date
   onChange: (value: DateRange) => void
   panelVars: CSSProperties
+  picker: DatePickerPicker
   root: HTMLDivElement | null
   shape?: Shape
   showFooter: boolean
@@ -57,6 +61,18 @@ interface DatePickerControllerOptions {
 interface DatePickerController {
   context: DatePickerContextProps
   handleBlur: (event: FocusEvent<HTMLDivElement>) => void
+}
+
+const findInitialFocus = (
+  panel: HTMLElement | null,
+  picker: DatePickerPicker,
+): HTMLButtonElement | null => {
+  if (!panel) return null
+  if (picker === 'day') return panel.querySelector<HTMLButtonElement>('[data-date][tabindex="0"]')
+  return (
+    panel.querySelector<HTMLButtonElement>('[data-loica-datepicker-month-option][data-selected]') ??
+    panel.querySelector<HTMLButtonElement>('[data-loica-datepicker-month-option]:enabled')
+  )
 }
 
 const toMonthIndex = (year: number, month: number): number => year * 12 + month
@@ -83,6 +99,7 @@ export function useDatePickerController({
   minDate,
   onChange,
   panelVars,
+  picker,
   root,
   shape,
   showFooter,
@@ -94,7 +111,15 @@ export function useDatePickerController({
   const providerLocale = useLocale()
   const language = localeProp ?? providerLocale ?? DEFAULT_LANGUAGE
   const weekStartsOn = resolveWeekStart(weekStartsOnProp, language)
-  const mergedLabels = useLabels('datePicker', DEFAULT_LABELS)
+  const providedLabels = useLabels('datePicker', DEFAULT_LABELS)
+  const mergedLabels = useMemo<Required<DatePickerLabels>>(
+    () => ({
+      ...providedLabels,
+      nextYear: providedLabels.nextYear ?? DEFAULT_LABELS.nextYear,
+      previousYear: providedLabels.previousYear ?? DEFAULT_LABELS.previousYear,
+    }),
+    [providedLabels],
+  )
   const [state, dispatch] = useReducer(datePickerReducer, value, (initialValue?: DateRange) =>
     initialValue
       ? datePickerReducer(DATE_PICKER_INITIAL_STATE, { type: 'SET_VALUE', payload: initialValue })
@@ -135,12 +160,10 @@ export function useDatePickerController({
     dispatch({ type: 'SET_VALUE', payload: value ?? DEFAULT_DATE_PICKER_VALUE })
   }, [value])
 
-  const initialDay = popoverOpen
-    ? (panel?.querySelector<HTMLButtonElement>('[data-date][tabindex="0"]') ?? null)
-    : null
+  const initialFocus = popoverOpen ? findInitialFocus(panel, picker) : null
   useFocusTrap(panel, {
     active: popoverOpen,
-    initialFocus: initialDay,
+    initialFocus,
     isTopmost,
     restoreFocus: false,
   })
@@ -223,13 +246,8 @@ export function useDatePickerController({
     closeAndRestoreFocus()
   }, [closeAndRestoreFocus, onChange, tempValue])
 
-  const onSelectDate = useCallback(
-    (day: number, isSecondCalendar?: boolean): void => {
-      const selectedDate = new Date(
-        isSecondCalendar ? secondYear : year,
-        isSecondCalendar ? secondMonth : month,
-        day,
-      )
+  const select = useCallback(
+    (selectedDate: Date): void => {
       const newValue: DateRange = { ...tempValue }
 
       if (showFooter || !isRange || !newValue.startDate || newValue.endDate) {
@@ -251,17 +269,27 @@ export function useDatePickerController({
         closeAndRestoreFocus()
       }
     },
-    [
-      closeAndRestoreFocus,
-      isRange,
-      month,
-      onChange,
-      secondMonth,
-      secondYear,
-      showFooter,
-      tempValue,
-      year,
-    ],
+    [closeAndRestoreFocus, isRange, onChange, showFooter, tempValue],
+  )
+
+  const onSelectDate = useCallback(
+    (day: number, isSecondCalendar?: boolean): void => {
+      select(
+        new Date(
+          isSecondCalendar ? secondYear : year,
+          isSecondCalendar ? secondMonth : month,
+          day,
+        ),
+      )
+    },
+    [month, secondMonth, secondYear, select, year],
+  )
+
+  const onSelectMonth = useCallback(
+    (selectedMonth: number): void => {
+      select(new Date(year, selectedMonth, 1))
+    },
+    [select, year],
   )
 
   const context = useMemo<DatePickerContextProps>(
@@ -286,7 +314,9 @@ export function useDatePickerController({
       onSecondMonthChange,
       onSecondYearChange,
       onSelectDate,
+      onSelectMonth,
       panelVars,
+      picker,
       position,
       setPanel,
       shape,
@@ -317,7 +347,9 @@ export function useDatePickerController({
       onSecondMonthChange,
       onSecondYearChange,
       onSelectDate,
+      onSelectMonth,
       panelVars,
+      picker,
       position,
       setPanel,
       shape,

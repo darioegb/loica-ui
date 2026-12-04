@@ -6,7 +6,12 @@ import type { ColorScheme, Shape, Size } from '../../../theme'
 import type { UsePositionResult } from '../../../overlay/use-position'
 import type { DatePickerAction, DatePickerState } from './datepicker-reducer'
 import type { WeekDay } from '../../../utils/dates'
-import type { DatePickerLabels, DatePickerVariant, DateRange } from './datepicker-types'
+import type {
+  DatePickerLabels,
+  DatePickerPicker,
+  DatePickerVariant,
+  DateRange,
+} from './datepicker-types'
 
 export interface DatePickerContextProps {
   calendarId: string
@@ -19,7 +24,7 @@ export interface DatePickerContextProps {
   inputRef: ForwardedRef<HTMLInputElement>
   isPanel: boolean
   isRange: boolean
-  labels: DatePickerLabels
+  labels: Required<DatePickerLabels>
   language: string
   maxDate?: Date
   minDate?: Date
@@ -29,7 +34,9 @@ export interface DatePickerContextProps {
   onSecondMonthChange: (month: number) => void
   onSecondYearChange: (year: number) => void
   onSelectDate: (day: number, isSecondCalendar?: boolean) => void
+  onSelectMonth: (month: number) => void
   panelVars: CSSProperties
+  picker: DatePickerPicker
   position: UsePositionResult
   setPanel: (element: HTMLDivElement | null) => void
   shape?: Shape

@@ -64,14 +64,18 @@ export const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps
       isRange,
       labels,
       language,
+      picker,
       shape,
       size,
       toggle,
       variant,
     } = useDatePickerContext('DatePickerInput')
+    const withDay = picker === 'day'
+    const currentFormat = displayFormat ?? getDateFormatByLanguage(language, withDay)
+    const typedFormat = displayFormat ?? (withDay ? undefined : currentFormat)
     const [inputValue, setInputValue] = useState<string>(
       getDateStringByLanguage({
-        displayFormat,
+        displayFormat: typedFormat,
         range: isRange,
         ...(startDate && { startDate }),
         ...(endDate && { endDate }),
@@ -94,44 +98,44 @@ export const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps
 
     // Only a complete text with a valid format commits, so there is no partial value to wait out.
     useEffect(() => {
-      if (![10, 23].includes(inputValue.length) || isButtonClick) {
+      const single = currentFormat.length
+      if (![single, single * 2 + 3].includes(inputValue.length) || isButtonClick) {
         return
       }
-      const format = displayFormat ?? getDateFormatByLanguage(language)
 
       if (
-        inputValue.length === 10 &&
+        inputValue.length === single &&
         !isRange &&
-        validateFormatDate(inputValue, language, displayFormat)
+        validateFormatDate(inputValue, language, currentFormat)
       ) {
         commitIfChanged({
-          startDate: getDateFromDateString(inputValue, format),
+          startDate: getDateFromDateString(inputValue, currentFormat),
           endDate: null,
         })
       } else if (
-        inputValue.length === 23 &&
-        validateFormatDate(inputValue.split(' - ')[0], language, displayFormat) &&
-        validateFormatDate(inputValue.split(' - ')[1], language, displayFormat)
+        inputValue.length === single * 2 + 3 &&
+        validateFormatDate(inputValue.split(' - ')[0], language, currentFormat) &&
+        validateFormatDate(inputValue.split(' - ')[1], language, currentFormat)
       ) {
         const [startDateString, endDateString] = inputValue.split(' - ')
         commitIfChanged({
-          startDate: getDateFromDateString(startDateString, format),
-          endDate: getDateFromDateString(endDateString, format),
+          startDate: getDateFromDateString(startDateString, currentFormat),
+          endDate: getDateFromDateString(endDateString, currentFormat),
         })
       }
-    }, [commitIfChanged, displayFormat, inputValue, isButtonClick, isRange, language])
+    }, [commitIfChanged, currentFormat, inputValue, isButtonClick, isRange, language])
 
     useEffect(() => {
       setInputValue(
         getDateStringByLanguage({
-          displayFormat,
+          displayFormat: typedFormat,
           range: isRange,
           ...(startDate && { startDate }),
           ...(endDate && { endDate }),
           language,
         }),
       )
-    }, [startDate, endDate, displayFormat, isRange, language])
+    }, [startDate, endDate, typedFormat, isRange, language])
 
     const handleButtonClick = useCallback((): void => {
       setIsButtonClick(true)
@@ -147,7 +151,6 @@ export const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps
       onBlur?.({ startDate, endDate })
     }, [endDate, onBlur, startDate])
 
-    const currentFormat = displayFormat ?? getDateFormatByLanguage(language)
     const singleMask = currentFormat.replace(/[a-zA-Z]/g, '#')
     const mask = isRange ? `${singleMask} - ${singleMask}` : singleMask
     const describedBy = [rest['aria-describedby'], hintId].filter(Boolean).join(' ')

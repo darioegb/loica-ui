@@ -13,6 +13,8 @@ import {
   KEY_MOVES,
   YEARS_PER_PAGE,
   buildCalendarDays,
+  isMonthOutOfRange,
+  isYearOutOfRange,
   startOfDay,
   type DatePickerDayData,
 } from './calendar-utils'
@@ -36,6 +38,8 @@ export function useDatePickerPage(
     onSecondMonthChange,
     onSecondYearChange,
     onSelectDate,
+    onSelectMonth,
+    picker,
     state,
     weekStartsOn,
   } = useDatePickerContext('DatePickerPage')
@@ -44,7 +48,8 @@ export function useDatePickerPage(
   const onMonthChange = second ? onSecondMonthChange : onFirstMonthChange
   const onYearChange = second ? onSecondYearChange : onFirstYearChange
   const { endDate, startDate } = state.tempValue
-  const [view, setView] = useState<DatePickerViewName>('day')
+  const baseView: DatePickerViewName = picker === 'month' ? 'month' : 'day'
+  const [view, setView] = useState<DatePickerViewName>(baseView)
   const [startYear, setStartYear] = useState(year)
   const [focusedDate, setFocusedDate] = useState<Date | null>(null)
   const shouldMoveFocus = useRef(false)
@@ -60,7 +65,7 @@ export function useDatePickerPage(
 
   useEffect(() => {
     const target = toggleToFocus.current
-    if (!target || view !== 'day') return
+    if (!target || view !== baseView) return
     toggleToFocus.current = null
     calendarRef.current
       ?.querySelector<HTMLButtonElement>(`[data-loica-datepicker-${target}-button]`)
@@ -98,16 +103,26 @@ export function useDatePickerPage(
     ],
   )
   const monthOptions = useMemo(
-    () => months.map((label, index) => ({ index, label, selected: index === month })),
-    [month, months],
+    () =>
+      months.map((label, index) => ({
+        disabled: isMonthOutOfRange(year, index, minDate, maxDate),
+        index,
+        label,
+        selected:
+          picker === 'month'
+            ? startDate?.getFullYear() === year && startDate.getMonth() === index
+            : index === month,
+      })),
+    [maxDate, minDate, month, months, picker, startDate, year],
   )
   const yearOptions = useMemo(
     () =>
       Array.from({ length: YEARS_PER_PAGE }, (_, offset) => ({
+        disabled: isYearOutOfRange(startYear + offset, minDate, maxDate),
         selected: year === startYear + offset,
         value: startYear + offset,
       })),
-    [startYear, year],
+    [maxDate, minDate, startYear, year],
   )
 
   const hover = useCallback(
@@ -172,35 +187,45 @@ export function useDatePickerPage(
 
   const selectMonth = useCallback(
     (selectedMonth: number): void => {
+      if (picker === 'month') {
+        onSelectMonth(selectedMonth)
+        return
+      }
       onMonthChange(selectedMonth)
       toggleToFocus.current = 'month'
       setView('day')
     },
-    [onMonthChange],
+    [onMonthChange, onSelectMonth, picker],
   )
 
   const selectYear = useCallback(
     (selectedYear: number): void => {
       onYearChange(selectedYear)
       toggleToFocus.current = 'year'
-      setView('day')
+      setView(baseView)
     },
-    [onYearChange],
+    [baseView, onYearChange],
   )
 
-  const toggleView = useCallback((target: DatePickerViewName): void => {
-    setView((current) => (current !== 'day' && current === target ? 'day' : target))
-  }, [])
+  const toggleView = useCallback(
+    (target: DatePickerViewName): void => {
+      if (target === 'year') setStartYear(year)
+      setView((current) => (current !== baseView && current === target ? baseView : target))
+    },
+    [baseView, year],
+  )
 
   const previous = useCallback((): void => {
     if (view === 'year') setStartYear(startYear - YEARS_PER_PAGE)
+    else if (picker === 'month') onYearChange(year - 1)
     else onMonthChange(month - 1)
-  }, [month, onMonthChange, startYear, view])
+  }, [month, onMonthChange, onYearChange, picker, startYear, view, year])
 
   const next = useCallback((): void => {
     if (view === 'year') setStartYear(startYear + YEARS_PER_PAGE)
+    else if (picker === 'month') onYearChange(year + 1)
     else onMonthChange(month + 1)
-  }, [month, onMonthChange, startYear, view])
+  }, [month, onMonthChange, onYearChange, picker, startYear, view, year])
 
   return useMemo(
     () => ({

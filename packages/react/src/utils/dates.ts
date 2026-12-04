@@ -29,12 +29,12 @@ function formatDateRegex(displayFormat: string): RegExp {
   return new RegExp(`^${regexFormat}$`)
 }
 
-export function getDateFormatByLanguage(language?: string): string {
+export function getDateFormatByLanguage(language?: string, withDay = true): string {
   const locale = getLocale(language)
   const formatter = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: '2-digit',
-    day: '2-digit',
+    ...(withDay && { day: '2-digit' }),
   })
   const parts = formatter.formatToParts(new Date())
 
@@ -140,5 +140,5 @@ export function getDateFromDateString(dateString: string, displayFormat = 'mm/dd
     const index = format.indexOf(token)
     return index === -1 ? Number.NaN : Number(dateString.slice(index, index + token.length))
   }
-  return new Date(part('yyyy'), part('mm') - 1, part('dd'))
+  return new Date(part('yyyy'), part('mm') - 1, format.includes('dd') ? part('dd') : 1)
 }

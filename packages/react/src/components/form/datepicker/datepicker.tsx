@@ -7,12 +7,18 @@ import { schemeVar } from '../../../theme'
 import { customProperties } from '../shared/picker-panel'
 import { DatePickerCalendar } from './datepicker-calendar'
 import { DatePickerInput, type DatePickerInputProps } from './datepicker-input'
-import type { DatePickerVariant, DateRange, WeekStartsOn } from './datepicker-types'
+import type {
+  DatePickerPicker,
+  DatePickerVariant,
+  DateRange,
+  WeekStartsOn,
+} from './datepicker-types'
 import { DatePickerContext } from './datepicker-context'
 import { useDatePickerController } from './use-datepicker-controller'
 
 export type {
   DatePickerLabels,
+  DatePickerPicker,
   DatePickerRootAttributes,
   DatePickerVariant,
   DateRange,
@@ -39,13 +45,20 @@ export interface DatePickerOwnProps {
    */
   locale?: string
   /**
+   * What the calendar picks: a `day` or only a `month` of a year. A `month` calendar opens on the months with no days, the button of the year opens the years, the arrows move a year at a time, and a picked month calls `onValueChange` with its first day as `startDate`. The input takes a format with no day (`mm/yyyy` by default, in the order of the `locale`). `minDate` and `maxDate` disable the months and the years that fall entirely outside them. It does not support `range`, which is ignored.
+   *
+   * @since 1.7
+   * @default 'day'
+   */
+  picker?: DatePickerPicker
+  /**
    * Renders only the calendar, always visible, without the input.
    *
    * @default false
    */
   panel?: boolean
   /**
-   * Selects a start and an end date, showing two consecutive months.
+   * Selects a start and an end date, showing two consecutive months. It is ignored when the `picker` is `month`.
    *
    * @default false
    */
@@ -119,7 +132,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       displayFormat,
       icon,
       panel: isPanel = false,
-      range: isRange = false,
+      picker = 'day',
+      range = false,
       maxDate,
       minDate,
       onValueChange: onChange,
@@ -146,11 +160,12 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       icon,
       inputRef: ref,
       isPanel,
-      isRange,
+      isRange: range && picker === 'day',
       maxDate,
       minDate,
       onChange,
       panelVars: colorVars,
+      picker,
       root,
       shape: shape ?? (variant === 'unstyled' ? undefined : 'rounded'),
       showFooter,

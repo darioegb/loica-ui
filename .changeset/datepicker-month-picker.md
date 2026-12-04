@@ -1,0 +1,5 @@
+---
+'@loica-ui/react': minor
+---
+
+`DatePicker` takes `picker="month"` to pick only a month of a year, for a billing period, a card expiry or a report month. The calendar opens on the months with no days, the button of the year opens the years, and the arrows move a year at a time. A picked month calls `onValueChange` with its first day as `startDate`, and the input takes a format with no day (`mm/yyyy` in the order of the `locale`, or your own `displayFormat`), so a month can be typed too. `minDate` and `maxDate` disable the months and the years that fall entirely outside them, and the months and the years can be reached with the arrow keys. `range` is ignored on a month picker. The `datePicker` texts of the `LocaleProvider` add `previousYear` and `nextYear`, optional and translated in the bundled languages, and the month and year options of `DatePickerMonths` and `DatePickerYears` give a `disabled` flag. In a day picker the list of years now starts at the year the calendar shows, and the months outside `minDate` and `maxDate` are disabled in its list of months.

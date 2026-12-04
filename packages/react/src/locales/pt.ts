@@ -58,9 +58,11 @@ export const pt: LocaleMessages = {
     cancel: 'Cancelar',
     format: (format) => `Formato: ${format}`,
     nextMonth: 'Próximo mês',
+    nextYear: 'Próximo ano',
     nextYears: 'Próximos anos',
     openCalendar: 'Abrir calendário',
     previousMonth: 'Mês anterior',
+    previousYear: 'Ano anterior',
     previousYears: 'Anos anteriores',
   },
   fileUpload: {

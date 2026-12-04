@@ -18,12 +18,24 @@ export interface DatePickerDayData {
 }
 
 export interface DatePickerMonthData {
+  /**
+   * Whether the month falls entirely outside `minDate` and `maxDate`.
+   *
+   * @since 1.7
+   */
+  disabled?: boolean
   index: number
   label: string
   selected: boolean
 }
 
 export interface DatePickerYearData {
+  /**
+   * Whether the year falls entirely outside `minDate` and `maxDate`.
+   *
+   * @since 1.7
+   */
+  disabled?: boolean
   selected: boolean
   value: number
 }
@@ -52,6 +64,38 @@ export const KEY_MOVES: Record<string, (date: Date, weekStartsOn: WeekDay) => Da
 
 export const startOfDay = (date: Date): number =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+export const isMonthOutOfRange = (
+  year: number,
+  month: number,
+  minDate?: Date,
+  maxDate?: Date,
+): boolean =>
+  (minDate !== undefined && new Date(year, month + 1, 0) < new Date(startOfDay(minDate))) ||
+  (maxDate !== undefined && new Date(year, month, 1) > new Date(startOfDay(maxDate)))
+
+export const isYearOutOfRange = (year: number, minDate?: Date, maxDate?: Date): boolean =>
+  (minDate !== undefined && year < minDate.getFullYear()) ||
+  (maxDate !== undefined && year > maxDate.getFullYear())
+
+const GRID_MOVES: Record<string, (index: number, columns: number, last: number) => number> = {
+  ArrowDown: (index, columns) => index + columns,
+  ArrowLeft: (index) => index - 1,
+  ArrowRight: (index) => index + 1,
+  ArrowUp: (index, columns) => index - columns,
+  End: (_index, _columns, last) => last,
+  Home: () => 0,
+}
+
+export const moveInGrid = (
+  key: string,
+  index: number,
+  columns: number,
+  last: number,
+): number | null => {
+  const target = GRID_MOVES[key]?.(index, columns, last)
+  return target === undefined || target < 0 || target > last ? null : target
+}
 
 const isSameDay = (a: Date | null, b: Date): boolean => a?.toDateString() === b.toDateString()
 

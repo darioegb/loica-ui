@@ -55,7 +55,7 @@ export const DatePickerNav = forwardRef<HTMLDivElement, DatePickerNavProps>(
     { children, className, style }: DatePickerNavProps,
     ref: ForwardedRef<HTMLDivElement>,
   ): ReactNode => {
-    const { variant } = useDatePickerContext('DatePickerNav')
+    const { picker, variant } = useDatePickerContext('DatePickerNav')
     useDatePickerPageContext('DatePickerNav')
 
     return (
@@ -68,8 +68,12 @@ export const DatePickerNav = forwardRef<HTMLDivElement, DatePickerNavProps>(
         {children ?? (
           <>
             <DatePickerPrevious />
-            <DatePickerMonthButton />
-            <DatePickerSeparator />
+            {picker === 'month' ? null : (
+              <>
+                <DatePickerMonthButton />
+                <DatePickerSeparator />
+              </>
+            )}
             <DatePickerYearButton />
             <DatePickerNext />
           </>
@@ -100,18 +104,20 @@ export const DatePickerSeparator = forwardRef<HTMLElement, DatePickerSeparatorPr
 DatePickerSeparator.displayName = 'DatePickerSeparator'
 
 /**
- * The button that goes back a month, or 20 years in the year view. Its name is the `datePicker.previousMonth`
- * or `datePicker.previousYears` text of the `LocaleProvider`, unless `children` are text, which then name it.
+ * The button that goes back a month (a year in a month picker), or 20 years in the year view. Its name is the
+ * `datePicker.previousMonth`, `datePicker.previousYear` or `datePicker.previousYears` text of the `LocaleProvider`,
+ * unless `children` are text, which then name it.
  */
 export const DatePickerPrevious = forwardRef<HTMLButtonElement, DatePickerPreviousProps>(
   (
     { 'aria-label': ariaLabel, children, className, style }: DatePickerPreviousProps,
     ref: ForwardedRef<HTMLButtonElement>,
   ): ReactNode => {
-    const { labels, variant } = useDatePickerContext('DatePickerPrevious')
+    const { labels, picker, variant } = useDatePickerContext('DatePickerPrevious')
     const { previous, view } = useDatePickerPageContext('DatePickerPrevious')
     const years = view === 'year'
-    const fallback = years ? labels.previousYears : labels.previousMonth
+    const unit = picker === 'month' ? labels.previousYear : labels.previousMonth
+    const fallback = years ? labels.previousYears : unit
 
     return (
       <Button
@@ -132,18 +138,20 @@ export const DatePickerPrevious = forwardRef<HTMLButtonElement, DatePickerPrevio
 DatePickerPrevious.displayName = 'DatePickerPrevious'
 
 /**
- * The button that goes forward a month, or 20 years in the year view. Its name is the `datePicker.nextMonth`
- * or `datePicker.nextYears` text of the `LocaleProvider`, unless `children` are text, which then name it.
+ * The button that goes forward a month (a year in a month picker), or 20 years in the year view. Its name is the
+ * `datePicker.nextMonth`, `datePicker.nextYear` or `datePicker.nextYears` text of the `LocaleProvider`, unless
+ * `children` are text, which then name it.
  */
 export const DatePickerNext = forwardRef<HTMLButtonElement, DatePickerNextProps>(
   (
     { 'aria-label': ariaLabel, children, className, style }: DatePickerNextProps,
     ref: ForwardedRef<HTMLButtonElement>,
   ): ReactNode => {
-    const { labels, variant } = useDatePickerContext('DatePickerNext')
+    const { labels, picker, variant } = useDatePickerContext('DatePickerNext')
     const { next, view } = useDatePickerPageContext('DatePickerNext')
     const years = view === 'year'
-    const fallback = years ? labels.nextYears : labels.nextMonth
+    const unit = picker === 'month' ? labels.nextYear : labels.nextMonth
+    const fallback = years ? labels.nextYears : unit
 
     return (
       <Button

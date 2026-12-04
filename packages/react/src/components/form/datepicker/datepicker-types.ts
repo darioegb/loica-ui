@@ -9,7 +9,7 @@ export interface DateRange {
 /**
  * Every text the component shows or announces: the buttons of the footer (`apply`, `cancel`), the name of the calendar
  * (`calendar`) and of the button that opens it (`openCalendar`), and the navigation buttons (`previousMonth`,
- * `nextMonth`, `previousYears`, `nextYears`).
+ * `nextMonth`, `previousYear`, `nextYear`, `previousYears`, `nextYears`).
  */
 export interface DatePickerLabels {
   apply: string
@@ -17,9 +17,23 @@ export interface DatePickerLabels {
   cancel: string
   format: (format: string) => string
   nextMonth: string
+  /**
+   * The button that goes forward a year in a month picker.
+   *
+   * @since 1.7
+   * @default 'Next year'
+   */
+  nextYear?: string
   nextYears: string
   openCalendar: string
   previousMonth: string
+  /**
+   * The button that goes back a year in a month picker.
+   *
+   * @since 1.7
+   * @default 'Previous year'
+   */
+  previousYear?: string
   previousYears: string
 }
 
@@ -30,6 +44,13 @@ export interface DatePickerLabels {
  * @since 1.1
  */
 export type WeekStartsOn = WeekDay | 'locale'
+
+/**
+ * What the calendar picks: a `day` (the default), or only a `month` of a year.
+ *
+ * @since 1.7
+ */
+export type DatePickerPicker = 'day' | 'month'
 
 export type DatePickerVariant = 'outline' | 'filled' | 'underline' | 'unstyled'
 
