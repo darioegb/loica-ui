@@ -306,6 +306,8 @@
         "northAmerica": "Norteamérica",
         "asiaPacific": "Asia-Pacífico"
       },
+      "fiscalStart": "Inicio del año fiscal",
+      "fiscalStartHelper": "El mes desde el que los informes y la facturación cuentan un año nuevo.",
       "save": "Guardar espacio de trabajo",
       "updated": "Espacio de trabajo actualizado",
       "dangerTitle": "Zona de peligro",
