@@ -19,7 +19,7 @@ const colorSchemes = Object.keys(defaultTheme.colors)
  * `data-loica-input-*` attribute (`group`, `control`, `addon`, `element`, `field` and `reveal`), so it can be styled
  * from the parent.
  *
- * **Width.** A field never gets narrower than `--field-min-width`, which is `18rem` (or the width of its parent, when
+ * **Width.** A field never gets narrower than `--field-min-width`, which is `12rem` (or the width of its parent, when
  * that is smaller) unless you set it. A `width`, a `w-56` or a `size` smaller than that floor does nothing, because
  * `min-width` wins over `width`. To size a field, set `--field-min-width: 0` on it, or `min-w-0` with Tailwind, and
  * then give it a `width`, or let it fill a flex row with `flex-1`. `Textarea`, `Autocomplete` and `ColorPicker` have
