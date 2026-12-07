@@ -7,6 +7,7 @@ import {
   Alert,
   Button,
   Code,
+  DatePicker,
   Field,
   Input,
   Modal,
@@ -30,6 +31,7 @@ export function WorkspaceSettings(): ReactNode {
   const toast = useToast()
   const [name, setName] = useState('Acme Studio')
   const [region, setRegion] = useState<string>('europe')
+  const [fiscalStart, setFiscalStart] = useState<Date | null>(new Date(new Date().getFullYear(), 0, 1))
   const [confirm, setConfirm] = useState('')
   const [deleting, setDeleting] = useState(false)
 
@@ -49,6 +51,13 @@ export function WorkspaceSettings(): ReactNode {
             ))}
           </SelectContent>
         </Select>
+      </Field>
+      <Field helperText={t('fiscalStartHelper')} label={t('fiscalStart')}>
+        <DatePicker
+          onValueChange={(range) => setFiscalStart(range.startDate)}
+          picker="month"
+          value={{ endDate: null, startDate: fiscalStart }}
+        />
       </Field>
       <div>
         <Button disabled={name.trim() === ''} onClick={() => toast.success({ title: t('updated') })}>

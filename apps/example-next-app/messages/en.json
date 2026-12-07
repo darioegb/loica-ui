@@ -306,6 +306,8 @@
         "northAmerica": "North America",
         "asiaPacific": "Asia Pacific"
       },
+      "fiscalStart": "Fiscal year starts",
+      "fiscalStartHelper": "The month from which reports and billing count a new year.",
       "save": "Save workspace",
       "updated": "Workspace updated",
       "dangerTitle": "Danger zone",
