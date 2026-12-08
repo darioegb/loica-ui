@@ -127,6 +127,7 @@ export function themeToCssVars(theme: Theme): Record<string, string> {
   flatten(`${PREFIX}-opacity`, theme.opacities as unknown as TokenRecord, vars)
   flatten(`${PREFIX}-overlay`, theme.overlays as unknown as TokenRecord, vars)
   flatten(`${PREFIX}-target`, theme.targets as unknown as TokenRecord, vars)
+  flatten(`${PREFIX}-field`, toKebabKeys(theme.fields as unknown as TokenRecord), vars)
 
   return vars
 }

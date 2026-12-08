@@ -84,6 +84,7 @@
 --loica-easing-in-out
 --loica-easing-out
 --loica-easing-standard
+--loica-field-min-width
 --loica-focus-ring-color
 --loica-focus-ring-inset
 --loica-focus-ring-offset

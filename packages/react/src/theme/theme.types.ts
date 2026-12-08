@@ -166,6 +166,10 @@ export interface Targets {
   min: string
 }
 
+export interface Fields {
+  minWidth: string
+}
+
 export interface SemanticColors {
   background: string
   surface: string
@@ -196,6 +200,7 @@ export interface Theme {
   opacities: Opacities
   overlays: Overlays // Alphas of currentcolor for the hover and the press of an item
   targets: Targets // The smallest box a pointer has to hit
+  fields: Fields // The narrowest a text field gets before it overflows its row
 }
 
 export type DeepPartial<T> = {
