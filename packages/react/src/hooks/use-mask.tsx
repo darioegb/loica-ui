@@ -1,12 +1,17 @@
 'use client'
 
-import type { ChangeEvent } from 'react'
-import { useCallback, useState } from 'react'
+import type { ChangeEvent, RefCallback } from 'react'
+import { useCallback, useRef } from 'react'
+import { useIsomorphicLayoutEffect } from '../overlay/use-isomorphic-layout-effect'
 
 export type MaskChangeHandler = (event: ChangeEvent<HTMLInputElement>) => void
 
+export type MaskFormatter = (value: string) => string
+
+export type MaskDefinition = string | MaskFormatter
+
 export interface UseMaskProps {
-  mask?: string
+  mask?: MaskDefinition
   value?: string
   defaultValue?: string
   onChange?: MaskChangeHandler
@@ -14,7 +19,9 @@ export interface UseMaskProps {
 
 export interface UseMaskResult {
   value: string | undefined
+  defaultValue: string | undefined
   onChange: MaskChangeHandler
+  ref: RefCallback<HTMLInputElement>
 }
 
 const SLOT_TESTS: Record<string, RegExp> = {
@@ -42,13 +49,15 @@ function parseMask(mask: string): MaskToken[] {
 }
 
 /**
- * Formats `value` according to `mask`. Mask characters: `#` a digit, `A` a
- * letter, `*` a letter or digit; `\` escapes the next character as a literal;
- * any other character is a literal that is auto-inserted as the user types.
- * Input characters that don't fit the next slot are dropped.
+ * Formats `value` according to `mask`. A string mask uses `#` for a digit, `A`
+ * for a letter and `*` for a letter or digit; `\` escapes the next character as
+ * a literal; any other character is a literal that is auto-inserted as the user
+ * types. Input characters that don't fit the next slot are dropped.
  * e.g. applyMask('15082024', '##/##/####') -> '15/08/2024'.
+ * A function mask receives the raw text and returns the formatted one.
  */
-export function applyMask(value: string, mask: string): string {
+export function applyMask(value: string, mask: MaskDefinition): string {
+  if (typeof mask === 'function') return mask(value)
   if (!mask) return value
 
   let result = ''
@@ -78,39 +87,46 @@ export function applyMask(value: string, mask: string): string {
 
 /**
  * Masks an input's value. Works for both controlled (`value` provided) and
- * uncontrolled (`defaultValue`) usage. When no `mask` is given it passes the
- * value/handler through untouched, so callers can use it unconditionally.
+ * uncontrolled usage: an uncontrolled input keeps no state, so a form library
+ * that writes the DOM value (react-hook-form's `register`) keeps working, and
+ * the `ref` it returns formats that value on every render. When no `mask` is
+ * given it passes the value/handler through untouched, so callers can use it
+ * unconditionally.
  */
-export function useMask({
-  mask,
-  value,
-  defaultValue = '',
-  onChange,
-}: UseMaskProps): UseMaskResult {
+export function useMask({ mask, value, defaultValue, onChange }: UseMaskProps): UseMaskResult {
   const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState<string>(() =>
-    applyMask(defaultValue, mask ?? ''),
-  )
+  const nodeRef = useRef<HTMLInputElement | null>(null)
+  const ref: RefCallback<HTMLInputElement> = useCallback((node) => {
+    nodeRef.current = node
+  }, [])
+
+  useIsomorphicLayoutEffect(() => {
+    const node = nodeRef.current
+    if (!mask || isControlled || !node) return
+    const formatted = applyMask(node.value, mask)
+    if (formatted !== node.value) node.value = formatted
+  })
 
   const handleChange: MaskChangeHandler = useCallback(
     (event) => {
       if (mask) {
-        const maskedValue = applyMask(event.target.value, mask)
         // Mutate the event so consumers reading event.target.value get the masked value.
-        event.target.value = maskedValue
-        if (!isControlled) setInternalValue(maskedValue)
+        event.target.value = applyMask(event.target.value, mask)
       }
       onChange?.(event)
     },
-    [isControlled, mask, onChange],
+    [mask, onChange],
   )
 
   if (!mask) {
-    return { value, onChange: handleChange }
+    return { value, defaultValue: isControlled ? undefined : defaultValue, onChange: handleChange, ref }
   }
 
   return {
-    value: isControlled ? applyMask(value, mask) : internalValue,
+    value: isControlled ? applyMask(value, mask) : undefined,
+    defaultValue:
+      isControlled || defaultValue === undefined ? undefined : applyMask(defaultValue, mask),
     onChange: handleChange,
+    ref,
   }
 }
