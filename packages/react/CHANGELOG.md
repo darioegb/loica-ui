@@ -1,5 +1,11 @@
 # @loica-ui/react
 
+## 1.8.1
+
+### Patch Changes
+
+- [#528](https://github.com/darioegb/loica-ui/pull/528) [`2cbaafdd1aee819f870b86f8423b2cd1c9dbbf73`](https://github.com/darioegb/loica-ui/commit/2cbaafdd1aee819f870b86f8423b2cd1c9dbbf73) Thanks [@darioegb](https://github.com/darioegb)! - A `Button` in the `addonBefore` or the `addonAfter` of an `Input` is now part of the field. The addon drew its own box (padding, a muted background and a border) around the button, so a search form looked like a button inside a box. When an addon holds a `Button`, the box is gone and the button takes the corner of the field and shares its border. Addons with text or an icon do not change.
+
 ## 1.8.0
 
 ### Minor Changes
