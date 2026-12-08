@@ -1,6 +1,7 @@
 // Input.stories.tsx
 import type { StoryObj, Meta } from '@storybook/react-vite'
 import { useState } from 'react'
+import { applyMask } from '../../../../hooks/use-mask'
 import { defaultTheme } from '../../../../theme'
 import { Button } from '../../../interaction/button'
 import { Input } from '..'
@@ -323,6 +324,38 @@ export const Masked: Story = {
       <Input mask="***-***" placeholder="Letters or digits" />
     </div>
   ),
+}
+
+/**
+ * A **mask** can also be a function, for a value with no fixed pattern: it receives the text of the field and
+ * returns it formatted. Here an ID number takes seven or eight digits, so the dots follow the length. The
+ * function must give the same result when it formats its own output, because the field formats its value
+ * again on every render. A mask works with `register` of react-hook-form too: the default values of the form
+ * show formatted.
+ */
+export const MaskFunction: Story = {
+  name: 'Mask as a function',
+  parameters: {
+    docs: {
+      source: {
+        code: `const formatId = (value: string) => {
+  const digits = value.replace(/\\D/g, '')
+  return digits.length > 7
+    ? applyMask(digits, '##.###.###')
+    : applyMask(digits, '#.###.###')
+}
+
+<Input mask={formatId} placeholder='ID number' />`,
+      },
+    },
+  },
+  render: () => {
+    const formatId = (value: string): string => {
+      const digits = value.replace(/\D/g, '')
+      return applyMask(digits, digits.length > 7 ? '##.###.###' : '#.###.###')
+    }
+    return <Input mask={formatId} placeholder="ID number" />
+  },
 }
 
 /**

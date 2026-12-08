@@ -2,6 +2,7 @@
 
 import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
 import { forwardRef } from 'react'
+import type { MaskDefinition } from '../../../hooks/use-mask'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { useLabels } from '../../../locale/locale-provider'
 import { InputField } from './input-field'
@@ -30,9 +31,9 @@ export interface InputOwnProps {
    */
   colorScheme?: ColorScheme
   /**
-   * Optional input mask. `#` accepts a digit, `A` a letter and `*` a letter or digit; characters that do not fit are rejected. Any other character is a literal auto-inserted as the user types, and `\` escapes the next character (e.g. `##/##/####`, `(###) ###-####`, `AA-####`).
+   * Optional input mask: a pattern string or a function. In a pattern `#` accepts a digit, `A` a letter and `*` a letter or digit; characters that do not fit are rejected. Any other character is a literal auto-inserted as the user types, and `\` escapes the next character (e.g. `##/##/####`, `(###) ###-####`, `AA-####`). A function receives the text of the field and returns it formatted, for a value with no fixed pattern such as an ID number; it must give the same result when it formats its own output.
    */
-  mask?: string
+  mask?: MaskDefinition
   /**
    * With `type="password"`, adds a button that shows or hides the password. It is a toggle button (`aria-pressed`) inside the Input, in the place of `elementAfter`; an `elementAfter` goes to its left. It has no effect with another type.
    *

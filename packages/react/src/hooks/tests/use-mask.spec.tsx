@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ChangeEvent, ReactElement } from 'react'
+import type { MaskDefinition } from '../use-mask'
 import { applyMask, useMask } from '../use-mask'
 
 function MaskedField({
@@ -8,7 +9,7 @@ function MaskedField({
   defaultValue,
   onChange,
 }: {
-  mask?: string
+  mask?: MaskDefinition
   value?: string
   defaultValue?: string
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void
@@ -85,7 +86,52 @@ describe('applyMask', () => {
   })
 })
 
+describe('applyMask with a function', () => {
+  const formatDni = (value: string): string => {
+    const digits = value.replace(/\D/g, '')
+    return applyMask(digits, digits.length > 7 ? '##.###.###' : '#.###.###')
+  }
+
+  it('hands the text to the function and returns its result', () => {
+    expect(applyMask('1234567', formatDni)).toBe('1.234.567')
+    expect(applyMask('12345678', formatDni)).toBe('12.345.678')
+  })
+
+  it('is stable when it formats its own output', () => {
+    expect(applyMask('12.345.678', formatDni)).toBe('12.345.678')
+  })
+})
+
 describe('useMask', () => {
+  it('formats a function mask as the user types', () => {
+    const mask = (value: string): string => value.toUpperCase()
+    render(<MaskedField mask={mask} />)
+    const input = screen.getByRole<HTMLInputElement>('textbox')
+
+    fireEvent.change(input, { target: { value: 'ab' } })
+
+    expect(input).toHaveValue('AB')
+  })
+
+  it('formats a value written into the DOM without an event on the next render', () => {
+    const { rerender } = render(<MaskedField mask="##/##" />)
+    const input = screen.getByRole<HTMLInputElement>('textbox')
+
+    input.value = '1208'
+    rerender(<MaskedField mask="##/##" />)
+
+    expect(input).toHaveValue('12/08')
+  })
+
+  it('leaves an uncontrolled field uncontrolled', () => {
+    render(<MaskedField mask="##/##" />)
+    const input = screen.getByRole<HTMLInputElement>('textbox')
+
+    input.value = '12'
+
+    expect(input).toHaveValue('12')
+  })
+
   it('masks an uncontrolled field as the user types', () => {
     render(<MaskedField mask="##/##/####" />)
     const input = screen.getByRole<HTMLInputElement>('textbox')
