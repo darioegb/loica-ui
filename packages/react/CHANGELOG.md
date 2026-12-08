@@ -1,5 +1,13 @@
 # @loica-ui/react
 
+## 1.8.0
+
+### Minor Changes
+
+- [#523](https://github.com/darioegb/loica-ui/pull/523) [`d75dd2ad0ef3b3945760569f191b8ff2c246eba7`](https://github.com/darioegb/loica-ui/commit/d75dd2ad0ef3b3945760569f191b8ff2c246eba7) Thanks [@darioegb](https://github.com/darioegb)! - The `mask` of `Input` can be a function `(value) => string`, for a value with no fixed pattern such as an ID number or a phone number with an area code of a different length: it receives the text of the field and returns it formatted, and it must give the same result when it formats its own output. `applyMask` takes a function too, and the types `MaskDefinition` and `MaskFormatter` are exported. A masked `Input` that is uncontrolled no longer keeps a state of its own, so it works with `register` of react-hook-form: the default values of the form show formatted, where the field used to show empty. A value written into the DOM without an event, such as the one of `reset()`, is formatted on the next render. `useMask` returns a `ref` for that and a `defaultValue` for an uncontrolled field, so spread both on the input.
+
+- [#522](https://github.com/darioegb/loica-ui/pull/522) [`e65765846c958ec1543abe1732655030986219f5`](https://github.com/darioegb/loica-ui/commit/e65765846c958ec1543abe1732655030986219f5) Thanks [@darioegb](https://github.com/darioegb)! - Lower the default minimum width of `Input`, `Textarea` and `Select` from `18rem` to `12rem`, the floor `NumberInput` already had. A field in a row or a narrow container no longer holds the row open and overflows it (a search form with a button beside the field pushed the button out). The floor is the new `--loica-field-min-width` token (`fields.minWidth` in the theme), which `NumberInput` reads too, and `--field-min-width` on a single field still wins over it. Fields that fill their parent look the same. Only a layout where the parent takes its width from the field, such as a shrink-to-fit flex item, gets a narrower field; set `--loica-field-min-width: 18rem` in your theme, or `--field-min-width: 18rem` on a field or a parent, to keep the old floor.
+
 ## 1.7.0
 
 ### Minor Changes
