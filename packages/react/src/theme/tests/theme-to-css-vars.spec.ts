@@ -91,6 +91,7 @@ describe('themeToCssVars', () => {
     expect(vars['--loica-border-width-medium']).toBe(defaultTheme.borderWidths.medium)
     expect(vars['--loica-border-width-thick']).toBe(defaultTheme.borderWidths.thick)
     expect(vars['--loica-control-height-md']).toBe(defaultTheme.controlHeights.md)
+    expect(vars['--loica-field-min-width']).toBe(defaultTheme.fields.minWidth)
     expect(vars['--loica-opacity-disabled']).toBe('0.5')
     expect(vars['--loica-backdrop']).toBe(defaultTheme.semantic.backdrop)
   })

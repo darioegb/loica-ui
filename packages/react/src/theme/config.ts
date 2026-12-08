@@ -249,6 +249,9 @@ export const defaultTheme: Theme = {
   targets: {
     min: '1.5rem',
   },
+  fields: {
+    minWidth: '12rem',
+  },
 }
 
 export const defaultDarkTheme: DeepPartial<Theme> = {

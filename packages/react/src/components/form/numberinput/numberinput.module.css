@@ -32,7 +32,7 @@
   font-family: var(--loica-font-family);
   font-size: var(--loica-font-size-base);
   height: var(--loica-control-height-md);
-  min-width: var(--field-min-width, min(12rem, 100%));
+  min-width: var(--field-min-width, min(var(--loica-field-min-width), 100%));
   overflow: hidden;
   width: 100%;
 }
