@@ -22,9 +22,11 @@ jobs:
     name: Deploy Storybook to GitHub Pages
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A deploy in progress is never cancelled: the one of a release can be running when a docs change is merged,
+    # and cancelling it leaves the pages without the release. The queue keeps only the latest waiting run.
     concurrency:
       group: pages
-      cancel-in-progress: true
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
