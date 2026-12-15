@@ -111,6 +111,22 @@
     "description": "Así van hoy tus proyectos.",
     "keyNumbers": "Cifras clave",
     "activeProjects": "Proyectos activos",
+    "activity": {
+      "title": "Registro de actividad",
+      "label": "Actividad reciente",
+      "loading": "Cargando la actividad",
+      "loaded": "{loaded} de {total} entradas cargadas",
+      "user": "Persona",
+      "action": "Acción",
+      "project": "Proyecto",
+      "date": "Fecha",
+      "actions": {
+        "created": "creó",
+        "updated": "actualizó",
+        "commented": "comentó en",
+        "closed": "cerró"
+      }
+    },
     "due": "Entrega el {date}",
     "explorer": "Explorador de proyectos",
     "explorerLabel": "Proyectos y sus detalles",

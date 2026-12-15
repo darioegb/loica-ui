@@ -111,6 +111,22 @@
     "description": "Here is where your projects stand today.",
     "keyNumbers": "Key numbers",
     "activeProjects": "Active projects",
+    "activity": {
+      "title": "Activity log",
+      "label": "Recent activity",
+      "loading": "Loading activity",
+      "loaded": "{loaded} of {total} entries loaded",
+      "user": "Person",
+      "action": "Action",
+      "project": "Project",
+      "date": "Date",
+      "actions": {
+        "created": "created",
+        "updated": "updated",
+        "commented": "commented on",
+        "closed": "closed"
+      }
+    },
     "due": "Due {date}",
     "explorer": "Project explorer",
     "explorerLabel": "Projects and their details",

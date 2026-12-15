@@ -27,6 +27,7 @@ import {
   DescriptionDetails,
   DescriptionList,
   DescriptionTerm,
+  DataGrid,
   DatePicker,
   Divider,
   EmptyState,
@@ -280,6 +281,23 @@ const previews: Record<string, ReactNode> = {
         </Card>
       </Container>
     </div>
+  ),
+  DataGrid: (
+    <DataGrid
+      aria-label="People"
+      columns={[
+        { header: 'Name', id: 'name', width: 96 },
+        { header: 'Role', id: 'role', width: 96 },
+      ]}
+      height={112}
+      rowHeight={32}
+      rows={[
+        { id: 1, name: 'Ada', role: 'Admin' },
+        { id: 2, name: 'Alan', role: 'Editor' },
+        { id: 3, name: 'Grace', role: 'Viewer' },
+      ]}
+      style={{ width: '12rem' }}
+    />
   ),
   DatePicker: <DatePicker aria-label="Date" onValueChange={noop} style={{ width: '12rem' }} />,
   DescriptionList: (

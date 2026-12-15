@@ -16,6 +16,7 @@ import "@loica-ui/react/css/code.css";
 import "@loica-ui/react/css/collapse.css";
 import "@loica-ui/react/css/colorpicker.css";
 import "@loica-ui/react/css/commandpalette.css";
+import "@loica-ui/react/css/datagrid.css";
 import "@loica-ui/react/css/datepicker.css";
 import "@loica-ui/react/css/descriptionlist.css";
 import "@loica-ui/react/css/divider.css";

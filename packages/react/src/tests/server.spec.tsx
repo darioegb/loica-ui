@@ -42,6 +42,7 @@ import {
   CommandPaletteItem,
   ConfirmProvider,
   Container,
+  DataGrid,
   DatePicker,
   DescriptionDetails,
   DescriptionList,
@@ -329,6 +330,18 @@ const entries: Entry[] = [
     ),
   ],
   ['Container', () => <Container>Content</Container>],
+  [
+    'DataGrid',
+    () => (
+      <DataGrid
+        aria-label="People"
+        columns={[{ header: 'Name', id: 'name', pinned: 'start', sortable: true }]}
+        resizable
+        rows={[{ id: 1, name: 'Ana' }]}
+        selectable
+      />
+    ),
+  ],
   ['DatePicker', () => <DatePicker onValueChange={() => undefined} />],
   [
     'DescriptionList',

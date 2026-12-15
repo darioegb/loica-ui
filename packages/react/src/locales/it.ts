@@ -52,6 +52,11 @@ export const it: LocaleMessages = {
     results: (count) => `${number(count)} ${isOne(count) ? 'risultato' : 'risultati'}`,
   },
   confirm: { cancel: 'Annulla', confirm: 'Conferma' },
+  dataGrid: {
+    resizeColumn: (column) => `Ridimensiona ${column}`,
+    selectAll: 'Seleziona tutte le righe',
+    selectRow: (row) => `Seleziona riga ${number(row)}`,
+  },
   datePicker: {
     apply: 'Applica',
     calendar: 'Calendario',

@@ -67,6 +67,7 @@ describe('@loica-ui/react', () => {
       'CommandPaletteItem',
       'ConfirmProvider',
       'Container',
+      'DataGrid',
       'DatePicker',
       'DatePickerApply',
       'DatePickerCalendar',
