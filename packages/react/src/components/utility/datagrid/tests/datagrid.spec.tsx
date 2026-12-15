@@ -459,6 +459,11 @@ describe('DataGrid selection', () => {
     expect(screen.getByRole('checkbox', { name: 'Select row 1' })).not.toBeChecked()
   })
 
+  it('names the selection column apart from its checkbox', () => {
+    render(<DataGrid aria-label="People" columns={columns} rows={rows} selectable />)
+    expect(screen.getAllByRole('columnheader')[0]).toHaveAccessibleName('Selection')
+  })
+
   it('keeps the checkboxes out of the tab order', () => {
     render(<DataGrid aria-label="People" columns={columns} rows={rows} selectable />)
     for (const box of screen.getAllByRole('checkbox')) expect(box).toHaveAttribute('tabindex', '-1')
@@ -667,6 +672,7 @@ describe('DataGrid texts', () => {
       screen.getByRole('checkbox', { name: 'Seleccionar todas las filas' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Seleccionar fila 1' })).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader')[0]).toHaveAccessibleName('Selección')
     expect(screen.getByRole('separator', { name: 'Cambiar el tamaño de Name' })).toBeInTheDocument()
   })
 

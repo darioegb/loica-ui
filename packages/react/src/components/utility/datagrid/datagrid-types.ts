@@ -5,6 +5,7 @@ export type DataGridVariant = 'plain' | 'bordered' | 'striped' | 'unstyled'
 export interface DataGridLabels {
   resizeColumn: (column: string) => string
   selectAll: string
+  selectColumn: string
   selectRow: (row: number) => string
 }
 

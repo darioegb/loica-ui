@@ -56,6 +56,7 @@ export const fr: LocaleMessages = {
   dataGrid: {
     resizeColumn: (column) => `Redimensionner ${column}`,
     selectAll: 'Sélectionner toutes les lignes',
+    selectColumn: 'Sélection',
     selectRow: (row) => `Sélectionner la ligne ${number(row)}`,
   },
   datePicker: {

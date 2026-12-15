@@ -129,6 +129,7 @@ const createDefaultLabels = (locale: string): DataGridLabels => {
   return {
     resizeColumn: (column) => `Resize ${column}`,
     selectAll: 'Select all rows',
+    selectColumn: 'Selection',
     selectRow: (row) => `Select row ${format(row)}`,
   }
 }
@@ -493,6 +494,7 @@ function DataGridInner<Row>(
           {selectable ? (
             <div
               aria-colindex={1}
+              aria-label={labels.selectColumn}
               data-col={0}
               data-loica-datagrid-active={
                 activeRow === headerRow && activeCol === 0 ? '' : undefined

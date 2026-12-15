@@ -56,6 +56,7 @@ export const de: LocaleMessages = {
   dataGrid: {
     resizeColumn: (column) => `Spalte ${column} in der Größe ändern`,
     selectAll: 'Alle Zeilen auswählen',
+    selectColumn: 'Auswahl',
     selectRow: (row) => `Zeile ${number(row)} auswählen`,
   },
   datePicker: {
