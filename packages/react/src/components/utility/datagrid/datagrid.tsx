@@ -23,18 +23,23 @@ import styles from './datagrid.module.css'
 import {
   clampWidth,
   columnWidth,
+  DEFAULT_HEIGHT,
   getRowWindow,
   HEADER_ROW,
-  KEYBOARD_RESIZE_STEP,
+  isRtl,
   measureColumns,
   moveCell,
   orderColumns,
+  pinnedEdges,
   renderedRows,
+  resizeStep,
   ROW_HEIGHTS,
+  toggledSelection,
 } from './datagrid-layout'
 import { DataGridRow, keepOutOfTabOrder, pinStyle } from './datagrid-row'
 import { revealCell } from './datagrid-scroll'
 import type { DataGridColumn, DataGridLabels, DataGridVariant } from './datagrid-types'
+import { useEndReached, useViewport } from './datagrid-viewport'
 import type { TableSort } from '../table/table-state'
 import { nextSort, sortRows } from '../table/table-state'
 
@@ -118,7 +123,6 @@ export type DataGridProps<Row> = Omit<
 > &
   DataGridOwnProps<Row>
 
-const DEFAULT_HEIGHT = 400
 const NO_FUNCTIONS = {}
 const NO_SELECTION: string[] = []
 
@@ -136,11 +140,6 @@ const createDefaultLabels = (locale: string): DataGridLabels => {
 
 const headerName = <Row,>(column: DataGridColumn<Row>): string =>
   column.label ?? (typeof column.header === 'string' ? column.header : column.id)
-
-interface Viewport {
-  height: number
-  width: number
-}
 
 interface Resize<Row> {
   column: DataGridColumn<Row>
@@ -183,10 +182,7 @@ function DataGridInner<Row>(
 
   const rootRef = useRef<HTMLDivElement | null>(null)
   const setRef = useMemo(() => mergeRefs(rootRef, ref), [ref])
-  const [viewport, setViewport] = useState<Viewport>({
-    height: typeof height === 'number' ? height : DEFAULT_HEIGHT,
-    width: 0,
-  })
+  const viewport = useViewport(rootRef, height)
   const [firstRow, setFirstRow] = useState(0)
   const [widths, setWidths] = useState<Record<string, number>>(NO_FUNCTIONS)
   const [active, setActive] = useState({ col: 0, row: HEADER_ROW })
@@ -252,14 +248,7 @@ function DataGridInner<Row>(
   )
   const toggleAll = useCallback(() => {
     const { getRowId: idOf, selected: current, selectedSet: set, sorted: all } = latest.current
-    const ids = all.map(idOf)
-    const every = ids.length > 0 && ids.every((id) => set.has(id))
-    if (every) {
-      const drop = new Set(ids)
-      setSelected(current.filter((id) => !drop.has(id)))
-    } else {
-      setSelected([...current, ...ids.filter((id) => !set.has(id))])
-    }
+    setSelected(toggledSelection(current, all.map(idOf), set))
   }, [setSelected])
 
   const metrics = useMemo(
@@ -268,47 +257,19 @@ function DataGridInner<Row>(
   )
   const lead = selectable ? 1 : 0
   const colCount = ordered.length + lead
-  const lastStart = useMemo(() => {
-    const pinned = ordered.filter((column) => column.pinned === 'start').length
-    return pinned > 0 ? pinned + lead - 1 : lead - 1
-  }, [lead, ordered])
-  const firstEnd = useMemo(() => {
-    const index = ordered.findIndex((column) => column.pinned === 'end')
-    return index < 0 ? -1 : index + lead
-  }, [lead, ordered])
+  const { firstEnd, lastStart } = useMemo(() => pinnedEdges(ordered, lead), [lead, ordered])
 
   const activeRow = Math.min(active.row, sorted.length - 1)
   const activeCol = Math.min(active.col, colCount - 1)
   const window = getRowWindow(firstRow, viewport.height, rowHeight, sorted.length)
   const indexes = renderedRows(window, activeRow, sorted.length)
 
-  const reachedFor = useRef(-1)
-  useEffect(() => {
-    if (!onEndReached || sorted.length === 0 || reachedFor.current === sorted.length) return
-    const screen = Math.ceil(viewport.height / rowHeight)
-    if (firstRow + screen * 2 < sorted.length) return
-    reachedFor.current = sorted.length
-    onEndReached()
-  }, [firstRow, onEndReached, rowHeight, sorted.length, viewport.height])
-
-  useEffect(() => {
-    const element = rootRef.current
-    if (!element) return undefined
-    const measure = (): void => {
-      const { clientHeight, clientWidth } = element
-      if (clientHeight === 0) return
-      setViewport((current) =>
-        current.height === clientHeight && current.width === clientWidth
-          ? current
-          : { height: clientHeight, width: clientWidth },
-      )
-    }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+  useEndReached(onEndReached, {
+    count: sorted.length,
+    firstRow,
+    rowHeight,
+    viewportHeight: viewport.height,
+  })
 
   useEffect(() => {
     if (!focusRequest.current) return
@@ -362,9 +323,31 @@ function DataGridInner<Row>(
     const target = event.target as HTMLElement
     if (target.closest('[data-loica-datagrid-resize]')) return
     const head = target.closest<HTMLElement>('[data-loica-datagrid-head]')
-    if (!head || head.dataset.sortable === undefined) return
+    if (head?.dataset.sortable === undefined) return
     const column = columnAt(Number(head.dataset.col))
     if (column) toggleSort(column)
+  }
+
+  const resizeByKey = (event: KeyboardEvent<HTMLDivElement>, col: number): boolean => {
+    const column = columnAt(col)
+    const step = resizeStep(event.key)
+    if (!column || step === 0 || !isResizable(column)) return false
+    event.preventDefault()
+    const sign = (isRtl(event.currentTarget) ? -1 : 1) * (column.pinned === 'end' ? -1 : 1)
+    setWidth(column, columnWidth(column, widths) + step * sign)
+    return true
+  }
+
+  const activateByKey = (event: KeyboardEvent<HTMLDivElement>, row: number, col: number): void => {
+    if (row === HEADER_ROW) {
+      event.preventDefault()
+      activateHeader(col)
+      return
+    }
+    if (!selectable || event.key !== ' ') return
+    event.preventDefault()
+    const item = latest.current.sorted[row]
+    if (item !== undefined) toggleRow(latest.current.getRowId(item))
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -375,32 +358,11 @@ function DataGridInner<Row>(
     const col = Number(cell.dataset.col)
     const isInput = target.tagName === 'INPUT'
 
-    if (row === HEADER_ROW && event.shiftKey && !event.ctrlKey && !event.metaKey) {
-      const column = columnAt(col)
-      const step =
-        event.key === 'ArrowRight'
-          ? KEYBOARD_RESIZE_STEP
-          : event.key === 'ArrowLeft'
-            ? -KEYBOARD_RESIZE_STEP
-            : 0
-      if (column && step !== 0 && isResizable(column)) {
-        event.preventDefault()
-        const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-        const sign = (rtl ? -1 : 1) * (column.pinned === 'end' ? -1 : 1)
-        setWidth(column, columnWidth(column, widths) + step * sign)
-        return
-      }
-    }
+    const resizing = row === HEADER_ROW && event.shiftKey && !event.ctrlKey && !event.metaKey
+    if (resizing && resizeByKey(event, col)) return
 
     if ((event.key === ' ' || event.key === 'Enter') && !isInput) {
-      if (row === HEADER_ROW) {
-        event.preventDefault()
-        activateHeader(col)
-      } else if (selectable && event.key === ' ') {
-        event.preventDefault()
-        const item = latest.current.sorted[row]
-        if (item !== undefined) toggleRow(latest.current.getRowId(item))
-      }
+      activateByKey(event, row, col)
       return
     }
 
@@ -409,7 +371,7 @@ function DataGridInner<Row>(
       colCount,
       page,
       rowCount: sorted.length,
-      rtl: getComputedStyle(event.currentTarget).direction === 'rtl',
+      rtl: isRtl(event.currentTarget),
     })
     if (!next) return
     event.preventDefault()
@@ -418,7 +380,7 @@ function DataGridInner<Row>(
   }
 
   const startResize = (event: PointerEvent<HTMLElement>, column: DataGridColumn<Row>): void => {
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+    const rtl = isRtl(event.currentTarget)
     event.currentTarget.setPointerCapture(event.pointerId)
     resize.current = {
       column,

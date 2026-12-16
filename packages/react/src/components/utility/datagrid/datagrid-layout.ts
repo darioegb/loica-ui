@@ -10,6 +10,38 @@ export const KEYBOARD_RESIZE_STEP = 16
 export const ROW_HEIGHTS: Record<Size, number> = { lg: 48, md: 40, sm: 32 }
 
 export const HEADER_ROW = -1
+export const DEFAULT_HEIGHT = 400
+
+export const isRtl = (element: Element): boolean => getComputedStyle(element).direction === 'rtl'
+
+export function resizeStep(key: string): number {
+  if (key === 'ArrowRight') return KEYBOARD_RESIZE_STEP
+  if (key === 'ArrowLeft') return -KEYBOARD_RESIZE_STEP
+  return 0
+}
+
+export function pinnedEdges<Row>(
+  ordered: readonly DataGridColumn<Row>[],
+  lead: number,
+): { firstEnd: number; lastStart: number } {
+  const pinnedStart = ordered.filter((column) => column.pinned === 'start').length
+  const endIndex = ordered.findIndex((column) => column.pinned === 'end')
+  return {
+    firstEnd: endIndex < 0 ? -1 : endIndex + lead,
+    lastStart: pinnedStart > 0 ? pinnedStart + lead - 1 : lead - 1,
+  }
+}
+
+export function toggledSelection(
+  current: readonly string[],
+  ids: readonly string[],
+  selected: ReadonlySet<string>,
+): string[] {
+  const every = ids.length > 0 && ids.every((id) => selected.has(id))
+  if (!every) return [...current, ...ids.filter((id) => !selected.has(id))]
+  const drop = new Set(ids)
+  return current.filter((id) => !drop.has(id))
+}
 
 export function orderColumns<Row>(columns: readonly DataGridColumn<Row>[]): DataGridColumn<Row>[] {
   const start = columns.filter((column) => column.pinned === 'start')

@@ -60,7 +60,7 @@ function DataGridRowInner<Row>({
   selectable,
   selected,
   size,
-}: DataGridRowProps<Row>): ReactNode {
+}: Readonly<DataGridRowProps<Row>>): ReactNode {
   const lead = selectable ? 1 : 0
   return (
     <div

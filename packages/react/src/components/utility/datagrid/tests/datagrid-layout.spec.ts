@@ -5,7 +5,10 @@ import {
   measureColumns,
   moveCell,
   orderColumns,
+  pinnedEdges,
   renderedRows,
+  resizeStep,
+  toggledSelection,
 } from '../datagrid-layout'
 import type { DataGridColumn } from '../datagrid-types'
 
@@ -131,5 +134,45 @@ describe('moveCell', () => {
 
   it('ignores any other key', () => {
     expect(moveCell('a', { col: 0, row: 0 }, false, context)).toBeNull()
+  })
+})
+
+describe('resizeStep', () => {
+  it('is a step with the horizontal arrows and nothing with other keys', () => {
+    expect(resizeStep('ArrowRight')).toBe(16)
+    expect(resizeStep('ArrowLeft')).toBe(-16)
+    expect(resizeStep('ArrowDown')).toBe(0)
+  })
+})
+
+describe('pinnedEdges', () => {
+  it('finds the last pinned column at the start and the first at the end', () => {
+    const columns = [
+      column('a', { pinned: 'start' }),
+      column('b', { pinned: 'start' }),
+      column('c'),
+      column('d', { pinned: 'end' }),
+    ]
+    expect(pinnedEdges(columns, 0)).toEqual({ firstEnd: 3, lastStart: 1 })
+    expect(pinnedEdges(columns, 1)).toEqual({ firstEnd: 4, lastStart: 2 })
+  })
+
+  it('says there is none when nothing is pinned', () => {
+    expect(pinnedEdges([column('a')], 0)).toEqual({ firstEnd: -1, lastStart: -1 })
+    expect(pinnedEdges([column('a')], 1)).toEqual({ firstEnd: -1, lastStart: 0 })
+  })
+})
+
+describe('toggledSelection', () => {
+  it('adds the rows that are missing', () => {
+    expect(toggledSelection(['1'], ['1', '2', '3'], new Set(['1']))).toEqual(['1', '2', '3'])
+  })
+
+  it('drops the rows when every one is selected, and keeps the others', () => {
+    expect(toggledSelection(['9', '1', '2'], ['1', '2'], new Set(['9', '1', '2']))).toEqual(['9'])
+  })
+
+  it('selects nothing when there are no rows', () => {
+    expect(toggledSelection(['9'], [], new Set(['9']))).toEqual(['9'])
   })
 })
