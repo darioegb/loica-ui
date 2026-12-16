@@ -1,5 +1,0 @@
----
-'@loica-ui/react': minor
----
-
-Add `DataGrid`, a grid that draws only the rows in view, so ten thousand rows scroll as smoothly as ten, with no dependencies. Its rows have a fixed height (`size` or `rowHeight`) under a sticky header, and its `columns` can be sorted (the same `{ column, direction }` as the `Table`), resized with the pointer or with Shift and the arrow keys, and pinned to the start or the end. `selectable` adds a `Checkbox` column with a select all in the header. For data on a server, `manualSort` leaves the rows in the order they come while the header still reports the sort, and `onEndReached` is called when the rows in view get within a screen of the last one, so the page can load more. It follows the WAI-ARIA grid pattern: one tab stop, the arrow keys, Home, End and Page Up and Down move between cells, and `aria-rowcount` and `aria-rowindex` tell a screen reader the real position of every row. The texts come from the `dataGrid` key of the `LocaleProvider`, in the five languages that ship with the library.
