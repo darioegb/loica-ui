@@ -14,12 +14,11 @@ import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { joinClasses } from '../../../overlay/class-names'
 import { createCountFormatter } from '../../../overlay/format-count'
-import { ChevronDownIcon } from '../../../overlay/icons'
 import { mergeRefs } from '../../../overlay/trigger'
 import { useControllableState } from '../../../overlay/use-controllable-state'
 import type { Size } from '../../../theme'
-import { Checkbox } from '../../form/checkbox'
 import styles from './datagrid.module.css'
+import { DataGridColumnHead, DataGridSelectHead } from './datagrid-header'
 import {
   clampWidth,
   columnWidth,
@@ -36,7 +35,7 @@ import {
   ROW_HEIGHTS,
   toggledSelection,
 } from './datagrid-layout'
-import { DataGridRow, keepOutOfTabOrder, pinStyle } from './datagrid-row'
+import { DataGridRow } from './datagrid-row'
 import { revealCell } from './datagrid-scroll'
 import type { DataGridColumn, DataGridLabels, DataGridVariant } from './datagrid-types'
 import { useEndReached, useViewport } from './datagrid-viewport'
@@ -137,9 +136,6 @@ const createDefaultLabels = (locale: string): DataGridLabels => {
     selectRow: (row) => `Select row ${format(row)}`,
   }
 }
-
-const headerName = <Row,>(column: DataGridColumn<Row>): string =>
-  column.label ?? (typeof column.header === 'string' ? column.header : column.id)
 
 interface Resize<Row> {
   column: DataGridColumn<Row>
@@ -421,14 +417,6 @@ function DataGridInner<Row>(
     ...style,
   } as CSSProperties
 
-  const headerRow = HEADER_ROW
-  const sortState = (
-    column: DataGridColumn<Row>,
-  ): 'ascending' | 'descending' | 'none' | undefined => {
-    if (!column.sortable) return undefined
-    return sort?.column === column.id ? sort.direction : 'none'
-  }
-
   return (
     // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- the cells are the tab stops of the grid
     <div
@@ -454,72 +442,32 @@ function DataGridInner<Row>(
       <div data-loica-datagrid-header="" role="rowgroup">
         <div aria-rowindex={1} data-loica-datagrid-row="" role="row">
           {selectable ? (
-            <div
-              aria-colindex={1}
-              aria-label={labels.selectColumn}
-              data-col={0}
-              data-loica-datagrid-active={
-                activeRow === headerRow && activeCol === 0 ? '' : undefined
-              }
-              data-loica-datagrid-head=""
-              data-loica-datagrid-select=""
-              data-pin-edge={lastStart === 0 ? '' : undefined}
-              data-pinned="start"
-              data-row={headerRow}
-              role="columnheader"
-              style={pinStyle(undefined, 0, true)}
-              tabIndex={activeRow === headerRow && activeCol === 0 ? 0 : -1}
-            >
-              <Checkbox
-                aria-label={labels.selectAll}
-                checked={allSelected}
-                indeterminate={selectedCount > 0 && !allSelected}
-                onChange={toggleAll}
-                ref={keepOutOfTabOrder}
-                size={size === 'sm' ? 'sm' : 'md'}
-              />
-            </div>
+            <DataGridSelectHead
+              active={activeRow === HEADER_ROW && activeCol === 0}
+              allSelected={allSelected}
+              indeterminate={selectedCount > 0 && !allSelected}
+              labels={labels}
+              lastStart={lastStart}
+              onToggleAll={toggleAll}
+              size={size}
+            />
           ) : null}
           {ordered.map((column, position) => {
             const col = position + lead
-            const isActive = activeRow === headerRow && activeCol === col
             return (
-              <div
-                aria-colindex={col + 1}
-                aria-sort={sortState(column)}
-                data-align={column.align}
-                data-col={col}
-                data-loica-datagrid-active={isActive ? '' : undefined}
-                data-loica-datagrid-head=""
-                data-pin-edge={col === lastStart || col === firstEnd ? '' : undefined}
-                data-pinned={column.pinned}
-                data-row={headerRow}
-                data-sort={sort?.column === column.id ? sort.direction : undefined}
-                data-sortable={column.sortable ? '' : undefined}
+              <DataGridColumnHead
+                active={activeRow === HEADER_ROW && activeCol === col}
+                col={col}
+                column={column}
+                edge={col === lastStart || col === firstEnd}
                 key={column.id}
-                role="columnheader"
-                style={pinStyle(column, col)}
-                tabIndex={isActive ? 0 : -1}
-              >
-                <span data-loica-datagrid-content="">{column.header}</span>
-                {column.sortable ? (
-                  <span aria-hidden="true" data-loica-datagrid-sort-icon="">
-                    <ChevronDownIcon />
-                  </span>
-                ) : null}
-                {isResizable(column) ? (
-                  <span
-                    aria-label={labels.resizeColumn(headerName(column))}
-                    aria-orientation="vertical"
-                    data-loica-datagrid-resize=""
-                    onPointerCancel={endResize}
-                    onPointerDown={(event) => startResize(event, column)}
-                    onPointerMove={moveResize}
-                    onPointerUp={endResize}
-                    role="separator"
-                  />
-                ) : null}
-              </div>
+                labels={labels}
+                onResizeEnd={endResize}
+                onResizeMove={moveResize}
+                onResizeStart={startResize}
+                resizable={isResizable(column)}
+                sort={sort}
+              />
             )
           })}
         </div>
