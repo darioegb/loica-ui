@@ -1,3 +1,5 @@
+'use client'
+
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_HEIGHT } from './datagrid-layout'
