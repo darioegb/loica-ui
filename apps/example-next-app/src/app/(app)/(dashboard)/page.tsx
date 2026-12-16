@@ -12,6 +12,7 @@ import {
   Stat,
   Text,
 } from '@loica-ui/react'
+import { ActivityLog } from '@/components/activity-log'
 import { DashboardTour } from '@/components/dashboard-tour'
 import { ProjectExplorer } from '@/components/project-explorer'
 import { getDashboard } from '@/lib/data'
@@ -101,6 +102,8 @@ export default async function DashboardPage(): Promise<ReactNode> {
           </ul>
         </CardBody>
       </Card>
+
+      <ActivityLog />
 
       <ProjectExplorer projects={projects} />
     </>

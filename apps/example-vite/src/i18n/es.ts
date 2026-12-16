@@ -13,6 +13,22 @@ export const es: Translation = {
   },
   dashboard: {
     activeProjects: "Proyectos activos",
+    activity: {
+      action: "Acción",
+      actions: {
+        closed: "cerró",
+        commented: "comentó en",
+        created: "creó",
+        updated: "actualizó",
+      },
+      date: "Fecha",
+      label: "Actividad reciente",
+      loaded: "{{loaded}} de {{total}} entradas cargadas",
+      loading: "Cargando la actividad",
+      project: "Proyecto",
+      title: "Registro de actividad",
+      user: "Persona",
+    },
     description: "Así van tus proyectos hoy.",
     due: "Vence el {{date}}",
     explorer: "Explorador de proyectos",

@@ -5,6 +5,7 @@ import type { ChipLabels } from '../components/presentation/chip'
 import type { ColorPickerLabels } from '../components/form/colorpicker'
 import type { CommandPaletteLabels } from '../components/overlay/commandpalette'
 import type { ConfirmLabels } from '../components/overlay/confirm'
+import type { DataGridLabels } from '../components/utility/datagrid'
 import type { DatePickerLabels } from '../components/form/datepicker'
 import type { FileUploadLabels } from '../components/utility/fileupload'
 import type { InputLabels } from '../components/form/input'
@@ -38,6 +39,7 @@ export interface MessageMap {
   colorPicker: ColorPickerLabels
   commandPalette: CommandPaletteLabels
   confirm: ConfirmLabels
+  dataGrid: DataGridLabels
   datePicker: DatePickerLabels
   fileUpload: FileUploadLabels
   input: InputLabels

@@ -27,6 +27,7 @@ import { getDashboard } from "../lib/data";
 import { formatChange, formatDue } from "../lib/format";
 import { statusColor } from "../lib/status";
 import { useResource } from "../lib/use-resource";
+import { ActivityLog } from "./activity-log";
 import { ProjectExplorer } from "./project-explorer";
 
 const highlights = ["reports", "sso", "templates"] as const;
@@ -186,6 +187,8 @@ export function DashboardPage(): ReactNode {
           </Carousel>
         </CardBody>
       </Card>
+
+      <ActivityLog />
 
       <ProjectExplorer projects={projects} />
     </>

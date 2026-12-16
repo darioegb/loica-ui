@@ -11,6 +11,22 @@ export const en = {
   },
   dashboard: {
     activeProjects: "Active projects",
+    activity: {
+      action: "Action",
+      actions: {
+        closed: "closed",
+        commented: "commented on",
+        created: "created",
+        updated: "updated",
+      },
+      date: "Date",
+      label: "Recent activity",
+      loaded: "{{loaded}} of {{total}} entries loaded",
+      loading: "Loading activity",
+      project: "Project",
+      title: "Activity log",
+      user: "Person",
+    },
     description: "Here is where your projects stand today.",
     due: "Due {{date}}",
     explorer: "Project explorer",

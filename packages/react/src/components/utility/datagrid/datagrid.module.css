@@ -1,0 +1,255 @@
+:global(:where([data-loica-datagrid])) {
+  overflow: auto;
+  position: relative;
+  scroll-padding-block-start: var(--datagrid-row-height);
+  scroll-padding-inline: var(--datagrid-pad-start, 0) var(--datagrid-pad-end, 0);
+}
+
+:global(:where([data-loica-datagrid-header])) {
+  inline-size: var(--datagrid-width);
+  inset-block-start: 0;
+  min-inline-size: 100%;
+  position: sticky;
+  z-index: 3;
+}
+
+:global(:where([data-loica-datagrid-body])) {
+  inline-size: var(--datagrid-width);
+  min-inline-size: 100%;
+  position: relative;
+}
+
+:global(:where([data-loica-datagrid-row])) {
+  block-size: var(--datagrid-row-height);
+  display: grid;
+  grid-template-columns: var(--datagrid-columns);
+  inline-size: var(--datagrid-width);
+  min-inline-size: 100%;
+}
+
+:global(:where([data-loica-datagrid-body] > [data-loica-datagrid-row])) {
+  inset-inline-start: 0;
+  position: absolute;
+}
+
+:global(:where([data-loica-datagrid-cell], [data-loica-datagrid-head])) {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--loica-space-1);
+  min-inline-size: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+:global(:where([data-loica-datagrid-head])) {
+  user-select: none;
+}
+
+:global(:where([data-loica-datagrid-content])) {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global(:where([data-loica-datagrid] [data-align='start'])) {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+:global(:where([data-loica-datagrid] [data-align='center'])) {
+  justify-content: center;
+  text-align: center;
+}
+
+:global(:where([data-loica-datagrid] [data-align='end'])) {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+:global(:where([data-loica-datagrid-select])) {
+  justify-content: center;
+}
+
+:global(:where([data-loica-datagrid-cell][data-pinned], [data-loica-datagrid-head][data-pinned])) {
+  background-color: inherit;
+  position: sticky;
+  z-index: 1;
+}
+
+:global(:where([data-loica-datagrid-head][data-sortable])) {
+  cursor: pointer;
+}
+
+:global(:where([data-loica-datagrid-sort-icon])) {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+:global(:where([data-loica-datagrid-resize])) {
+  cursor: col-resize;
+  inline-size: var(--loica-space-3);
+  inset-block: 0;
+  inset-inline-end: 0;
+  position: absolute;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  :global(:where([data-loica-datagrid-resize])) {
+    inline-size: calc(var(--loica-space-3) * 2);
+  }
+}
+
+:global(:where([data-loica-datagrid-head][data-pinned='end'] [data-loica-datagrid-resize])) {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+
+:global(:where([data-loica-datagrid-empty])) {
+  inline-size: var(--datagrid-visible-width, 100%);
+  inset-inline-start: 0;
+  position: sticky;
+}
+
+.datagrid {
+  background-color: var(--loica-background);
+  border-radius: var(--loica-radius-3);
+  color: var(--loica-foreground);
+  font-family: var(--loica-font-family);
+  line-height: var(--loica-line-height-normal);
+}
+
+.sm {
+  font-size: var(--loica-font-size-xs);
+  --datagrid-padding: 0 var(--loica-space-2);
+}
+
+.md {
+  font-size: var(--loica-font-size-sm);
+  --datagrid-padding: 0 var(--loica-space-3);
+}
+
+.lg {
+  font-size: var(--loica-font-size-base);
+  --datagrid-padding: 0 var(--loica-space-4);
+}
+
+.datagrid [data-loica-datagrid-cell],
+.datagrid [data-loica-datagrid-head] {
+  padding: var(--datagrid-padding);
+}
+
+.datagrid [data-loica-datagrid-select] {
+  padding: 0;
+}
+
+.datagrid [data-loica-datagrid-empty] {
+  color: var(--loica-muted);
+  padding: var(--loica-space-6) var(--loica-space-3);
+  text-align: center;
+}
+
+.datagrid [data-loica-datagrid-header] [data-loica-datagrid-row] {
+  background-color: var(--loica-surface-muted);
+  border-block-end: var(--loica-border-width-medium) solid var(--loica-border);
+  font-weight: var(--loica-font-weight-semibold);
+}
+
+.datagrid [data-loica-datagrid-body] [data-loica-datagrid-row] {
+  background-color: var(--loica-background);
+  border-block-end: var(--loica-border-width-thin) solid var(--loica-border);
+}
+
+.datagrid [data-loica-datagrid-body] [data-loica-datagrid-row]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--loica-foreground) var(--loica-overlay-hover),
+    var(--loica-background)
+  );
+}
+
+.datagrid [data-loica-datagrid-body] [data-loica-datagrid-row][data-selected] {
+  background-color: color-mix(
+    in srgb,
+    var(--loica-color-primary-solid) var(--loica-overlay-active),
+    var(--loica-background)
+  );
+}
+
+.striped [data-loica-datagrid-body] [data-loica-datagrid-row][data-even] {
+  background-color: var(--loica-surface-muted);
+}
+
+.striped [data-loica-datagrid-body] [data-loica-datagrid-row][data-even][data-selected] {
+  background-color: color-mix(
+    in srgb,
+    var(--loica-color-primary-solid) var(--loica-overlay-active),
+    var(--loica-surface-muted)
+  );
+}
+
+.bordered {
+  border: var(--loica-border-width-thin) solid var(--loica-border);
+}
+
+.bordered [data-loica-datagrid-cell],
+.bordered [data-loica-datagrid-head] {
+  border-inline-end: var(--loica-border-width-thin) solid var(--loica-border);
+}
+
+.datagrid [data-pin-edge][data-pinned='start'] {
+  border-inline-end: var(--loica-border-width-medium) solid var(--loica-border);
+}
+
+.datagrid [data-pin-edge][data-pinned='end'] {
+  border-inline-start: var(--loica-border-width-medium) solid var(--loica-border);
+}
+
+.datagrid [data-loica-datagrid-sort-icon] {
+  font-size: 1.1em;
+  opacity: 0.35;
+}
+
+.datagrid [data-sort] [data-loica-datagrid-sort-icon] {
+  opacity: 1;
+}
+
+.datagrid [data-sort='ascending'] [data-loica-datagrid-sort-icon] {
+  transform: rotate(180deg);
+}
+
+.datagrid [data-loica-datagrid-resize]::after {
+  background-color: var(--loica-border);
+  content: '';
+  inline-size: var(--loica-border-width-medium);
+  inset-block: 25%;
+  inset-inline-end: 0;
+  position: absolute;
+}
+
+.datagrid [data-pinned='end'] [data-loica-datagrid-resize]::after {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+
+.datagrid [data-loica-datagrid-resize]:hover::after {
+  background-color: var(--loica-color-primary-solid);
+}
+
+.datagrid [data-loica-datagrid-active]:focus-visible {
+  outline: var(--loica-focus-ring-width) solid var(--loica-focus-ring-color);
+  outline-offset: calc(var(--loica-focus-ring-width) * -1);
+}
+
+@media (forced-colors: active) {
+  .datagrid [data-loica-datagrid-body] [data-loica-datagrid-row] {
+    border-color: CanvasText;
+  }
+
+  .datagrid [data-loica-datagrid-body] [data-loica-datagrid-row][data-selected] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
