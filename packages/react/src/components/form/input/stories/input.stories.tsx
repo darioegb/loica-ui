@@ -20,9 +20,9 @@ const colorSchemes = Object.keys(defaultTheme.colors)
  * `data-loica-input-*` attribute (`group`, `control`, `addon`, `element`, `field` and `reveal`), so it can be styled
  * from the parent.
  *
- * **Width.** A field never gets narrower than `--field-min-width`, which is `12rem` (or the width of its parent, when
+ * **Width.** A field never gets narrower than `--loica-field-min-width`, which is `12rem` (or the width of its parent, when
  * that is smaller) unless you set it. A `width`, a `w-56` or a `size` smaller than that floor does nothing, because
- * `min-width` wins over `width`. To size a field, set `--field-min-width: 0` on it, or `min-w-0` with Tailwind, and
+ * `min-width` wins over `width`. To size a field, set `--loica-field-min-width: 0px` on it, or `min-w-0` with Tailwind, and
  * then give it a `width`, or let it fill a flex row with `flex-1`. `Textarea`, `Autocomplete` and `ColorPicker` have
  * the same floor.
  */
@@ -360,7 +360,7 @@ export const MaskFunction: Story = {
 
 /**
  * A search form with the button attached to the field: **addonAfter** takes the `Button`, so the field and the
- * button are one group that fits in the form, with no width classes. The group keeps at least `--field-min-width`.
+ * button are one group that fits in the form, with no width classes. The group keeps at least `--loica-field-min-width`.
  */
 export const SearchForm: Story = {
   name: 'Search form',
@@ -402,8 +402,8 @@ export const SearchForm: Story = {
 
 /**
  * A field in a row of its own, next to a button. Without a `width` of its own the field takes at least
- * `--field-min-width`, so a row that is narrower than that overflows. Take the floor away (`min-w-0` with Tailwind,
- * or `--field-min-width: 0` in a style) and give the field a `width` (`w-56` here), or `flex-1` to fill what the
+ * `--loica-field-min-width`, so a row that is narrower than that overflows. Take the floor away (`min-w-0` with Tailwind,
+ * or `--loica-field-min-width: 0px` in a style) and give the field a `width` (`w-56` here), or `flex-1` to fill what the
  * button leaves.
  */
 export const FieldInARow: Story = {

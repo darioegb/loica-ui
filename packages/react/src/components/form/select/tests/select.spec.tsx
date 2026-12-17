@@ -280,12 +280,12 @@ describe('Select component', () => {
           aria-label="Fruit"
           className="wide"
           options={fruits}
-          style={{ '--field-min-width': '0' } as CSSProperties}
+          style={{ '--loica-field-min-width': '0px' } as CSSProperties}
         />,
       )
       const root = trigger().closest('[data-loica-select-trigger]')
       expect(root).toHaveClass('wide')
-      expect(root).toHaveStyle('--field-min-width: 0')
+      expect(root).toHaveStyle('--loica-field-min-width: 0px')
     })
 
     it('leaves its className to the trigger of its own', () => {

@@ -578,7 +578,7 @@ describe('NumberInput component', () => {
     })
   })
 
-  describe('format and parse', () => {
+  describe('formatValue and parseValue', () => {
     const money = (value: number): string => `$${value.toFixed(2)}`
     const read = (text: string): number | null => {
       const parsed = Number(text.replace('$', ''))
@@ -586,20 +586,20 @@ describe('NumberInput component', () => {
     }
 
     it('shows the formatted value and exposes it as the value text', () => {
-      render(<NumberInput aria-label="Price" defaultValue={5} format={money} />)
+      render(<NumberInput aria-label="Price" defaultValue={5} formatValue={money} />)
       expect(spin()).toHaveValue('$5.00')
       expect(spin()).toHaveAttribute('aria-valuetext', '$5.00')
       expect(spin()).toHaveAttribute('aria-valuenow', '5')
     })
 
-    it('parses what the user types with the parse function', async () => {
+    it('parses what the user types with parseValue', async () => {
       const onValueChange = vi.fn()
       render(
         <NumberInput
           aria-label="Price"
-          format={money}
+          formatValue={money}
           onValueChange={onValueChange}
-          parse={read}
+          parseValue={read}
         />,
       )
       await userEvent.type(spin(), '$12')
@@ -656,7 +656,7 @@ describe('NumberInput component', () => {
 
     it('lets a format of your own win over the locale', () => {
       render(
-        <NumberInput aria-label="Price" defaultValue={1.5} format={(n) => `$${n}`} locale="es" />,
+        <NumberInput aria-label="Price" defaultValue={1.5} formatValue={(n) => `$${n}`} locale="es" />,
       )
       expect(spin()).toHaveValue('$1.5')
     })
@@ -665,7 +665,7 @@ describe('NumberInput component', () => {
   describe('forms', () => {
     it('submits the number with a hidden input, not the formatted text', () => {
       const { container } = render(
-        <NumberInput aria-label="Price" defaultValue={5} format={(n) => `$${n}`} name="price" />,
+        <NumberInput aria-label="Price" defaultValue={5} formatValue={(n) => `$${n}`} name="price" />,
       )
       const hidden = container.querySelector('input[type="hidden"]')
       expect(hidden).toHaveAttribute('name', 'price')
