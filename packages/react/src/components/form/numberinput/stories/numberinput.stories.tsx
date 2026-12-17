@@ -41,9 +41,9 @@ const readEuros = (text: string): number | null => {
  * `numberInput` texts of the `LocaleProvider`. It takes the native attributes of an `<input>`, which go to the
  * field.
  *
- * **Width.** Like the `Input`, the control is never narrower than `--field-min-width`, which is `12rem` (or the width
+ * **Width.** Like the `Input`, the control is never narrower than `--loica-field-min-width`, which is `12rem` (or the width
  * of its parent, when that is smaller) unless you set it, so a `width` below that does nothing. To size it, set
- * `--field-min-width: 0` on it, or `min-w-0` with Tailwind, and then give it a `width`.
+ * `--loica-field-min-width: 0px` on it, or `min-w-0` with Tailwind, and then give it a `width`.
  */
 export default {
   title: 'Components/NumberInput',
@@ -71,8 +71,6 @@ export default {
     precision: { control: 'number' },
     formatValue: { control: false },
     parseValue: { control: false },
-    format: { control: false },
-    parse: { control: false },
     steppers: { control: 'boolean' },
     colorScheme: { control: 'select', options: colorSchemes },
     size: { control: 'radio', options: ['sm', 'md', 'lg'] },

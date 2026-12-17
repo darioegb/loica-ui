@@ -1,0 +1,68 @@
+{/* upgrading-2-0.mdx */}
+
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='Guides/Upgrading to 2.0' />
+
+# Upgrading to 2.0
+
+This page lists what breaks when you go from 1.x to 2.0, as the
+<a href='./?path=/docs/guides-public-api--docs' target='_top'>Public API</a> page counts it. Coming from 0.x? Read
+<a href='./?path=/docs/guides-upgrading-to-1-0--docs' target='_top'>Upgrading to 1.0</a> first.
+
+## Checklist
+
+Search your code for these, one by one.
+
+- `format` and `parse` on a `NumberInput`, or read from the object that `numberFormat` returns: [`formatValue` and `parseValue`](#numberinput-takes-formatvalue-and-parsevalue).
+- `--field-min-width` in a stylesheet, a `style` prop or a Tailwind class: [`--loica-field-min-width`](#one-variable-for-the-minimum-width-of-a-field).
+
+## `NumberInput` takes `formatValue` and `parseValue`
+
+The `Slider` and the `ProgressBar` already called the function that writes a number `formatValue`. Since 1.6 the
+`NumberInput` takes it too, with `parseValue` for the function that reads the text back, and `format` and `parse` were
+deprecated. In 2.0 they are gone, and so are the `format` and `parse` that `numberFormat(locale, options)` returned
+next to `formatValue` and `parseValue`.
+
+<table>
+  <thead>
+    <tr><th>Before</th><th>After</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>format</code> on <code>NumberInput</code></td><td><code>formatValue</code></td></tr>
+    <tr><td><code>parse</code> on <code>NumberInput</code></td><td><code>parseValue</code></td></tr>
+    <tr><td><code>numberFormat(locale).format</code>, <code>.parse</code></td><td><code>.formatValue</code>, <code>.parseValue</code></td></tr>
+  </tbody>
+</table>
+
+```tsx
+// Before
+<NumberInput format={(value) => `$${value}`} parse={(text) => Number(text.replace('$', ''))} />
+
+// After
+<NumberInput formatValue={(value) => `$${value}`} parseValue={(text) => Number(text.replace('$', ''))} />
+```
+
+Spreading `numberFormat(locale, options)` on a `NumberInput` needs no change.
+
+## One variable for the minimum width of a field
+
+`Input`, `Textarea`, `Select` and `NumberInput` (and the `Autocomplete` and the `ColorPicker`, which take the floor of
+the `Input`) read only `--loica-field-min-width`, the theme token. The unprefixed `--field-min-width` that 1.x kept as
+a hook for one field or one subtree no longer does anything. Custom properties inherit, so the token set on a field
+or on a parent does the same job.
+
+```css
+/* Before */
+.search {
+  --field-min-width: 0;
+}
+
+/* After */
+.search {
+  --loica-field-min-width: 0px;
+}
+```
+
+Write the zero with a unit: the fields use the token inside `min()`, which does not take a bare `0` next to a
+percentage. `--table-field-min-width`, the knob of the `Table` for the fields in its cells, stays as it was.
