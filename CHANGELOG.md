@@ -1,3 +1,10 @@
+# Version 1.10.0
+Explore the changelog for Loica UI React version 1.10.0. Learn about the latest features, bug fixes, and improvements.
+
+[https://github.com/darioegb/loica-ui/pull/539] - December 21, 2026
+
+
+
 # Version 1.9.0
 Explore the changelog for Loica UI React version 1.9.0. Learn about the latest features, bug fixes, and improvements.
 
