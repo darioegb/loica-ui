@@ -320,13 +320,16 @@ const AUTOFORMAT: Record<string, BlockType> = {
   '>': 'quote',
 }
 
-export const autoformat = (state: EditorState): EditorState | null => {
+export const autoformat = (
+  state: EditorState,
+  accepts?: (type: BlockType) => boolean,
+): EditorState | null => {
   if (!isCollapsed(state.selection)) return null
   const { block: index, offset } = state.selection.anchor
   const block = state.doc.blocks[index]
   const type =
     block.type === 'paragraph' ? AUTOFORMAT[blockText(block).slice(0, offset)] : undefined
-  if (!type) return null
+  if (!type || (accepts && !accepts(type))) return null
   return {
     doc: replaceBlocks(state, index, 1, [
       { ...block, type, runs: sliceRuns(block.runs, offset, Infinity) },

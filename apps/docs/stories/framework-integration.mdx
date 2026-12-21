@@ -4,7 +4,7 @@ import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks'
 import * as IntegrationStories from './integrations.stories'
 import sandbox from '../src/stackblitz-sandbox.generated.json'
 
-<Meta name='Docs' of={IntegrationStories} />
+<Meta name="Docs" of={IntegrationStories} />
 
 # Framework integration
 
@@ -24,7 +24,7 @@ import { App } from './app'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider defaultColorMode='system'>
+    <ThemeProvider defaultColorMode="system">
       <ToastProvider>
         <App />
       </ToastProvider>
@@ -65,7 +65,13 @@ yours that starts with `'use client'`. Put the providers in one of them too, whe
 import type { ReactNode } from 'react'
 import { ThemeProvider, ToastProvider, type ColorModeSetting } from '@loica-ui/react'
 
-export function Providers({ children, colorMode }: { children: ReactNode; colorMode: ColorModeSetting }) {
+export function Providers({
+  children,
+  colorMode,
+}: {
+  children: ReactNode
+  colorMode: ColorModeSetting
+}) {
   return (
     <ThemeProvider defaultColorMode={colorMode}>
       <ToastProvider>{children}</ToastProvider>
@@ -85,7 +91,7 @@ export default async function RootLayout({ children }) {
   const colorMode = saved === 'dark' ? 'dark' : 'light'
 
   return (
-    <html lang='en'>
+    <html lang="en">
       <body>
         <Providers colorMode={colorMode}>{children}</Providers>
       </body>
@@ -102,6 +108,66 @@ hydration is the `data-loica-color-mode` of `<html>` and the mode that `useTheme
 
 The directives live in the ESM build, which is what Next.js and the other bundlers resolve. The CommonJS build is a
 single file with none.
+
+### Rich text from a form to a page
+
+The text of a `RichTextEditor` comes back to the server as a string that the client can write to whatever it likes, so the
+server cleans it before it stores it. `sanitizeRichText` applies the rules of the editor with a parser of its own, so it
+runs in a Server Action or a route handler (Node, or an edge runtime) without a DOM and without another dependency, and
+`getRichTextLength` counts the text the way the `maxLength` of the editor does. Pass the same options the editor got:
+
+```tsx
+// app/lib/rich-text.ts
+import type { RichTextSanitizeOptions } from '@loica-ui/react'
+
+export const PRODUCT_TEXT: RichTextSanitizeOptions = {
+  allowedFormats: ['bold', 'italic', 'link', 'heading2', 'heading3', 'bullet'],
+  linkPolicy: {
+    schemes: ['https'],
+    relative: false,
+    rel: 'noopener noreferrer nofollow',
+    target: '_blank',
+  },
+  maxLength: 2000,
+}
+```
+
+```tsx
+// app/products/actions.ts
+'use server'
+
+import { getRichTextLength, sanitizeRichText } from '@loica-ui/react'
+import { db } from '@/lib/db'
+import { PRODUCT_TEXT } from '@/lib/rich-text'
+
+export async function saveDescription(id: string, html: string) {
+  if (getRichTextLength(html) > PRODUCT_TEXT.maxLength!) return { error: 'tooLong' }
+  await db.product.update(id, { description: sanitizeRichText(html, PRODUCT_TEXT) })
+  return { error: null }
+}
+```
+
+The page that shows it is a Server Component. `RichTextContent` draws the HTML as React elements, so the storefront ships
+no editor and no JavaScript for it, and search engines read the text in the first response. It cleans again with the
+same options, so the page stays safe even if what the database holds was written before the rules got stricter:
+
+```tsx
+// app/products/[id]/page.tsx
+import { RichTextContent } from '@loica-ui/react'
+import { db } from '@/lib/db'
+import { PRODUCT_TEXT } from '@/lib/rich-text'
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const product = await db.product.find((await params).id)
+  return <RichTextContent {...PRODUCT_TEXT} value={product.description} />
+}
+```
+
+The editor takes the same `allowedFormats`, `linkPolicy` and `maxLength`, so the toolbar offers only what the page will
+show. The parser of the server follows the HTML spec for what the editor writes and for the usual pastes from Word and
+Google Docs. It is not a full browser: tags that cross each other are not rearranged, only the usual named entities are
+decoded and nesting beyond 128 levels is flattened. It reads the whole string it is given, so limit the size of the body
+your action accepts.
 
 ## Router links
 
@@ -161,7 +227,7 @@ import { Paginator } from '@loica-ui/react'
 export function CustomersPaginator({ page, total }: { page: number; total: number }) {
   return (
     <Paginator
-      aria-label='Customers'
+      aria-label="Customers"
       getHref={(target) => `/customers?page=${target}`}
       page={page}
       pageSize={20}
@@ -175,7 +241,11 @@ export function CustomersPaginator({ page, total }: { page: number; total: numbe
 // app/customers/page.tsx
 import { CustomersPaginator } from './customers-paginator'
 
-export default async function Customers({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function Customers({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>
+}) {
   const { page = '1' } = await searchParams
   return <CustomersPaginator page={Number(page)} total={240} />
 }
@@ -231,7 +301,7 @@ component uses this theme.
 <details>
   <summary><code>loica-theme.css</code></summary>
 
-<Source code={sandbox.tailwindTheme} language='css' dark />
+<Source code={sandbox.tailwindTheme} language="css" dark />
 
 </details>
 

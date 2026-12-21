@@ -1,4 +1,5 @@
 import type { Block, BlockType, Doc, Run } from './richtexteditor-model'
+import type { RichTextLinkPolicy } from './richtexteditor-types'
 import {
   BOLD,
   blockLength,
@@ -12,14 +13,19 @@ import {
   UNDERLINE,
 } from './richtexteditor-model'
 
-const SAFE_SCHEMES = new Set(['http', 'https', 'mailto', 'tel'])
+const SAFE_SCHEMES = ['http', 'https', 'mailto', 'tel']
 
-export const safeHref = (url: string | null | undefined): string | undefined => {
+export const safeHref = (
+  url: string | null | undefined,
+  policy?: RichTextLinkPolicy,
+): string | undefined => {
   const value = url?.trim()
   if (!value) return undefined
   const compact = [...value].filter((char) => char.charCodeAt(0) > 32).join('')
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(compact)
-  return !scheme || SAFE_SCHEMES.has(scheme[1].toLowerCase()) ? value : undefined
+  if (!scheme) return policy?.relative === false ? undefined : value
+  const schemes = (policy?.schemes ?? SAFE_SCHEMES).map((name) => name.toLowerCase())
+  return schemes.includes(scheme[1].toLowerCase()) ? value : undefined
 }
 
 export const TAGS: Record<BlockType, string> = {
@@ -38,7 +44,23 @@ const escapeHtml = (text: string): string =>
 
 const escapeAttribute = (text: string): string => escapeHtml(text).replace(/"/g, '&quot;')
 
-const runHtml = (run: Run): string => {
+/** The attributes the links of the HTML carry besides their `href`: the `rel` and the `target` of the policy. */
+export const linkProps = (
+  policy: RichTextLinkPolicy | undefined,
+): { rel?: string; target?: string } => {
+  const target = policy?.target
+  const rel = policy?.rel ?? (target ? 'noopener noreferrer' : undefined)
+  return { ...(rel ? { rel } : {}), ...(target ? { target } : {}) }
+}
+
+export const linkAttributes = (policy: RichTextLinkPolicy | undefined): string => {
+  const { rel, target } = linkProps(policy)
+  const relAttribute = rel ? ` rel="${escapeAttribute(rel)}"` : ''
+  const targetAttribute = target ? ` target="${escapeAttribute(target)}"` : ''
+  return relAttribute + targetAttribute
+}
+
+const runHtml = (run: Run, policy: RichTextLinkPolicy | undefined): string => {
   let html = escapeHtml(run.text).replace(/\n/g, '<br>')
   if (run.marks & CODE) html = `<code>${html}</code>`
   if (run.marks & UNDERLINE) html = `<u>${html}</u>`
@@ -50,20 +72,20 @@ const runHtml = (run: Run): string => {
     const css = [font && `font-family:${FONT_CSS[font]}`, size && `font-size:${SIZE_CSS[size]}`]
     html = `<span style="${css.filter(Boolean).join(';')}">${html}</span>`
   }
-  const href = safeHref(run.href)
-  return href ? `<a href="${escapeAttribute(href)}">${html}</a>` : html
+  const href = safeHref(run.href, policy)
+  return href ? `<a href="${escapeAttribute(href)}"${linkAttributes(policy)}>${html}</a>` : html
 }
 
 export const alignStyle = (block: Block): string =>
   block.align ? ` style="text-align:${block.align}"` : ''
 
-export const inlineHtml = (block: Block): string => {
+export const inlineHtml = (block: Block, policy?: RichTextLinkPolicy): string => {
   if (block.type === 'code') return escapeHtml(blockText(block))
-  const html = block.runs.map(runHtml).join('')
+  const html = block.runs.map((run) => runHtml(run, policy)).join('')
   return blockLength(block) === 0 || blockText(block).endsWith('\n') ? `${html}<br>` : html
 }
 
-export const toHtml = (doc: Doc): string => {
+export const toHtml = (doc: Doc, linkPolicy?: RichTextLinkPolicy): string => {
   const out: string[] = []
   let list: BlockType | null = null
   const close = (): void => {
@@ -77,12 +99,13 @@ export const toHtml = (doc: Doc): string => {
         out.push(block.type === 'bullet' ? '<ul>' : '<ol>')
         list = block.type
       }
-      out.push(`<li${alignStyle(block)}>${inlineHtml(block)}</li>`)
+      out.push(`<li${alignStyle(block)}>${inlineHtml(block, linkPolicy)}</li>`)
       continue
     }
     close()
     const tag = TAGS[block.type]
-    const body = block.type === 'code' ? `<code>${inlineHtml(block)}</code>` : inlineHtml(block)
+    const body =
+      block.type === 'code' ? `<code>${inlineHtml(block)}</code>` : inlineHtml(block, linkPolicy)
     out.push(`<${tag}${alignStyle(block)}>${body}</${tag}>`)
   }
   close()

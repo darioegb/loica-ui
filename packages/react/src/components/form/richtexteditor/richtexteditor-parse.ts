@@ -13,7 +13,9 @@ import {
   withFont,
   withSize,
 } from './richtexteditor-model'
+import { parseHtml } from './richtexteditor-html'
 import { safeHref } from './richtexteditor-serialize'
+import type { RichTextLinkPolicy } from './richtexteditor-types'
 
 const BLOCKS: Record<string, BlockType> = {
   P: 'paragraph',
@@ -78,22 +80,72 @@ const SKIPPED = new Set([
 const TEXT = 3
 const ELEMENT = 1
 
-const styleOf = (element: Element): string =>
+/** What the parser reads of a node: the DOM of a browser satisfies it, and so does the tree of `parseHtml`. */
+export interface HtmlNode {
+  readonly nodeType: number
+  readonly parentNode: HtmlNode | null
+  readonly nextSibling: HtmlNode | null
+  readonly childNodes: ArrayLike<HtmlNode>
+}
+
+export interface HtmlText extends HtmlNode {
+  readonly data: string
+}
+
+export interface HtmlElement extends HtmlNode {
+  readonly tagName: string
+  readonly textContent: string | null
+  getAttribute: (name: string) => string | null
+}
+
+const childElements = (element: HtmlElement): HtmlElement[] =>
+  Array.from<HtmlNode>(element.childNodes).filter(
+    (node): node is HtmlElement => node.nodeType === ELEMENT,
+  )
+
+const find = (element: HtmlElement, test: (child: HtmlElement) => boolean): HtmlElement | null => {
+  for (const child of childElements(element)) {
+    if (test(child)) return child
+    const inside = find(child, test)
+    if (inside) return inside
+  }
+  return null
+}
+
+const styleOf = (element: HtmlElement): string =>
   (element.getAttribute('style') ?? '').toLowerCase().replace(/\s+/g, '')
 
-const isIgnored = (element: Element): boolean =>
+const isIgnored = (element: HtmlElement): boolean =>
   SKIPPED.has(element.tagName.toUpperCase()) || styleOf(element).includes('mso-list:ignore')
 
 const isBlockTag = (tag: string): boolean =>
   tag in BLOCKS || CONTAINERS.has(tag) || tag === 'UL' || tag === 'OL' || tag === 'LI'
 
-const hasBlockChild = (element: Element): boolean =>
-  Array.from(element.children).some((child) => isBlockTag(child.tagName.toUpperCase()))
+const hasBlockChild = (element: HtmlElement): boolean =>
+  childElements(element).some((child) => isBlockTag(child.tagName.toUpperCase()))
 
-const BLOCK_SELECTOR = 'p,div,ul,ol,li,h1,h2,h3,h4,h5,h6,blockquote,pre,table'
+const DESCENDANT_BLOCKS = new Set([
+  'P',
+  'DIV',
+  'UL',
+  'OL',
+  'LI',
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'BLOCKQUOTE',
+  'PRE',
+  'TABLE',
+])
 
-export const isTrailingBreak = (br: Node, block: Node): boolean => {
-  let node: Node | null = br
+const hasBlockDescendant = (element: HtmlElement): boolean =>
+  find(element, (child) => DESCENDANT_BLOCKS.has(child.tagName.toUpperCase())) !== null
+
+export const isTrailingBreak = (br: HtmlNode, block: HtmlNode): boolean => {
+  let node: HtmlNode | null = br
   while (node && node !== block) {
     if (node.nextSibling) return false
     node = node.parentNode
@@ -101,7 +153,7 @@ export const isTrailingBreak = (br: Node, block: Node): boolean => {
   return true
 }
 
-const marksOf = (element: Element, marks: number): number => {
+const marksOf = (element: HtmlElement, marks: number): number => {
   const tag = element.tagName.toUpperCase()
   const style = styleOf(element)
   let next = marks
@@ -123,7 +175,7 @@ const marksOf = (element: Element, marks: number): number => {
   return next
 }
 
-const alignOf = (element: Element): Align | undefined => {
+const alignOf = (element: HtmlElement): Align | undefined => {
   const value =
     /text-align:([^;]+)/.exec(styleOf(element))?.[1] ?? element.getAttribute('align')?.toLowerCase()
   if (value === 'right' || value === 'end') return 'end'
@@ -132,10 +184,11 @@ const alignOf = (element: Element): Align | undefined => {
 
 interface Context {
   blocks: Block[]
-  elements: Element[]
+  elements: HtmlElement[]
   loose: Run[]
-  looseSource: Element | null
+  looseSource: HtmlElement | null
   preserve: boolean
+  links: RichTextLinkPolicy | undefined
 }
 
 const collapse = (runs: Run[]): Run[] => {
@@ -159,23 +212,23 @@ const collapse = (runs: Run[]): Run[] => {
 }
 
 const inline = (
-  node: Node,
+  node: HtmlNode,
   marks: number,
   href: string | undefined,
   runs: Run[],
-  block: Element,
+  block: HtmlElement,
   context: Context,
-  nested: Element[],
+  nested: HtmlElement[],
   code: boolean,
 ): void => {
   if (node.nodeType === TEXT) {
-    const raw = (node as Text).data.replace(/[\u200B\uFEFF\r]/g, '').replace(/\u00A0/g, ' ')
+    const raw = (node as HtmlText).data.replace(/[\u200B\uFEFF\r]/g, '').replace(/\u00A0/g, ' ')
     const text = context.preserve || code ? raw : raw.replace(/\s+/g, ' ')
     if (text) runs.push({ text, marks, ...(href ? { href } : {}) })
     return
   }
   if (node.nodeType !== ELEMENT) return
-  const element = node as Element
+  const element = node as HtmlElement
   const tag = element.tagName.toUpperCase()
   if (isIgnored(element)) return
   if (tag === 'UL' || tag === 'OL') {
@@ -187,18 +240,21 @@ const inline = (
       runs.push({ text: '\n', marks, ...(href ? { href } : {}) })
     return
   }
-  const nextHref = tag === 'A' ? (safeHref(element.getAttribute('href')) ?? href) : href
+  const nextHref =
+    tag === 'A' ? (safeHref(element.getAttribute('href'), context.links) ?? href) : href
   const nextMarks = marksOf(element, marks)
   for (const child of Array.from(element.childNodes)) {
     inline(child, nextMarks, nextHref, runs, block, context, nested, code)
   }
 }
 
-const wordListType = (element: Element): BlockType | null => {
+const wordListType = (element: HtmlElement): BlockType | null => {
   const isWord =
     /^MsoList/i.test(element.getAttribute('class') ?? '') || styleOf(element).includes('mso-list:')
   if (!isWord) return null
-  const marker = element.querySelector('[style*="mso-list"]')?.textContent ?? ''
+  const marker =
+    find(element, (child) => child.getAttribute('style')?.includes('mso-list') ?? false)
+      ?.textContent ?? ''
   return /^[\s\u00A0]*([\da-z]{1,3})[.)]/i.test(marker) ? 'ordered' : 'bullet'
 }
 
@@ -206,20 +262,20 @@ const flush = (context: Context): void => {
   if (!context.loose.length) return
   const runs = context.preserve ? context.loose : collapse(context.loose)
   context.blocks.push({ type: 'paragraph', runs: normalizeRuns(runs) })
-  context.elements.push(context.looseSource as Element)
+  context.elements.push(context.looseSource as HtmlElement)
   context.loose = []
   context.looseSource = null
 }
 
 const pushBlock = (
-  element: Element,
+  element: HtmlElement,
   type: BlockType,
   context: Context,
   marks: number,
   href: string | undefined,
 ): void => {
   const runs: Run[] = []
-  const nested: Element[] = []
+  const nested: HtmlElement[] = []
   const code = type === 'code'
   for (const child of Array.from(element.childNodes)) {
     inline(child, marks, href, runs, element, context, nested, code)
@@ -237,73 +293,118 @@ const pushBlock = (
   }
 }
 
-const walk = (parent: Node, context: Context, type: BlockType, marks = 0, href?: string): void => {
+const walkText = (
+  node: HtmlNode,
+  parent: HtmlNode,
+  context: Context,
+  marks: number,
+  href: string | undefined,
+): void => {
+  if (node.nodeType !== TEXT || !((node as HtmlText).data.trim() || context.loose.length)) return
+  context.looseSource ??= parent as HtmlElement
+  inline(node, marks, href, context.loose, parent as HtmlElement, context, [], false)
+}
+
+const walkInline = (
+  element: HtmlElement,
+  parent: HtmlNode,
+  context: Context,
+  type: BlockType,
+  marks: number,
+  href: string | undefined,
+): void => {
+  if (!hasBlockDescendant(element)) {
+    context.looseSource ??= parent as HtmlElement
+    inline(element, marks, href, context.loose, parent as HtmlElement, context, [], false)
+    return
+  }
+  flush(context)
+  const link =
+    element.tagName.toUpperCase() === 'A'
+      ? (safeHref(element.getAttribute('href'), context.links) ?? href)
+      : href
+  walk(element, context, type, marksOf(element, marks), link)
+}
+
+const blockTypeOf = (element: HtmlElement, tag: string, type: BlockType): BlockType => {
+  if (!(tag in BLOCKS)) return type === 'quote' ? 'quote' : 'paragraph'
+  const own = BLOCKS[tag]
+  return wordListType(element) ?? (own === 'paragraph' && type === 'quote' ? 'quote' : own)
+}
+
+const walkBlock = (
+  element: HtmlElement,
+  tag: string,
+  context: Context,
+  type: BlockType,
+  marks: number,
+  href: string | undefined,
+): void => {
+  flush(context)
+  if (tag === 'UL' || tag === 'OL') {
+    walk(element, context, tag === 'UL' ? 'bullet' : 'ordered', marks, href)
+  } else if (tag === 'LI') {
+    pushBlock(element, type === 'ordered' ? 'ordered' : 'bullet', context, marks, href)
+  } else if ((tag === 'BLOCKQUOTE' || CONTAINERS.has(tag)) && hasBlockChild(element)) {
+    walk(element, context, tag === 'BLOCKQUOTE' ? 'quote' : type, marks, href)
+  } else {
+    pushBlock(element, blockTypeOf(element, tag, type), context, marks, href)
+  }
+}
+
+const walk = (
+  parent: HtmlNode,
+  context: Context,
+  type: BlockType,
+  marks = 0,
+  href?: string,
+): void => {
   for (const node of Array.from(parent.childNodes)) {
     if (node.nodeType !== ELEMENT) {
-      if (node.nodeType === TEXT && ((node as Text).data.trim() || context.loose.length)) {
-        context.looseSource ??= parent as Element
-        inline(node, marks, href, context.loose, parent as Element, context, [], false)
-      }
+      walkText(node, parent, context, marks, href)
       continue
     }
-    const element = node as Element
-    const tag = element.tagName.toUpperCase()
+    const element = node as HtmlElement
     if (isIgnored(element)) continue
-    if (!isBlockTag(tag)) {
-      if (element.querySelector(BLOCK_SELECTOR)) {
-        flush(context)
-        const link = tag === 'A' ? (safeHref(element.getAttribute('href')) ?? href) : href
-        walk(element, context, type, marksOf(element, marks), link)
-      } else {
-        context.looseSource ??= parent as Element
-        inline(element, marks, href, context.loose, parent as Element, context, [], false)
-      }
-      continue
-    }
-    flush(context)
-    if (tag === 'UL' || tag === 'OL') {
-      walk(element, context, tag === 'UL' ? 'bullet' : 'ordered', marks, href)
-    } else if (tag === 'LI') {
-      pushBlock(element, type === 'ordered' ? 'ordered' : 'bullet', context, marks, href)
-    } else if ((tag === 'BLOCKQUOTE' || CONTAINERS.has(tag)) && hasBlockChild(element)) {
-      walk(element, context, tag === 'BLOCKQUOTE' ? 'quote' : type, marks, href)
-    } else if (tag in BLOCKS) {
-      const own = BLOCKS[tag]
-      const listType = wordListType(element)
-      pushBlock(
-        element,
-        listType ?? (own === 'paragraph' && type === 'quote' ? 'quote' : own),
-        context,
-        marks,
-        href,
-      )
-    } else {
-      pushBlock(element, type === 'quote' ? 'quote' : 'paragraph', context, marks, href)
-    }
+    const tag = element.tagName.toUpperCase()
+    if (isBlockTag(tag)) walkBlock(element, tag, context, type, marks, href)
+    else walkInline(element, parent, context, type, marks, href)
   }
   flush(context)
 }
 
-export interface ParsedDom {
+export interface ParsedDom<E extends HtmlElement = HtmlElement> {
   doc: Doc
-  elements: Element[]
+  elements: E[]
 }
 
-export const parseDom = (root: Element, preserve: boolean): ParsedDom => {
+export const parseDom = <E extends HtmlElement>(
+  root: E,
+  preserve: boolean,
+  links?: RichTextLinkPolicy,
+): ParsedDom<E> => {
   const context: Context = {
     blocks: [],
     elements: [],
     loose: [],
     looseSource: null,
     preserve,
+    links,
   }
   walk(root, context, 'paragraph')
   if (!context.blocks.length) return { doc: { blocks: [emptyBlock()] }, elements: [root] }
-  return { doc: { blocks: context.blocks }, elements: context.elements }
+  return { doc: { blocks: context.blocks }, elements: context.elements as E[] }
 }
 
-export const fromHtml = (html: string): Doc =>
-  parseDom(new DOMParser().parseFromString(html, 'text/html').body, false).doc
+/** Reads HTML with the parser of its own, which gives the same document in a browser and on a server. */
+export const readHtml = (html: string, links?: RichTextLinkPolicy): Doc =>
+  parseDom(parseHtml(html), false, links).doc
+
+/** Reads HTML with the `DOMParser` where there is one, and with `readHtml` where there is not. */
+export const fromHtml = (html: string, links?: RichTextLinkPolicy): Doc =>
+  typeof DOMParser === 'undefined'
+    ? readHtml(html, links)
+    : parseDom(new DOMParser().parseFromString(html, 'text/html').body, false, links).doc
 
 export const fromText = (text: string): Doc => {
   const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim())

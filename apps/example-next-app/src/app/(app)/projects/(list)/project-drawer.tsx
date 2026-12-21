@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   Avatar,
@@ -18,6 +18,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   ProgressBar,
+  RichTextContent,
   RichTextEditor,
   Tab,
   TabList,
@@ -41,7 +42,9 @@ function ProjectNotes({ id }: Readonly<{ id: string }>): ReactNode {
       return ''
     }
   }, [key])
+  const [notes, setNotes] = useState(load)
   const save = (html: string): void => {
+    setNotes(html)
     try {
       localStorage.setItem(key, html)
     } catch {
@@ -50,8 +53,10 @@ function ProjectNotes({ id }: Readonly<{ id: string }>): ReactNode {
   }
 
   return (
-    <div className="py-4">
-      <RichTextEditor aria-label={tDrawer('notesLabel')} defaultValue={load()} onValueChange={save} />
+    <div className="flex flex-col gap-3 py-4">
+      <RichTextEditor aria-label={tDrawer('notesLabel')} defaultValue={notes} onValueChange={save} />
+      <p className="m-0 text-sm text-muted">{tDrawer('notesPreview')}</p>
+      <RichTextContent linkPolicy={{ schemes: ['https', 'mailto'], target: '_blank' }} value={notes} />
     </div>
   )
 }

@@ -41,7 +41,9 @@ const SAMPLE = `<h1>Rich text without dependencies</h1>
  * The editor is a form control: the `ref` points to the editable element, `className` and `style` go to the wrapper
  * of the toolbar and the content, and the rest of the props (`id`, `aria-*`, `data-*`, the handlers) go to the
  * editable element, which carries `data-loica-richtexteditor-field`. The content renders in the browser: on the server
- * the editable area is empty until the page hydrates.
+ * the editable area is empty until the page hydrates. To show the content, use `RichTextContent`, which renders on the server,
+ * and to clean what the editor sends before storing it, `sanitizeRichText`, which runs there too and takes the same
+ * options.
  *
  * ### Composing
  *
@@ -233,6 +235,40 @@ export const Controlled: Story = {
     },
   },
   render: () => <OutputExample />,
+}
+
+/**
+ * **allowedFormats** lists the formats the content can have, by the names of the tools, and refuses the rest
+ * everywhere it could come in: the toolbar hides the tools, the shortcuts do nothing, and what is pasted or given as
+ * the `value` loses it. Paste a heading with a center alignment, or a bold link, and it comes out as what the list
+ * allows. A heading that isn't allowed becomes the closest one that is, or a paragraph. **linkPolicy** limits the
+ * `schemes` of a link and whether it can be `relative`; the link field marks an address that doesn't comply as
+ * invalid, and a pasted link that doesn't comply keeps its text. This is the editor's own cleaning: the server
+ * still has to validate what it receives.
+ */
+export const AllowedFormats: Story = {
+  args: {
+    'aria-label': 'Comment',
+    allowedFormats: ['bold', 'italic', 'link', 'heading2', 'heading3', 'bullet'],
+    defaultValue:
+      '<h1 style="text-align:center">Pasted title</h1><p><strong>Bold</strong> and <u>underline</u> with <a href="https://loica-ui.dev">a link</a>.</p>',
+    linkPolicy: { schemes: ['https'], relative: false },
+  },
+}
+
+/**
+ * **maxLength** limits the characters of text, counted like the `maxLength` of an input (UTF-16 units) with one for
+ * each break between paragraphs. Typing stops at the limit without cutting the end of the content, a paste keeps the
+ * start of what fits, and a **value** that is longer loses its end. A composition, as with an IME or a phone keyboard,
+ * can pass the limit until it ends, and then the excess before the caret is removed. The server still has to validate
+ * the length.
+ */
+export const MaxLength: Story = {
+  args: {
+    'aria-label': 'Short note',
+    defaultValue: '<p>Only forty characters fit in this note.</p>',
+    maxLength: 40,
+  },
 }
 
 /**

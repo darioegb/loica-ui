@@ -191,6 +191,7 @@
     "drawer": {
       "notes": "Notas",
       "notesLabel": "Notas del proyecto",
+      "notesPreview": "Cómo ven las notas los lectores",
       "overview": "Resumen",
       "activity": "Actividad",
       "status": "Estado",

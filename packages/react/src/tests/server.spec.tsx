@@ -104,6 +104,7 @@ import {
   Radio,
   RadioGroup,
   Rating,
+  RichTextContent,
   RichTextEditor,
   RichTextEditorContent,
   RichTextEditorGroup,
@@ -286,9 +287,7 @@ const entries: Entry[] = [
   ['ColorPicker', () => <ColorPicker aria-label="Brand color" defaultValue="#4f46e5" />],
   [
     'ColorPicker, panel',
-    () => (
-      <ColorPicker alpha defaultValue="#4f46e5" format="rgb" panel swatches={['#ef4444']} />
-    ),
+    () => <ColorPicker alpha defaultValue="#4f46e5" format="rgb" panel swatches={['#ef4444']} />,
     [
       'ColorPickerAlpha',
       'ColorPickerArea',
@@ -546,6 +545,15 @@ const entries: Entry[] = [
     ['Radio', 'RadioGroup'],
   ],
   ['Rating', () => <Rating aria-label="Score" defaultValue={3} />],
+  [
+    'RichTextContent',
+    () => (
+      <RichTextContent
+        linkPolicy={{ schemes: ['https'], target: '_blank' }}
+        value='<h2>Hello</h2><p onclick="x()">a <b>b</b> <a href="https://a.test">c</a><script>x</script></p>'
+      />
+    ),
+  ],
   ['RichTextEditor', () => <RichTextEditor defaultValue="<p>Hello</p>" placeholder="Write" />],
   [
     'RichTextEditor parts',
@@ -586,7 +594,9 @@ const entries: Entry[] = [
   ],
   [
     'Select, loading',
-    () => <Select aria-label="Number" defaultOpen filter={false} loading options={options} searchable />,
+    () => (
+      <Select aria-label="Number" defaultOpen filter={false} loading options={options} searchable />
+    ),
     [],
   ],
   [
@@ -729,13 +739,7 @@ const entries: Entry[] = [
       'TourTitle',
     ],
   ],
-  [
-    'Tour, open',
-    () => (
-      <Tour defaultOpen steps={[{ content: 'Body', title: 'Title' }]} />
-    ),
-    [],
-  ],
+  ['Tour, open', () => <Tour defaultOpen steps={[{ content: 'Body', title: 'Title' }]} />, []],
   [
     'Tree',
     () => (

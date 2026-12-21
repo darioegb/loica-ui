@@ -49,6 +49,14 @@ import {
   mapRuns,
   UNDERLINE,
 } from './richtexteditor-model'
+import {
+  docLength,
+  fitText,
+  selectionLength,
+  trimBeforeCaret,
+  truncateBlocks,
+} from './richtexteditor-length'
+import type { Normalizer } from './richtexteditor-normalize'
 import { fromHtml, fromText, parseDom } from './richtexteditor-parse'
 
 export interface EditorSnapshot {
@@ -102,6 +110,7 @@ export class EditorController {
   history: History = emptyHistory()
   elements: Element[] = []
   readOnly = false
+  normalizer: Normalizer | null
   private cache: RenderCache = createRenderCache()
   private composing = false
   private composedMarks: { at: Point; marks: number } | null = null
@@ -113,8 +122,10 @@ export class EditorController {
     private readonly root: HTMLElement,
     private readonly options: ControllerOptions,
     doc: Doc,
+    normalizer: Normalizer | null = null,
   ) {
-    this.state = createState(doc)
+    this.normalizer = normalizer
+    this.state = createState(normalizer ? normalizer.doc(doc) : doc)
   }
 
   attach(): () => void {
@@ -137,10 +148,15 @@ export class EditorController {
   }
 
   load(doc: Doc): void {
-    this.state = createState(doc)
+    this.state = createState(this.normalizer ? this.normalizer.doc(doc) : doc)
     this.history = emptyHistory()
     this.render()
     this.emit(false)
+  }
+
+  restrict(normalizer: Normalizer | null): void {
+    this.normalizer = normalizer
+    this.apply(this.state, 'restrict')
   }
 
   focus(): void {
@@ -195,12 +211,22 @@ export class EditorController {
     const result = step(this.history, this.state)
     if (!result) return
     this.history = result.history
-    this.state = { ...result.state, pending: null }
+    const restored = { ...result.state, pending: null }
+    this.state = this.normalizer ? this.normalizer.state(restored) : restored
     this.render()
     this.emit(true)
   }
 
-  private apply(next: EditorState, kind: string): void {
+  private apply(proposed: EditorState, kind: string): void {
+    const max = this.normalizer?.maxLength
+    if (
+      max !== undefined &&
+      docLength(proposed.doc) > max &&
+      docLength(proposed.doc) > docLength(this.state.doc)
+    ) {
+      return
+    }
+    const next = this.normalizer ? this.normalizer.state(proposed) : proposed
     if (next === this.state) return
     if (next.doc === this.state.doc) {
       this.state = next
@@ -214,7 +240,13 @@ export class EditorController {
   }
 
   private render(): void {
-    this.elements = renderDoc(this.root, this.state.doc, this.cache)
+    const policy = this.normalizer?.linkPolicy
+    this.elements = renderDoc(
+      this.root,
+      this.state.doc,
+      this.cache,
+      policy && { schemes: policy.schemes, relative: policy.relative },
+    )
     this.root.dataset.empty = String(this.isEmpty())
     if (this.root.ownerDocument.activeElement !== this.root) return
     applyDomSelection(this.elements, this.state.selection)
@@ -309,7 +341,8 @@ export class EditorController {
   }
 
   private reconcile(): void {
-    const { doc, elements } = parseDom(this.root, true)
+    const parsed = parseDom(this.root, true, this.normalizer?.linkPolicy)
+    const { elements } = parsed
     const domSelection = this.root.ownerDocument.getSelection()
     const found = domSelection
       ? selectionFromDom(
@@ -319,6 +352,15 @@ export class EditorController {
           [domSelection.focusNode, domSelection.focusOffset],
         )
       : null
+    let { doc } = parsed
+    let caret = found
+    const max = this.normalizer?.maxLength
+    if (max !== undefined && found && docLength(doc) > max) {
+      const trimmed = trimBeforeCaret(doc, found, docLength(doc) - max)
+      doc = trimmed.doc
+      caret = trimmed.selection
+    }
+    if (this.normalizer) doc = this.normalizer.doc(doc)
     if (!this.composing) {
       const base = this.composeBase
       this.composeBase = null
@@ -330,7 +372,7 @@ export class EditorController {
     for (const block of this.state.doc.blocks) this.cache.elements.delete(block)
     this.state = this.withComposedMarks({
       doc,
-      selection: clampSelection(doc, found ?? this.state.selection),
+      selection: clampSelection(doc, caret ?? this.state.selection),
       pending: null,
     })
     this.elements = elements
@@ -376,7 +418,7 @@ export class EditorController {
     else if (type in MARK_FORMATS) this.apply(toggleMark(state, MARK_FORMATS[type]), 'format')
     else if (type === 'insertText') this.typeText(data)
     else if (type === 'insertReplacementText') {
-      this.apply(insertText({ ...state, selection: range ?? state.selection }, data), 'replace')
+      this.insert({ ...state, selection: range ?? state.selection }, data, 'replace')
     } else if (type === 'insertParagraph' && !this.softBreak) this.apply(splitBlock(state), 'split')
     else if (type === 'insertParagraph' || type === 'insertLineBreak') {
       this.apply(insertText(state, '\n'), 'split')
@@ -394,18 +436,31 @@ export class EditorController {
   }
 
   private typeText(text: string): void {
-    const formatted = text === ' ' ? autoformat(this.state) : null
+    const formatted = text === ' ' ? autoformat(this.state, this.normalizer?.accepts) : null
     if (formatted) this.apply(formatted, 'format')
-    else this.apply(insertText(this.state, text), 'type')
+    else this.insert(this.state, text, 'type')
+  }
+
+  private room(selection: Selection): number {
+    const max = this.normalizer?.maxLength
+    return max === undefined
+      ? Infinity
+      : max - docLength(this.state.doc) + selectionLength(this.state.doc, selection)
+  }
+
+  private insert(state: EditorState, text: string, kind: string): void {
+    const fitted = fitText(text, this.room(state.selection))
+    if (fitted) this.apply(insertText(state, fitted), kind)
   }
 
   private paste(data: DataTransfer, selection?: Selection): void {
     const html = data.getData('text/html')
-    const parsed = html ? fromHtml(html).blocks : []
+    const parsed = html ? fromHtml(html, this.normalizer?.linkPolicy).blocks : []
     const hasContent = parsed.some((block) => blockLength(block) > 0)
-    const blocks = hasContent ? parsed : fromText(data.getData('text/plain')).blocks
+    const all = hasContent ? parsed : fromText(data.getData('text/plain')).blocks
     const state = selection ? { ...this.state, selection } : this.state
-    this.apply(insertBlocks(state, blocks), 'paste')
+    const blocks = truncateBlocks(all, this.room(state.selection))
+    if (blocks.length) this.apply(insertBlocks(state, blocks), 'paste')
   }
 
   private onPaste = (event: ClipboardEvent): void => {
@@ -427,7 +482,7 @@ export class EditorController {
       if (this.readOnly) return
       if (key === 'y' || event.shiftKey) this.redo()
       else this.undo()
-    } else if (key === 'k' && !this.readOnly) {
+    } else if (key === 'k' && !this.readOnly && this.normalizer?.allows('link') !== false) {
       event.preventDefault()
       this.syncSelection()
       this.options.onLinkShortcut?.()
