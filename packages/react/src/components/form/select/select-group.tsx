@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useId, useMemo } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
+import { useId, useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
@@ -17,43 +17,44 @@ export interface SelectGroupOwnProps {
   label?: ReactNode
 }
 
-export type SelectGroupProps = Omit<ComponentProps, 'index'> & SelectGroupOwnProps
+export type SelectGroupProps = Omit<ComponentProps, 'index'> &
+  SelectGroupOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * A titled set of options. Given a `SelectGroupLabel` it renders it where you put it. It hides
  * itself when the search leaves it empty.
  */
-export const SelectGroup = forwardRef<HTMLDivElement, SelectGroupProps>(
-  (
-    { children, className, label, style }: SelectGroupProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { isStyled } = useSelectContext('SelectGroup')
-    const labelId = useId()
-    const groupContext = useMemo(() => ({ labelId }), [labelId])
+export function SelectGroup({
+  children,
+  className,
+  label,
+  ref,
+  style,
+}: SelectGroupProps): ReactNode {
+  const { isStyled } = useSelectContext('SelectGroup')
+  const labelId = useId()
+  const groupContext = useMemo(() => ({ labelId }), [labelId])
 
-    return (
-      <SelectGroupContext.Provider value={groupContext}>
-        <div
-          aria-labelledby={labelId}
-          className={joinClasses(isStyled && styles.group, className)}
-          data-loica-select-group=""
-          ref={ref}
-          role="group"
-          style={style}
-        >
-          {hasPart(children, [SelectGroupLabel]) ? (
-            children
-          ) : (
-            <>
-              <SelectGroupLabel>{label}</SelectGroupLabel>
-              {children}
-            </>
-          )}
-        </div>
-      </SelectGroupContext.Provider>
-    )
-  },
-)
-
-SelectGroup.displayName = 'SelectGroup'
+  return (
+    <SelectGroupContext.Provider value={groupContext}>
+      <div
+        aria-labelledby={labelId}
+        className={joinClasses(isStyled && styles.group, className)}
+        data-loica-select-group=""
+        ref={ref}
+        role="group"
+        style={style}
+      >
+        {hasPart(children, [SelectGroupLabel]) ? (
+          children
+        ) : (
+          <>
+            <SelectGroupLabel>{label}</SelectGroupLabel>
+            {children}
+          </>
+        )}
+      </div>
+    </SelectGroupContext.Provider>
+  )
+}

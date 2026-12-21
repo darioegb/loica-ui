@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSidebarStyle } from './sidebar-context'
@@ -12,28 +11,29 @@ type SidebarContentRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'title'
 >
 
-export type SidebarContentProps = Omit<ComponentProps, 'index'> & SidebarContentRootAttributes
+export type SidebarContentProps = Omit<ComponentProps, 'index'> &
+  SidebarContentRootAttributes &
+  RefAttributes<HTMLElement>
 
 /** The `<nav>` with the items. */
-export const SidebarContent = forwardRef<HTMLElement, SidebarContentProps>(
-  (
-    { children, className, style, ...rest }: SidebarContentProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const { isStyled } = useSidebarStyle('SidebarContent')
+export function SidebarContent({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: SidebarContentProps): ReactNode {
+  const { isStyled } = useSidebarStyle('SidebarContent')
 
-    return (
-      <nav
-        className={joinClasses(isStyled && styles.content, className)}
-        data-loica-sidebar-content=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </nav>
-    )
-  },
-)
-
-SidebarContent.displayName = 'SidebarContent'
+  return (
+    <nav
+      className={joinClasses(isStyled && styles.content, className)}
+      data-loica-sidebar-content=""
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children}
+    </nav>
+  )
+}

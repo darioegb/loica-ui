@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef, MouseEvent, ReactNode } from 'react'
-import { forwardRef, useContext, useId } from 'react'
+import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react'
+import { useContext, useId } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { OverlayClose } from '../../../overlay/overlay-close'
 import { useLabels } from '../../../locale/locale-provider'
@@ -61,7 +61,7 @@ export interface ChipOwnProps {
   variant?: ChipVariant
 }
 
-export type ChipProps = ComponentPropsWithoutRef<'span'> & ChipOwnProps
+export type ChipProps = ComponentPropsWithRef<'span'> & ChipOwnProps
 
 const DEFAULT_LABELS: ChipLabels = { remove: 'Remove' }
 
@@ -96,66 +96,60 @@ function ChipRemoveButton({
   )
 }
 
-export const Chip = forwardRef<HTMLSpanElement, ChipProps>(
-  (
-    {
-      children,
-      className = '',
-      colorScheme = 'secondary',
-      disabled = false,
-      icon,
-      label,
-      onRemove,
-      shape = 'pill',
-      size = 'md',
-      style,
-      variant = 'subtle',
-      ...rest
-    }: ChipProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const labelId = useId()
-    const classes = joinClasses(
-      isStyled && styles.chip,
-      isStyled && tag[size],
-      isStyled && tag[shape],
-      isStyled && tag[variant],
-      isStyled && disabled && styles.disabled,
-      className,
-    )
+export function Chip({
+  children,
+  className = '',
+  colorScheme = 'secondary',
+  disabled = false,
+  icon,
+  label,
+  onRemove,
+  ref,
+  shape = 'pill',
+  size = 'md',
+  style,
+  variant = 'subtle',
+  ...rest
+}: ChipProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const labelId = useId()
+  const classes = joinClasses(
+    isStyled && styles.chip,
+    isStyled && tag[size],
+    isStyled && tag[shape],
+    isStyled && tag[variant],
+    isStyled && disabled && styles.disabled,
+    className,
+  )
 
-    return (
-      <span
-        className={classes}
-        data-loica-chip=""
-        ref={ref}
-        style={tagColorVars('chip', colorScheme, style)}
-        {...rest}
-      >
-        {icon ? (
-          <span
-            aria-hidden="true"
-            className={isStyled ? styles.icon : undefined}
-            data-loica-chip-icon=""
-          >
-            {icon}
-          </span>
-        ) : null}
-        <span className={isStyled ? styles.label : undefined} data-loica-chip-label="" id={labelId}>
-          {children ?? label}
+  return (
+    <span
+      className={classes}
+      data-loica-chip=""
+      ref={ref}
+      style={tagColorVars('chip', colorScheme, style)}
+      {...rest}
+    >
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className={isStyled ? styles.icon : undefined}
+          data-loica-chip-icon=""
+        >
+          {icon}
         </span>
-        {onRemove ? (
-          <ChipRemoveButton
-            disabled={disabled}
-            isStyled={isStyled}
-            labelId={labelId}
-            onRemove={onRemove}
-          />
-        ) : null}
+      ) : null}
+      <span className={isStyled ? styles.label : undefined} data-loica-chip-label="" id={labelId}>
+        {children ?? label}
       </span>
-    )
-  },
-)
-
-Chip.displayName = 'Chip'
+      {onRemove ? (
+        <ChipRemoveButton
+          disabled={disabled}
+          isStyled={isStyled}
+          labelId={labelId}
+          onRemove={onRemove}
+        />
+      ) : null}
+    </span>
+  )
+}

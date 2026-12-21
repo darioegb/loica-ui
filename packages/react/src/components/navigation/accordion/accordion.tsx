@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef, useCallback, useMemo } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useSelectionState } from '../../../overlay/use-selection-state'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
@@ -83,7 +83,8 @@ type AccordionRootAttributes = Pick<
 
 export type AccordionProps = Omit<ComponentProps, 'index'> &
   AccordionRootAttributes &
-  AccordionOwnProps
+  AccordionOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const accordionColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -94,74 +95,68 @@ const accordionColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CS
     ...style,
   }) as CSSProperties
 
-export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
-  (
-    {
-      children,
-      className,
-      collapsible = true,
-      colorScheme = 'primary',
-      defaultValue,
-      disabled = false,
-      onValueChange,
-      size = 'md',
-      style,
-      type = 'single',
-      value,
-      variant = 'outline',
-      ...rest
-    }: AccordionProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const multiple = type === 'multiple'
-    const isStyled = variant !== 'unstyled'
-    const { commit, selected } = useSelectionState({
-      defaultValue,
-      multiple,
-      onValueChange,
-      value,
-    })
+export function Accordion({
+  children,
+  className,
+  collapsible = true,
+  colorScheme = 'primary',
+  defaultValue,
+  disabled = false,
+  onValueChange,
+  ref,
+  size = 'md',
+  style,
+  type = 'single',
+  value,
+  variant = 'outline',
+  ...rest
+}: AccordionProps): ReactNode {
+  const multiple = type === 'multiple'
+  const isStyled = variant !== 'unstyled'
+  const { commit, selected } = useSelectionState({
+    defaultValue,
+    multiple,
+    onValueChange,
+    value,
+  })
 
-    const toggle = useCallback(
-      (item: string): void => {
-        if (selected.includes(item)) {
-          if (multiple) commit(selected.filter((current) => current !== item))
-          else if (collapsible) commit([])
-        } else {
-          commit(multiple ? [...selected, item] : [item])
-        }
-      },
-      [collapsible, commit, multiple, selected],
-    )
+  const toggle = useCallback(
+    (item: string): void => {
+      if (selected.includes(item)) {
+        if (multiple) commit(selected.filter((current) => current !== item))
+        else if (collapsible) commit([])
+      } else {
+        commit(multiple ? [...selected, item] : [item])
+      }
+    },
+    [collapsible, commit, multiple, selected],
+  )
 
-    const isOpen = useCallback((item: string): boolean => selected.includes(item), [selected])
+  const isOpen = useCallback((item: string): boolean => selected.includes(item), [selected])
 
-    const context = useMemo(
-      () => ({ disabled, isOpen, isStyled, size, toggle, variant }),
-      [disabled, isOpen, isStyled, size, toggle, variant],
-    )
+  const context = useMemo(
+    () => ({ disabled, isOpen, isStyled, size, toggle, variant }),
+    [disabled, isOpen, isStyled, size, toggle, variant],
+  )
 
-    const classes = joinClasses(
-      isStyled && styles.accordion,
-      isStyled && styles[variant],
-      isStyled && styles[size],
-      className,
-    )
+  const classes = joinClasses(
+    isStyled && styles.accordion,
+    isStyled && styles[variant],
+    isStyled && styles[size],
+    className,
+  )
 
-    return (
-      <AccordionContext.Provider value={context}>
-        <div
-          className={classes}
-          data-loica-accordion=""
-          ref={ref}
-          style={accordionColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {children}
-        </div>
-      </AccordionContext.Provider>
-    )
-  },
-)
-
-Accordion.displayName = 'Accordion'
+  return (
+    <AccordionContext.Provider value={context}>
+      <div
+        className={classes}
+        data-loica-accordion=""
+        ref={ref}
+        style={accordionColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {children}
+      </div>
+    </AccordionContext.Provider>
+  )
+}

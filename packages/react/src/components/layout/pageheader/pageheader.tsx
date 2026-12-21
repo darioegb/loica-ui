@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { Heading } from '../../presentation/heading/heading'
 import type { HeadingLevel } from '../../presentation/heading/heading'
@@ -48,50 +47,48 @@ export interface PageHeaderOwnProps {
   variant?: PageHeaderVariant
 }
 
-export type PageHeaderProps = Omit<ComponentPropsWithoutRef<'header'>, 'title'> & PageHeaderOwnProps
+export type PageHeaderProps = Omit<ComponentPropsWithRef<'header'>, 'title'> & PageHeaderOwnProps
 
 /**
  * The top of a page: its title, a description and the actions that belong to it.
  *
  * @since 1.2
  */
-export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
-  (
-    { actions, className, description, title, titleAs = 'h1', variant = 'default', ...rest }: PageHeaderProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
+export function PageHeader({
+  actions,
+  className,
+  description,
+  ref,
+  title,
+  titleAs = 'h1',
+  variant = 'default',
+  ...rest
+}: PageHeaderProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <header
-        className={joinClasses(isStyled && styles.pageheader, className)}
-        data-loica-pageheader=""
-        ref={ref}
-        {...rest}
-      >
-        <div data-loica-pageheader-text="">
-          <Heading
-            data-loica-pageheader-title=""
-            level={Number(titleAs.slice(1)) as HeadingLevel}
-            size={3}
-            variant={variant}
-          >
-            {title}
-          </Heading>
-          {description ? (
-            <Text data-loica-pageheader-description="" muted variant={isStyled ? 'body' : 'unstyled'}>
-              {description}
-            </Text>
-          ) : null}
-        </div>
-        {actions ? (
-          <div data-loica-pageheader-actions="">
-            {actions}
-          </div>
+  return (
+    <header
+      className={joinClasses(isStyled && styles.pageheader, className)}
+      data-loica-pageheader=""
+      ref={ref}
+      {...rest}
+    >
+      <div data-loica-pageheader-text="">
+        <Heading
+          data-loica-pageheader-title=""
+          level={Number(titleAs.slice(1)) as HeadingLevel}
+          size={3}
+          variant={variant}
+        >
+          {title}
+        </Heading>
+        {description ? (
+          <Text data-loica-pageheader-description="" muted variant={isStyled ? 'body' : 'unstyled'}>
+            {description}
+          </Text>
         ) : null}
-      </header>
-    )
-  },
-)
-
-PageHeader.displayName = 'PageHeader'
+      </div>
+      {actions ? <div data-loica-pageheader-actions="">{actions}</div> : null}
+    </header>
+  )
+}

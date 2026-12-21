@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { Children, forwardRef, isValidElement, useMemo, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { Children, isValidElement, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useDismiss } from '../../../overlay/use-dismiss'
 import { useFocusTrap } from '../../../overlay/use-focus-trap'
@@ -55,7 +55,10 @@ type SidebarRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'title'
 >
 
-export type SidebarProps = Omit<ComponentProps, 'index'> & SidebarRootAttributes & SidebarOwnProps
+export type SidebarProps = Omit<ComponentProps, 'index'> &
+  SidebarRootAttributes &
+  SidebarOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const sidebarColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -72,79 +75,73 @@ const sidebarColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSP
 const isBackdrop = (node: ReactNode): boolean =>
   isValidElement(node) && node.type === SidebarBackdrop
 
-export const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledBy,
-      children,
-      className,
-      colorScheme = 'primary',
-      side = 'left',
-      size = 'md',
-      style,
-      variant = 'plain',
-      ...rest
-    }: SidebarProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const { breakpoint, collapsed, isMobile, open, panelId, setOpen, toggle } =
-      useSidebarContext('Sidebar')
-    const isStyled = variant !== 'unstyled'
-    const modal = isMobile && open
-    const [panel, setPanel] = useState<HTMLDivElement | null>(null)
-    const isTopmost = useLayer(modal)
-    const panelRef = useMemo(() => mergeRefs(ref, setPanel), [ref])
+export function Sidebar({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  children,
+  className,
+  colorScheme = 'primary',
+  ref,
+  side = 'left',
+  size = 'md',
+  style,
+  variant = 'plain',
+  ...rest
+}: SidebarProps): ReactNode {
+  const { breakpoint, collapsed, isMobile, open, panelId, setOpen, toggle } =
+    useSidebarContext('Sidebar')
+  const isStyled = variant !== 'unstyled'
+  const modal = isMobile && open
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null)
+  const isTopmost = useLayer(modal)
+  const panelRef = useMemo(() => mergeRefs(ref, setPanel), [ref])
 
-    useDismiss({
-      enabled: modal,
-      isTopmost,
-      onDismiss: () => setOpen(false),
-      outsidePress: false,
-      elements: [panel],
-    })
-    useFocusTrap(panel, { active: modal, isTopmost, returnFocus: toggle })
-    useScrollLock(modal)
+  useDismiss({
+    enabled: modal,
+    isTopmost,
+    onDismiss: () => setOpen(false),
+    outsidePress: false,
+    elements: [panel],
+  })
+  useFocusTrap(panel, { active: modal, isTopmost, returnFocus: toggle })
+  useScrollLock(modal)
 
-    const styleContext = useMemo(() => ({ isStyled }), [isStyled])
-    const nodes = Children.toArray(children)
-    const backdrops = nodes.filter(isBackdrop)
-    const content = nodes.filter((node) => !isBackdrop(node))
-    const modalProps = modal
-      ? {
-          'aria-label': ariaLabel,
-          'aria-labelledby': ariaLabelledBy,
-          'aria-modal': true,
-          role: 'dialog',
-        }
-      : {}
+  const styleContext = useMemo(() => ({ isStyled }), [isStyled])
+  const nodes = Children.toArray(children)
+  const backdrops = nodes.filter(isBackdrop)
+  const content = nodes.filter((node) => !isBackdrop(node))
+  const modalProps = modal
+    ? {
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        'aria-modal': true,
+        role: 'dialog',
+      }
+    : {}
 
-    return (
-      <SidebarStyleContext.Provider value={styleContext}>
-        {backdrops.length > 0 ? backdrops : <SidebarBackdrop />}
-        <div
-          className={joinClasses(
-            isStyled && styles.sidebar,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            className,
-          )}
-          data-breakpoint={breakpoint}
-          data-collapsed={collapsed ? '' : undefined}
-          data-open={open ? '' : undefined}
-          data-loica-sidebar=""
-          data-side={side}
-          id={panelId}
-          ref={panelRef}
-          style={sidebarColorVars(colorScheme, style)}
-          {...modalProps}
-          {...rest}
-        >
-          {content}
-        </div>
-      </SidebarStyleContext.Provider>
-    )
-  },
-)
-
-Sidebar.displayName = 'Sidebar'
+  return (
+    <SidebarStyleContext.Provider value={styleContext}>
+      {backdrops.length > 0 ? backdrops : <SidebarBackdrop />}
+      <div
+        className={joinClasses(
+          isStyled && styles.sidebar,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-breakpoint={breakpoint}
+        data-collapsed={collapsed ? '' : undefined}
+        data-open={open ? '' : undefined}
+        data-loica-sidebar=""
+        data-side={side}
+        id={panelId}
+        ref={panelRef}
+        style={sidebarColorVars(colorScheme, style)}
+        {...modalProps}
+        {...rest}
+      >
+        {content}
+      </div>
+    </SidebarStyleContext.Provider>
+  )
+}

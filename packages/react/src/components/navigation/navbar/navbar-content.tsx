@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useNavbarContext } from './navbar-context'
@@ -23,34 +22,36 @@ type NavbarContentRootAttributes = Pick<
 
 export type NavbarContentProps = Omit<ComponentProps, 'index'> &
   NavbarContentRootAttributes &
-  NavbarContentOwnProps
+  NavbarContentOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * What folds: the links and anything else you want in the menu. `align` (`start`, `center` or
  * `end`) places them in the bar. It has `data-open` while the menu is open.
  */
-export const NavbarContent = forwardRef<HTMLDivElement, NavbarContentProps>(
-  (
-    { align = 'start', children, className, id, style, ...rest }: NavbarContentProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { contentId, isStyled, open } = useNavbarContext('NavbarContent')
+export function NavbarContent({
+  align = 'start',
+  children,
+  className,
+  id,
+  ref,
+  style,
+  ...rest
+}: NavbarContentProps): ReactNode {
+  const { contentId, isStyled, open } = useNavbarContext('NavbarContent')
 
-    return (
-      <div
-        className={joinClasses(isStyled && styles.content, className)}
-        data-align={align}
-        data-open={open ? '' : undefined}
-        data-loica-navbar-content=""
-        id={id ?? contentId}
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </div>
-    )
-  },
-)
-
-NavbarContent.displayName = 'NavbarContent'
+  return (
+    <div
+      className={joinClasses(isStyled && styles.content, className)}
+      data-align={align}
+      data-open={open ? '' : undefined}
+      data-loica-navbar-content=""
+      id={id ?? contentId}
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children}
+    </div>
+  )
+}

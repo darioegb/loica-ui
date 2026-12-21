@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { Heading, type HeadingLevel } from '../../presentation/heading'
@@ -23,29 +22,23 @@ type ModalHeaderRootAttributes = Pick<
 
 export type ModalHeaderProps = Omit<ComponentProps, 'index'> &
   ModalHeaderRootAttributes &
-  ModalHeaderOwnProps
+  ModalHeaderOwnProps &
+  RefAttributes<HTMLHeadingElement>
 
 /** The title, which names the dialog. It is a `Heading` with the look of `heading-5`. */
-export const ModalHeader = forwardRef<HTMLHeadingElement, ModalHeaderProps>(
-  (
-    { as = 'h2', className, ...rest }: ModalHeaderProps,
-    ref: ForwardedRef<HTMLHeadingElement>,
-  ) => {
-    const { isStyled, titleId } = useModalContext('ModalHeader')
+export function ModalHeader({ as = 'h2', className, ref, ...rest }: ModalHeaderProps): ReactNode {
+  const { isStyled, titleId } = useModalContext('ModalHeader')
 
-    return (
-      <Heading
-        className={joinClasses(isStyled && styles.header, className)}
-        data-loica-modal-header=""
-        id={titleId}
-        level={Number(as.slice(1)) as HeadingLevel}
-        ref={ref}
-        size={5}
-        variant={isStyled ? 'default' : 'unstyled'}
-        {...rest}
-      />
-    )
-  },
-)
-
-ModalHeader.displayName = 'ModalHeader'
+  return (
+    <Heading
+      className={joinClasses(isStyled && styles.header, className)}
+      data-loica-modal-header=""
+      id={titleId}
+      level={Number(as.slice(1)) as HeadingLevel}
+      ref={ref}
+      size={5}
+      variant={isStyled ? 'default' : 'unstyled'}
+      {...rest}
+    />
+  )
+}

@@ -3,11 +3,11 @@
 import type {
   ChangeEvent,
   CSSProperties,
-  ForwardedRef,
   InputHTMLAttributes,
   MouseEvent,
+  ReactNode,
+  RefAttributes,
 } from 'react'
-import { forwardRef } from 'react'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { joinClasses } from '../../../overlay/class-names'
@@ -58,7 +58,10 @@ type ToggleRootAttributes = Pick<
   | 'value'
 >
 
-export type ToggleProps = Omit<ComponentProps, 'index'> & ToggleRootAttributes & ToggleOwnProps
+export type ToggleProps = Omit<ComponentProps, 'index'> &
+  ToggleRootAttributes &
+  ToggleOwnProps &
+  RefAttributes<HTMLInputElement>
 
 const toggleColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -68,57 +71,51 @@ const toggleColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSPr
     ...style,
   }) as CSSProperties
 
-export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
-  (
-    {
-      className,
-      colorScheme = 'primary',
-      disabled = false,
-      onChange,
-      readOnly = false,
-      size = 'md',
-      style,
-      variant = 'solid',
-      ...rest
-    }: ToggleProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const isInvalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+export function Toggle({
+  className,
+  colorScheme = 'primary',
+  disabled = false,
+  onChange,
+  readOnly = false,
+  ref,
+  size = 'md',
+  style,
+  variant = 'solid',
+  ...rest
+}: ToggleProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const isInvalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
 
-    const preventWhenReadOnly = (event: MouseEvent<HTMLInputElement>): void => {
-      if (readOnly) event.preventDefault()
-    }
+  const preventWhenReadOnly = (event: MouseEvent<HTMLInputElement>): void => {
+    if (readOnly) event.preventDefault()
+  }
 
-    const ignoreWhenReadOnly = (event: ChangeEvent<HTMLInputElement>): void => {
-      if (!readOnly) onChange?.(event)
-    }
+  const ignoreWhenReadOnly = (event: ChangeEvent<HTMLInputElement>): void => {
+    if (!readOnly) onChange?.(event)
+  }
 
-    return (
-      <input
-        aria-readonly={readOnly || undefined}
-        className={joinClasses(
-          isStyled && styles.toggle,
-          isStyled && styles[size],
-          isStyled && styles[variant],
-          isStyled && isInvalid && styles.invalid,
-          className,
-        )}
-        data-disabled={disabled ? '' : undefined}
-        data-invalid={isInvalid ? '' : undefined}
-        data-loica-toggle=""
-        data-readonly={readOnly ? '' : undefined}
-        disabled={disabled}
-        onChange={onChange ? ignoreWhenReadOnly : undefined}
-        onClick={preventWhenReadOnly}
-        ref={ref}
-        role="switch"
-        style={toggleColorVars(isInvalid ? 'error' : colorScheme, style)}
-        type="checkbox"
-        {...rest}
-      />
-    )
-  },
-)
-
-Toggle.displayName = 'Toggle'
+  return (
+    <input
+      aria-readonly={readOnly || undefined}
+      className={joinClasses(
+        isStyled && styles.toggle,
+        isStyled && styles[size],
+        isStyled && styles[variant],
+        isStyled && isInvalid && styles.invalid,
+        className,
+      )}
+      data-disabled={disabled ? '' : undefined}
+      data-invalid={isInvalid ? '' : undefined}
+      data-loica-toggle=""
+      data-readonly={readOnly ? '' : undefined}
+      disabled={disabled}
+      onChange={onChange ? ignoreWhenReadOnly : undefined}
+      onClick={preventWhenReadOnly}
+      ref={ref}
+      role="switch"
+      style={toggleColorVars(isInvalid ? 'error' : colorScheme, style)}
+      type="checkbox"
+      {...rest}
+    />
+  )
+}

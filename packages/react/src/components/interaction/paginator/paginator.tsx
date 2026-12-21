@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useCallback, useMemo, useState } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { mergeRefs } from '../../../overlay/trigger'
@@ -131,7 +131,8 @@ type PaginatorRootAttributes = Pick<
 
 export type PaginatorProps = Omit<ComponentProps, 'index'> &
   PaginatorRootAttributes &
-  PaginatorOwnProps
+  PaginatorOwnProps &
+  RefAttributes<HTMLElement>
 
 const createDefaultLabels = (locale: string): PaginatorLabels => {
   const numbers = new Intl.NumberFormat(locale)
@@ -161,143 +162,137 @@ const buttonVariants: Record<
   unstyled: { current: 'unstyled', other: 'unstyled' },
 }
 
-export const Paginator = forwardRef<HTMLElement, PaginatorProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      'aria-labelledby': labelledBy,
-      children,
-      className,
-      colorScheme = 'primary',
-      defaultPage = 1,
-      defaultPageSize = 10,
-      disabled = false,
+export function Paginator({
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  children,
+  className,
+  colorScheme = 'primary',
+  defaultPage = 1,
+  defaultPageSize = 10,
+  disabled = false,
+  getHref,
+  locale,
+  onChange,
+  onPageChange,
+  onPageSizeChange,
+  page: pageProp,
+  pageSize: pageSizeProp,
+  ref,
+  shape = 'rounded',
+  showEdges = false,
+  size = 'md',
+  total,
+  variant = 'solid',
+  ...rest
+}: PaginatorProps): ReactNode {
+  const [page, setPage] = useControllableState({
+    defaultValue: defaultPage,
+    onChange: onPageChange,
+    value: pageProp,
+  })
+  const [pageSize, setSize] = useControllableState({
+    defaultValue: defaultPageSize,
+    onChange: onPageSizeChange,
+    value: pageSizeProp,
+  })
+  const pages = total === undefined ? 0 : Math.max(1, Math.ceil(total / Math.max(pageSize, 1)))
+  const isStyled = variant !== 'unstyled'
+  const current = clamp(page, 1, Math.max(pages, 1))
+  const language = useResolvedLocale(locale)
+  const defaults = useMemo(() => createDefaultLabels(language), [language])
+  const text = useLabels('paginator', defaults)
+  const [root, setRoot] = useState<HTMLElement | null>(null)
+  const rootRef = useMemo(() => mergeRefs(ref, setRoot), [ref])
+  const shown = usePaginatorFit({ current, pages: Math.max(pages, 1), root })
+  const entries = useMemo(
+    () =>
+      pages < 1
+        ? []
+        : getPaginatorItems({
+            boundaryCount: shown.boundaryCount,
+            count: pages,
+            page: current,
+            siblingCount: shown.siblingCount,
+          }),
+    [current, pages, shown.boundaryCount, shown.siblingCount],
+  )
+  const go = useCallback(
+    (target: number): void => {
+      if (target === current) return
+      setPage(target)
+      onChange?.({ page: target, pageSize })
+    },
+    [current, onChange, pageSize, setPage],
+  )
+  const setPageSize = useCallback(
+    (next: number): void => {
+      if (next === pageSize) return
+      const nextPage = Math.floor(((current - 1) * pageSize) / next) + 1
+      setSize(next)
+      setPage(nextPage)
+      onChange?.({ page: nextPage, pageSize: next })
+    },
+    [current, onChange, pageSize, setPage, setSize],
+  )
+  const context = useMemo(
+    () => ({
+      colorScheme,
+      current,
+      disabled,
+      entries,
       getHref,
-      locale,
-      onChange,
-      onPageChange,
-      onPageSizeChange,
-      page: pageProp,
-      pageSize: pageSizeProp,
-      shape = 'rounded',
-      showEdges = false,
-      size = 'md',
+      go,
+      isStyled,
+      labels: text,
+      pages,
+      pageSize,
+      setPageSize,
+      shape,
+      showEdges,
+      size,
+      total: total ?? 0,
+      variants: buttonVariants[variant],
+    }),
+    [
+      colorScheme,
+      current,
+      disabled,
+      entries,
+      getHref,
+      go,
+      isStyled,
+      pages,
+      pageSize,
+      setPageSize,
+      shape,
+      showEdges,
+      size,
+      text,
       total,
-      variant = 'solid',
-      ...rest
-    }: PaginatorProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const [page, setPage] = useControllableState({
-      defaultValue: defaultPage,
-      onChange: onPageChange,
-      value: pageProp,
-    })
-    const [pageSize, setSize] = useControllableState({
-      defaultValue: defaultPageSize,
-      onChange: onPageSizeChange,
-      value: pageSizeProp,
-    })
-    const pages = total === undefined ? 0 : Math.max(1, Math.ceil(total / Math.max(pageSize, 1)))
-    const isStyled = variant !== 'unstyled'
-    const current = clamp(page, 1, Math.max(pages, 1))
-    const language = useResolvedLocale(locale)
-    const defaults = useMemo(() => createDefaultLabels(language), [language])
-    const text = useLabels('paginator', defaults)
-    const [root, setRoot] = useState<HTMLElement | null>(null)
-    const rootRef = useMemo(() => mergeRefs(ref, setRoot), [ref])
-    const shown = usePaginatorFit({ current, pages: Math.max(pages, 1), root })
-    const entries = useMemo(
-      () =>
-        pages < 1
-          ? []
-          : getPaginatorItems({
-              boundaryCount: shown.boundaryCount,
-              count: pages,
-              page: current,
-              siblingCount: shown.siblingCount,
-            }),
-      [current, pages, shown.boundaryCount, shown.siblingCount],
-    )
-    const go = useCallback(
-      (target: number): void => {
-        if (target === current) return
-        setPage(target)
-        onChange?.({ page: target, pageSize })
-      },
-      [current, onChange, pageSize, setPage],
-    )
-    const setPageSize = useCallback(
-      (next: number): void => {
-        if (next === pageSize) return
-        const nextPage = Math.floor(((current - 1) * pageSize) / next) + 1
-        setSize(next)
-        setPage(nextPage)
-        onChange?.({ page: nextPage, pageSize: next })
-      },
-      [current, onChange, pageSize, setPage, setSize],
-    )
-    const context = useMemo(
-      () => ({
-        colorScheme,
-        current,
-        disabled,
-        entries,
-        getHref,
-        go,
-        isStyled,
-        labels: text,
-        pages,
-        pageSize,
-        setPageSize,
-        shape,
-        showEdges,
-        size,
-        total: total ?? 0,
-        variants: buttonVariants[variant],
-      }),
-      [
-        colorScheme,
-        current,
-        disabled,
-        entries,
-        getHref,
-        go,
-        isStyled,
-        pages,
-        pageSize,
-        setPageSize,
-        shape,
-        showEdges,
-        size,
-        text,
-        total,
-        variant,
-      ],
-    )
+      variant,
+    ],
+  )
 
-    if (pages < 1) return null
+  if (pages < 1) return null
 
-    return (
-      <PaginatorContext.Provider value={context}>
-        <nav
-          aria-label={ariaLabel ?? (labelledBy ? undefined : text.pagination)}
-          aria-labelledby={labelledBy}
-          className={joinClasses(
-            isStyled && styles.paginator,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            className,
-          )}
-          data-loica-paginator=""
-          ref={rootRef}
-          {...rest}
-        >
-          {children ?? <PaginatorList />}
-        </nav>
-      </PaginatorContext.Provider>
-    )
-  },
-)
-
-Paginator.displayName = 'Paginator'
+  return (
+    <PaginatorContext.Provider value={context}>
+      <nav
+        aria-label={ariaLabel ?? (labelledBy ? undefined : text.pagination)}
+        aria-labelledby={labelledBy}
+        className={joinClasses(
+          isStyled && styles.paginator,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-loica-paginator=""
+        ref={rootRef}
+        {...rest}
+      >
+        {children ?? <PaginatorList />}
+      </nav>
+    </PaginatorContext.Provider>
+  )
+}

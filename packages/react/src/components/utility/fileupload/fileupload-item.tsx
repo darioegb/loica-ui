@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { FileUploadItemContext, useFileUploadContext } from './fileupload-context'
@@ -20,40 +20,40 @@ export interface FileUploadItemOwnProps {
 
 export type FileUploadItemProps = Omit<ComponentProps, 'index'> &
   FileUploadItemRootAttributes &
-  FileUploadItemOwnProps
+  FileUploadItemOwnProps &
+  RefAttributes<HTMLLIElement>
 
 /**
  * A file of the list. Without children it holds the name, the size, the remove button and the
  * progress.
  */
-export const FileUploadItem = forwardRef<HTMLLIElement, FileUploadItemProps>(
-  (
-    { children, className, file, style }: FileUploadItemProps,
-    ref: ForwardedRef<HTMLLIElement>,
-  ): ReactNode => {
-    const { isStyled } = useFileUploadContext('FileUploadItem')
-    const context = useMemo(() => ({ file }), [file])
+export function FileUploadItem({
+  children,
+  className,
+  file,
+  ref,
+  style,
+}: FileUploadItemProps): ReactNode {
+  const { isStyled } = useFileUploadContext('FileUploadItem')
+  const context = useMemo(() => ({ file }), [file])
 
-    return (
-      <FileUploadItemContext.Provider value={context}>
-        <li
-          className={joinClasses(isStyled && styles.item, className)}
-          data-loica-fileupload-item=""
-          ref={ref}
-          style={style}
-        >
-          {children ?? (
-            <>
-              <FileUploadName />
-              <FileUploadSize />
-              <FileUploadRemove />
-              <FileUploadProgress />
-            </>
-          )}
-        </li>
-      </FileUploadItemContext.Provider>
-    )
-  },
-)
-
-FileUploadItem.displayName = 'FileUploadItem'
+  return (
+    <FileUploadItemContext.Provider value={context}>
+      <li
+        className={joinClasses(isStyled && styles.item, className)}
+        data-loica-fileupload-item=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? (
+          <>
+            <FileUploadName />
+            <FileUploadSize />
+            <FileUploadRemove />
+            <FileUploadProgress />
+          </>
+        )}
+      </li>
+    </FileUploadItemContext.Provider>
+  )
+}

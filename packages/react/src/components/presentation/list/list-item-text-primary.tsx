@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type ListItemTextPrimaryRootAttributes = Pick<
@@ -8,26 +7,26 @@ type ListItemTextPrimaryRootAttributes = Pick<
 >
 
 export type ListItemTextPrimaryProps = Omit<ComponentProps, 'index'> &
-  ListItemTextPrimaryRootAttributes
+  ListItemTextPrimaryRootAttributes &
+  RefAttributes<HTMLSpanElement>
 
 /** The main text of a `ListItemText`. */
-export const ListItemTextPrimary = forwardRef<HTMLSpanElement, ListItemTextPrimaryProps>(
-  (
-    { children, className, style, ...rest }: ListItemTextPrimaryProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ) => {
-    return (
-      <span
-        className={className}
-        data-loica-list-item-text-primary=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </span>
-    )
-  },
-)
-
-ListItemTextPrimary.displayName = 'ListItemTextPrimary'
+export function ListItemTextPrimary({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: ListItemTextPrimaryProps): ReactNode {
+  return (
+    <span
+      className={className}
+      data-loica-list-item-text-primary=""
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children}
+    </span>
+  )
+}

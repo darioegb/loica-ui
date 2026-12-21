@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { createCountFormatter } from '../../../overlay/format-count'
 import { joinClasses } from '../../../overlay/class-names'
@@ -117,7 +117,8 @@ export type CommandPaletteProps = Pick<
   HTMLAttributes<HTMLDialogElement>,
   'aria-describedby' | 'aria-label' | 'aria-labelledby' | 'className' | 'style'
 > &
-  CommandPaletteOwnProps
+  CommandPaletteOwnProps &
+  RefAttributes<HTMLDialogElement>
 
 const createDefaultLabels = (locale: string): CommandPaletteLabels => {
   const format = createCountFormatter(locale)
@@ -137,66 +138,60 @@ const createDefaultLabels = (locale: string): CommandPaletteLabels => {
  *
  * @since 1.3
  */
-export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>(
-  (
-    {
-      backdropClassName,
-      children,
-      className,
-      closeOnEscape = true,
-      closeOnOutside = true,
-      closeOnSelect = true,
-      defaultOpen = false,
-      filter,
-      onOpenChange,
-      onQueryChange,
-      open,
-      placeholder,
-      query,
-      size = 'md',
-      variant = 'default',
-      ...rest
-    }: CommandPaletteProps,
-    ref: ForwardedRef<HTMLDialogElement>,
-  ) => {
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const labels = useLabels('commandPalette', defaults)
-    const isStyled = variant !== 'unstyled'
+export function CommandPalette({
+  backdropClassName,
+  children,
+  className,
+  closeOnEscape = true,
+  closeOnOutside = true,
+  closeOnSelect = true,
+  defaultOpen = false,
+  filter,
+  onOpenChange,
+  onQueryChange,
+  open,
+  placeholder,
+  query,
+  ref,
+  size = 'md',
+  variant = 'default',
+  ...rest
+}: CommandPaletteProps): ReactNode {
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const labels = useLabels('commandPalette', defaults)
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <Modal
-        closeOnEscape={closeOnEscape}
-        closeOnOutside={closeOnOutside}
-        defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
-        open={open}
-        size={size}
-        variant={variant}
-      >
-        <ModalBackdrop className={backdropClassName}>
-          <ModalContent
-            {...rest}
-            aria-label={rest['aria-label'] ?? labels.label}
-            className={joinClasses(isStyled && styles.palette, className)}
-            data-loica-commandpalette=""
-            ref={ref}
+  return (
+    <Modal
+      closeOnEscape={closeOnEscape}
+      closeOnOutside={closeOnOutside}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      open={open}
+      size={size}
+      variant={variant}
+    >
+      <ModalBackdrop className={backdropClassName}>
+        <ModalContent
+          {...rest}
+          aria-label={rest['aria-label'] ?? labels.label}
+          className={joinClasses(isStyled && styles.palette, className)}
+          data-loica-commandpalette=""
+          ref={ref}
+        >
+          <CommandPaletteBody
+            closeOnSelect={closeOnSelect}
+            filter={filter}
+            labels={labels}
+            onQueryChange={onQueryChange}
+            placeholder={placeholder}
+            query={query}
           >
-            <CommandPaletteBody
-              closeOnSelect={closeOnSelect}
-              filter={filter}
-              labels={labels}
-              onQueryChange={onQueryChange}
-              placeholder={placeholder}
-              query={query}
-            >
-              {children}
-            </CommandPaletteBody>
-          </ModalContent>
-        </ModalBackdrop>
-      </Modal>
-    )
-  },
-)
-
-CommandPalette.displayName = 'CommandPalette'
+            {children}
+          </CommandPaletteBody>
+        </ModalContent>
+      </ModalBackdrop>
+    </Modal>
+  )
+}

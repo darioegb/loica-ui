@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, Size } from '../../../theme'
 import { tagColorVars } from '../shared/tag-vars'
@@ -39,45 +38,39 @@ export interface CodeOwnProps {
   variant?: CodeVariant
 }
 
-export type CodeProps = ComponentPropsWithoutRef<'code'> & CodeOwnProps
+export type CodeProps = ComponentPropsWithRef<'code'> & CodeOwnProps
 
 /**
  * A piece of code inside a text, in a monospace font that scales with the text around it.
  *
  * @since 1.1
  */
-export const Code = forwardRef<HTMLElement, CodeProps>(
-  (
-    {
-      children,
-      className,
-      colorScheme = 'secondary',
-      label,
-      size,
-      style,
-      variant = 'subtle',
-      ...rest
-    }: CodeProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    return (
-      <code
-        className={joinClasses(
-          isStyled && styles.code,
-          isStyled && size && styles[size],
-          isStyled && tag[variant],
-          className,
-        )}
-        data-loica-code=""
-        ref={ref}
-        style={tagColorVars('code', colorScheme, style)}
-        {...rest}
-      >
-        {children ?? label}
-      </code>
-    )
-  },
-)
-
-Code.displayName = 'Code'
+export function Code({
+  children,
+  className,
+  colorScheme = 'secondary',
+  label,
+  ref,
+  size,
+  style,
+  variant = 'subtle',
+  ...rest
+}: CodeProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  return (
+    <code
+      className={joinClasses(
+        isStyled && styles.code,
+        isStyled && size && styles[size],
+        isStyled && tag[variant],
+        className,
+      )}
+      data-loica-code=""
+      ref={ref}
+      style={tagColorVars('code', colorScheme, style)}
+      {...rest}
+    >
+      {children ?? label}
+    </code>
+  )
+}

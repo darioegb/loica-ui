@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo, useState } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo, useState } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import type { Placement } from '../../../overlay'
 import { useOpenState } from '../../../overlay/use-open-state'
@@ -106,7 +106,9 @@ export interface TourOwnProps {
   variant?: TourVariant
 }
 
-export type TourProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> & TourOwnProps
+export type TourProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> &
+  TourOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const clamp = (value: number, max: number): number => Math.min(Math.max(value, 0), max)
 
@@ -120,86 +122,80 @@ const clamp = (value: number, max: number): number => Math.min(Math.max(value, 0
  *
  * @since 1.4
  */
-export const Tour = forwardRef<HTMLDivElement, TourProps>(
-  (
-    {
-      children,
-      colorScheme = 'primary',
-      defaultOpen = false,
-      defaultStep = 0,
-      onClose,
-      onOpenChange,
-      onStepChange,
-      open: openProp,
-      placement = 'bottom',
-      size = 'md',
-      spotlightPadding = 6,
-      step: stepProp,
-      steps,
-      variant = 'elevated',
-      ...rest
-    }: TourProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const labels: TourLabels = useLabels('tour', defaults)
-    const [open, setOpen] = useOpenState({ defaultOpen, onOpenChange, open: openProp })
-    const [internalStep, setInternalStep] = useState(defaultStep)
-    const isStepControlled = stepProp !== undefined
-    const last = steps.length - 1
-    const index = clamp(isStepControlled ? stepProp : internalStep, last)
+export function Tour({
+  children,
+  colorScheme = 'primary',
+  defaultOpen = false,
+  defaultStep = 0,
+  onClose,
+  onOpenChange,
+  onStepChange,
+  open: openProp,
+  placement = 'bottom',
+  ref,
+  size = 'md',
+  spotlightPadding = 6,
+  step: stepProp,
+  steps,
+  variant = 'elevated',
+  ...rest
+}: TourProps): ReactNode {
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const labels: TourLabels = useLabels('tour', defaults)
+  const [open, setOpen] = useOpenState({ defaultOpen, onOpenChange, open: openProp })
+  const [internalStep, setInternalStep] = useState(defaultStep)
+  const isStepControlled = stepProp !== undefined
+  const last = steps.length - 1
+  const index = clamp(isStepControlled ? stepProp : internalStep, last)
 
-    if (!open || steps.length === 0) return null
+  if (!open || steps.length === 0) return null
 
-    const goTo = (next: number): void => {
-      if (next === index) return
-      if (!isStepControlled) setInternalStep(next)
-      onStepChange?.(next)
-    }
-    const close = (reason: TourCloseReason): void => {
-      setOpen(false)
-      if (!isStepControlled) setInternalStep(defaultStep)
-      onClose?.(reason)
-    }
+  const goTo = (next: number): void => {
+    if (next === index) return
+    if (!isStepControlled) setInternalStep(next)
+    onStepChange?.(next)
+  }
+  const close = (reason: TourCloseReason): void => {
+    setOpen(false)
+    if (!isStepControlled) setInternalStep(defaultStep)
+    onClose?.(reason)
+  }
 
-    return (
-      <TourSession
-        {...rest}
-        colorScheme={colorScheme}
-        index={index}
-        isLast={index === last}
-        labels={labels}
-        onClose={close}
-        onNext={() => (index === last ? close('finish') : goTo(index + 1))}
-        onPrevious={() => goTo(index - 1)}
-        placement={placement}
-        ref={ref}
-        size={size}
-        spotlightPadding={spotlightPadding}
-        steps={steps}
-        variant={variant}
-      >
-        {children ?? (
-          <>
-            <TourSpotlight />
-            <TourPanel>
-              <TourTitle />
-              <TourContent />
-              <div className={variant === 'unstyled' ? undefined : styles.footer}>
-                <TourProgress />
-                <div className={variant === 'unstyled' ? undefined : styles.actions}>
-                  <TourSkip />
-                  <TourPrevious />
-                  <TourNext />
-                </div>
+  return (
+    <TourSession
+      {...rest}
+      colorScheme={colorScheme}
+      index={index}
+      isLast={index === last}
+      labels={labels}
+      onClose={close}
+      onNext={() => (index === last ? close('finish') : goTo(index + 1))}
+      onPrevious={() => goTo(index - 1)}
+      placement={placement}
+      ref={ref}
+      size={size}
+      spotlightPadding={spotlightPadding}
+      steps={steps}
+      variant={variant}
+    >
+      {children ?? (
+        <>
+          <TourSpotlight />
+          <TourPanel>
+            <TourTitle />
+            <TourContent />
+            <div className={variant === 'unstyled' ? undefined : styles.footer}>
+              <TourProgress />
+              <div className={variant === 'unstyled' ? undefined : styles.actions}>
+                <TourSkip />
+                <TourPrevious />
+                <TourNext />
               </div>
-            </TourPanel>
-          </>
-        )}
-      </TourSession>
-    )
-  },
-)
-
-Tour.displayName = 'Tour'
+            </div>
+          </TourPanel>
+        </>
+      )}
+    </TourSession>
+  )
+}

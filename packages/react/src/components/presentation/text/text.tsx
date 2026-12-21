@@ -1,5 +1,4 @@
-import type { ElementType, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { ElementType, HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import type { FontWeightName } from '../shared/font-weight'
@@ -63,7 +62,10 @@ type TextRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'lang' | 'role' | 'title'
 >
 
-export type TextProps = Omit<ComponentProps, 'index'> & TextRootAttributes & TextOwnProps
+export type TextProps = Omit<ComponentProps, 'index'> &
+  TextRootAttributes &
+  TextOwnProps &
+  RefAttributes<HTMLElement>
 
 const variantClass = {
   body: styles.body,
@@ -83,44 +85,38 @@ const weightClass = {
  * A piece of text with one of the text styles of the theme: it takes the size, the weight, the line
  * height and the letter spacing, so the text of a page follows the theme.
  */
-export const Text = forwardRef<HTMLElement, TextProps>(
-  (
-    {
-      as = 'p',
-      className,
-      muted = false,
-      size,
-      truncate = false,
-      variant = 'body',
-      weight,
-      ...rest
-    }: TextProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const Element = as as ElementType
-    const isStyled = variant !== 'unstyled'
-    return (
-      <Element
-        className={joinClasses(
-          isStyled && styles.text,
-          isStyled && variantClass[variant],
-          isStyled && size === 'inherit' && styles.sizeInherit,
-          isStyled && weight && weightClass[weight],
-          isStyled && muted && styles.muted,
-          truncate && styles.truncate,
-          className,
-        )}
-        data-muted={muted ? '' : undefined}
-        data-loica-text=""
-        data-size={size}
-        data-truncate={truncate ? '' : undefined}
-        data-variant={variant}
-        data-weight={weight}
-        ref={ref}
-        {...rest}
-      />
-    )
-  },
-)
-
-Text.displayName = 'Text'
+export function Text({
+  as = 'p',
+  className,
+  muted = false,
+  ref,
+  size,
+  truncate = false,
+  variant = 'body',
+  weight,
+  ...rest
+}: TextProps): ReactNode {
+  const Element = as as ElementType
+  const isStyled = variant !== 'unstyled'
+  return (
+    <Element
+      className={joinClasses(
+        isStyled && styles.text,
+        isStyled && variantClass[variant],
+        isStyled && size === 'inherit' && styles.sizeInherit,
+        isStyled && weight && weightClass[weight],
+        isStyled && muted && styles.muted,
+        truncate && styles.truncate,
+        className,
+      )}
+      data-muted={muted ? '' : undefined}
+      data-loica-text=""
+      data-size={size}
+      data-truncate={truncate ? '' : undefined}
+      data-variant={variant}
+      data-weight={weight}
+      ref={ref}
+      {...rest}
+    />
+  )
+}

@@ -2,12 +2,12 @@
 
 import type {
   CSSProperties,
-  ForwardedRef,
   KeyboardEvent,
   MouseEvent,
   PointerEvent,
   ReactElement,
   ReactNode,
+  Ref,
 } from 'react'
 import { isValidElement, useEffect, useRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
@@ -21,7 +21,7 @@ export interface DropdownAreaProps {
   children: ReactNode
   className?: string
   disabled: boolean
-  forwardedRef: ForwardedRef<HTMLElement>
+  ref?: Ref<HTMLElement>
   style?: CSSProperties
 }
 
@@ -29,7 +29,7 @@ export function DropdownArea({
   children,
   className,
   disabled,
-  forwardedRef: ref,
+  ref,
   style,
 }: Readonly<DropdownAreaProps>): ReactElement {
   const { open, openAt } = useDropdownContext('DropdownTrigger')
@@ -96,7 +96,7 @@ export function DropdownArea({
   if (isValidElement(children)) return cloneWithProps(children, injected, ref)
 
   return (
-    <div {...injected} ref={ref as ForwardedRef<HTMLDivElement>}>
+    <div {...injected} ref={ref as Ref<HTMLDivElement>}>
       {children}
     </div>
   )

@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
@@ -20,7 +19,8 @@ type TreeItemLabelRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'childr
 
 export type TreeItemLabelProps = Omit<ComponentProps, 'index'> &
   TreeItemLabelRootAttributes &
-  TreeItemLabelOwnProps
+  TreeItemLabelOwnProps &
+  RefAttributes<HTMLSpanElement>
 
 const LABEL_PARTS = [TreeItemChevron, TreeItemCheckbox, TreeItemIcon]
 
@@ -29,36 +29,36 @@ const LABEL_PARTS = [TreeItemChevron, TreeItemCheckbox, TreeItemIcon]
  * optional leading icon. Given `TreeItemChevron`, `TreeItemCheckbox` or `TreeItemIcon` as children
  * it renders them as written, and `icon` has no effect.
  */
-export const TreeItemLabel = forwardRef<HTMLSpanElement, TreeItemLabelProps>(
-  (
-    { children, className, icon, style, ...rest }: TreeItemLabelProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ): ReactNode => {
-    const { isStyled } = useTreeContext('TreeItemLabel')
-    const item = useTreeItemContext('TreeItemLabel')
+export function TreeItemLabel({
+  children,
+  className,
+  icon,
+  ref,
+  style,
+  ...rest
+}: TreeItemLabelProps): ReactNode {
+  const { isStyled } = useTreeContext('TreeItemLabel')
+  const item = useTreeItemContext('TreeItemLabel')
 
-    return (
-      <span
-        className={joinClasses(isStyled && styles.label, className)}
-        data-loica-tree-item-label=""
-        id={item.labelId}
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {hasPart(children, LABEL_PARTS) ? (
-          children
-        ) : (
-          <>
-            <TreeItemChevron />
-            <TreeItemCheckbox />
-            {icon ? <TreeItemIcon>{icon}</TreeItemIcon> : null}
-            {children}
-          </>
-        )}
-      </span>
-    )
-  },
-)
-
-TreeItemLabel.displayName = 'TreeItemLabel'
+  return (
+    <span
+      className={joinClasses(isStyled && styles.label, className)}
+      data-loica-tree-item-label=""
+      id={item.labelId}
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {hasPart(children, LABEL_PARTS) ? (
+        children
+      ) : (
+        <>
+          <TreeItemChevron />
+          <TreeItemCheckbox />
+          {icon ? <TreeItemIcon>{icon}</TreeItemIcon> : null}
+          {children}
+        </>
+      )}
+    </span>
+  )
+}

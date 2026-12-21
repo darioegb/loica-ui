@@ -1,7 +1,6 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { Radio } from '../radio'
 import { useRadioGroupContext } from '../radio/radio-group-context'
 
@@ -16,7 +15,7 @@ export interface SegmentedControlItemOwnProps {
   value: string
 }
 
-export type SegmentedControlItemProps = ComponentPropsWithoutRef<'label'> &
+export type SegmentedControlItemProps = ComponentPropsWithRef<'label'> &
   SegmentedControlItemOwnProps
 
 /**
@@ -26,38 +25,32 @@ export type SegmentedControlItemProps = ComponentPropsWithoutRef<'label'> &
  *
  * @since 1.3
  */
-export const SegmentedControlItem = forwardRef<HTMLLabelElement, SegmentedControlItemProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      children,
-      disabled = false,
-      value,
-      ...rest
-    }: SegmentedControlItemProps,
-    ref: ForwardedRef<HTMLLabelElement>,
-  ) => {
-    const group = useRadioGroupContext()
-    const isDisabled = disabled || Boolean(group?.disabled)
-    return (
-      <label
-        {...rest}
-        data-checked={group?.value === value ? '' : undefined}
-        data-disabled={isDisabled ? '' : undefined}
-        data-loica-segmentedcontrol-item=""
-        ref={ref}
-      >
-        <Radio
-          aria-label={ariaLabel}
-          data-loica-segmentedcontrol-input=""
-          disabled={disabled}
-          value={value}
-          variant="unstyled"
-        />
-        {children ?? value}
-      </label>
-    )
-  },
-)
-
-SegmentedControlItem.displayName = 'SegmentedControlItem'
+export function SegmentedControlItem({
+  'aria-label': ariaLabel,
+  children,
+  disabled = false,
+  ref,
+  value,
+  ...rest
+}: SegmentedControlItemProps): ReactNode {
+  const group = useRadioGroupContext()
+  const isDisabled = disabled || Boolean(group?.disabled)
+  return (
+    <label
+      {...rest}
+      data-checked={group?.value === value ? '' : undefined}
+      data-disabled={isDisabled ? '' : undefined}
+      data-loica-segmentedcontrol-item=""
+      ref={ref}
+    >
+      <Radio
+        aria-label={ariaLabel}
+        data-loica-segmentedcontrol-input=""
+        disabled={disabled}
+        value={value}
+        variant="unstyled"
+      />
+      {children ?? value}
+    </label>
+  )
+}

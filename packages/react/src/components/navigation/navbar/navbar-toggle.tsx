@@ -1,7 +1,6 @@
 'use client'
 
-import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { CloseIcon, MenuIcon } from '../../../overlay/icons'
 import { mergeRefs } from '../../../overlay/trigger'
@@ -24,7 +23,8 @@ type NavbarToggleRootAttributes = Pick<
 
 export type NavbarToggleProps = Omit<ComponentProps, 'index'> &
   NavbarToggleRootAttributes &
-  NavbarToggleOwnProps
+  NavbarToggleOwnProps &
+  RefAttributes<HTMLButtonElement>
 
 const DEFAULT_LABELS = { label: 'Toggle navigation' }
 
@@ -33,43 +33,37 @@ const DEFAULT_LABELS = { label: 'Toggle navigation' }
  * its accessible name (`"Toggle navigation"`), `icon` replaces the menu and close icons, and
  * `children` replaces all of its content.
  */
-export const NavbarToggle = forwardRef<HTMLButtonElement, NavbarToggleProps>(
-  (
-    {
-      children,
-      className,
-      icon,
-      label,
-      onClick,
-      style,
-      ...rest
-    }: NavbarToggleProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const text = useLabels('navbarToggle', DEFAULT_LABELS, { label })
-    const { contentId, isStyled, open, setOpen, toggleRef } = useNavbarContext('NavbarToggle')
+export function NavbarToggle({
+  children,
+  className,
+  icon,
+  label,
+  onClick,
+  ref,
+  style,
+  ...rest
+}: NavbarToggleProps): ReactNode {
+  const text = useLabels('navbarToggle', DEFAULT_LABELS, { label })
+  const { contentId, isStyled, open, setOpen, toggleRef } = useNavbarContext('NavbarToggle')
 
-    return (
-      <button
-        aria-controls={contentId}
-        aria-expanded={open}
-        aria-label={text.label}
-        className={joinClasses(isStyled && styles.toggle, className)}
-        data-open={open ? '' : undefined}
-        data-loica-navbar-toggle=""
-        onClick={(event) => {
-          onClick?.(event)
-          if (!event.defaultPrevented) setOpen(!open)
-        }}
-        ref={mergeRefs(ref, toggleRef)}
-        style={style}
-        type="button"
-        {...rest}
-      >
-        {children ?? icon ?? (open ? <CloseIcon /> : <MenuIcon />)}
-      </button>
-    )
-  },
-)
-
-NavbarToggle.displayName = 'NavbarToggle'
+  return (
+    <button
+      aria-controls={contentId}
+      aria-expanded={open}
+      aria-label={text.label}
+      className={joinClasses(isStyled && styles.toggle, className)}
+      data-open={open ? '' : undefined}
+      data-loica-navbar-toggle=""
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) setOpen(!open)
+      }}
+      ref={mergeRefs(ref, toggleRef)}
+      style={style}
+      type="button"
+      {...rest}
+    >
+      {children ?? icon ?? (open ? <CloseIcon /> : <MenuIcon />)}
+    </button>
+  )
+}

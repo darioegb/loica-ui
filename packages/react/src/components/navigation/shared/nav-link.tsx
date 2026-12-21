@@ -1,10 +1,9 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, MouseEventHandler, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { CSSProperties, MouseEventHandler, ReactNode, Ref, RefAttributes } from 'react'
 import { useAnchorElement } from '../../../link/use-anchor-element'
 
-export interface NavLinkProps {
+export interface NavLinkProps extends RefAttributes<HTMLElement> {
   active: boolean
   children?: ReactNode
   className?: string
@@ -20,60 +19,54 @@ export interface NavLinkProps {
   hidden?: boolean
 }
 
-export const NavLink = forwardRef<HTMLElement, NavLinkProps>(
-  (
-    {
-      active,
-      children,
-      dataAttribute,
-      disabled,
-      href,
-      onClick,
-      rel,
-      target,
-      ...rest
-    }: NavLinkProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const Element = useAnchorElement({ disabled, href, target })
-    const common = {
-      'aria-current': active ? ('page' as const) : undefined,
-      'data-active': active ? '' : undefined,
-      'data-disabled': disabled ? '' : undefined,
-      [dataAttribute]: '',
-      ...rest,
-    }
+export function NavLink({
+  active,
+  children,
+  dataAttribute,
+  disabled,
+  href,
+  onClick,
+  ref,
+  rel,
+  target,
+  ...rest
+}: NavLinkProps): ReactNode {
+  const Element = useAnchorElement({ disabled, href, target })
+  const common = {
+    'aria-current': active ? ('page' as const) : undefined,
+    'data-active': active ? '' : undefined,
+    'data-disabled': disabled ? '' : undefined,
+    [dataAttribute]: '',
+    ...rest,
+  }
 
-    if (href === undefined) {
-      return (
-        <button
-          {...common}
-          disabled={disabled}
-          onClick={onClick}
-          ref={ref as ForwardedRef<HTMLButtonElement>}
-          type="button"
-        >
-          {children}
-        </button>
-      )
-    }
-
+  if (href === undefined) {
     return (
-      <Element
+      <button
         {...common}
-        aria-disabled={disabled || undefined}
-        href={disabled ? undefined : href}
+        disabled={disabled}
         onClick={onClick}
-        ref={ref as ForwardedRef<HTMLAnchorElement>}
-        rel={rel}
-        role={disabled ? 'link' : undefined}
-        tabIndex={disabled ? -1 : undefined}
-        target={target}
+        ref={ref as Ref<HTMLButtonElement>}
+        type="button"
       >
         {children}
-      </Element>
+      </button>
     )
-  },
-)
+  }
 
-NavLink.displayName = 'NavLink'
+  return (
+    <Element
+      {...common}
+      aria-disabled={disabled || undefined}
+      href={disabled ? undefined : href}
+      onClick={onClick}
+      ref={ref as Ref<HTMLAnchorElement>}
+      rel={rel}
+      role={disabled ? 'link' : undefined}
+      tabIndex={disabled ? -1 : undefined}
+      target={target}
+    >
+      {children}
+    </Element>
+  )
+}

@@ -1,11 +1,4 @@
-import type {
-  ChangeEvent,
-  ComponentPropsWithoutRef,
-  CSSProperties,
-  ForwardedRef,
-  ReactNode,
-} from 'react'
-import { forwardRef } from 'react'
+import type { ChangeEvent, ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -84,12 +77,15 @@ export interface SegmentedControlOwnProps {
 }
 
 export type SegmentedControlProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
+  ComponentPropsWithRef<'div'>,
   'defaultValue' | 'onChange'
 > &
   SegmentedControlOwnProps
 
-const segmentedControlColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
+const segmentedControlColorVars = (
+  colorScheme: ColorScheme,
+  style?: CSSProperties,
+): CSSProperties =>
   ({
     '--segmentedcontrol-solid': schemeVar(colorScheme, 'solid'),
     '--segmentedcontrol-contrast': schemeVar(colorScheme, 'solid-contrast'),
@@ -105,46 +101,40 @@ const segmentedControlColorVars = (colorScheme: ColorScheme, style?: CSSProperti
  *
  * @since 1.3
  */
-export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
-  (
-    {
-      children,
-      className,
-      colorScheme = 'primary',
-      options,
-      orientation = 'horizontal',
-      size = 'md',
-      style,
-      variant = 'solid',
-      ...rest
-    }: SegmentedControlProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    return (
-      <RadioGroup
-        {...rest}
-        className={joinClasses(
-          isStyled && styles.segmentedcontrol,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-loica-segmentedcontrol=""
-        orientation={orientation}
-        ref={ref}
-        style={segmentedControlColorVars(colorScheme, style)}
-        variant="unstyled"
-      >
-        {children ??
-          options?.map((option) => (
-            <SegmentedControlItem disabled={option.disabled} key={option.value} value={option.value}>
-              {option.label ?? option.value}
-            </SegmentedControlItem>
-          ))}
-      </RadioGroup>
-    )
-  },
-)
-
-SegmentedControl.displayName = 'SegmentedControl'
+export function SegmentedControl({
+  children,
+  className,
+  colorScheme = 'primary',
+  options,
+  orientation = 'horizontal',
+  ref,
+  size = 'md',
+  style,
+  variant = 'solid',
+  ...rest
+}: SegmentedControlProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  return (
+    <RadioGroup
+      {...rest}
+      className={joinClasses(
+        isStyled && styles.segmentedcontrol,
+        isStyled && styles[variant],
+        isStyled && styles[size],
+        className,
+      )}
+      data-loica-segmentedcontrol=""
+      orientation={orientation}
+      ref={ref}
+      style={segmentedControlColorVars(colorScheme, style)}
+      variant="unstyled"
+    >
+      {children ??
+        options?.map((option) => (
+          <SegmentedControlItem disabled={option.disabled} key={option.value} value={option.value}>
+            {option.label ?? option.value}
+          </SegmentedControlItem>
+        ))}
+    </RadioGroup>
+  )
+}

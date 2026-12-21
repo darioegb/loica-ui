@@ -1,5 +1,5 @@
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { Children, forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
+import { Children } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { tagColorVars } from '../shared/tag-vars'
@@ -48,59 +48,53 @@ export interface BadgeOwnProps {
 
 export type BadgeVariant = 'solid' | 'outline' | 'subtle' | 'unstyled'
 
-export type BadgeProps = ComponentPropsWithoutRef<'span'> & BadgeOwnProps
+export type BadgeProps = ComponentPropsWithRef<'span'> & BadgeOwnProps
 
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  (
-    {
-      children,
-      className = '',
-      colorScheme = 'primary',
-      dot = false,
-      label,
-      role,
-      shape = 'rounded',
-      size = 'md',
-      style,
-      variant = 'solid',
-      ...rest
-    }: BadgeProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const content = children ?? label
-    const isDotOnly = dot && Children.count(content) === 0
-    const isNamed = Boolean(rest['aria-label'] ?? rest['aria-labelledby'])
-    const resolvedRole = role ?? (isNamed ? 'img' : undefined)
-    const classes = joinClasses(
-      isStyled && styles.badge,
-      isStyled && tag[size],
-      isStyled && tag[shape],
-      isStyled && tag[variant],
-      isStyled && isDotOnly && styles.dotOnly,
-      className,
-    )
+export function Badge({
+  children,
+  className = '',
+  colorScheme = 'primary',
+  dot = false,
+  label,
+  ref,
+  role,
+  shape = 'rounded',
+  size = 'md',
+  style,
+  variant = 'solid',
+  ...rest
+}: BadgeProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const content = children ?? label
+  const isDotOnly = dot && Children.count(content) === 0
+  const isNamed = Boolean(rest['aria-label'] ?? rest['aria-labelledby'])
+  const resolvedRole = role ?? (isNamed ? 'img' : undefined)
+  const classes = joinClasses(
+    isStyled && styles.badge,
+    isStyled && tag[size],
+    isStyled && tag[shape],
+    isStyled && tag[variant],
+    isStyled && isDotOnly && styles.dotOnly,
+    className,
+  )
 
-    return (
-      <span
-        className={classes}
-        data-loica-badge=""
-        ref={ref}
-        role={resolvedRole}
-        style={tagColorVars('badge', colorScheme, style)}
-        {...rest}
-      >
-        {dot ? (
-          <span
-            aria-hidden="true"
-            className={isStyled ? styles.dot : undefined}
-            data-loica-badge-dot=""
-          />
-        ) : null}
-        {content}
-      </span>
-    )
-  },
-)
-
-Badge.displayName = 'Badge'
+  return (
+    <span
+      className={classes}
+      data-loica-badge=""
+      ref={ref}
+      role={resolvedRole}
+      style={tagColorVars('badge', colorScheme, style)}
+      {...rest}
+    >
+      {dot ? (
+        <span
+          aria-hidden="true"
+          className={isStyled ? styles.dot : undefined}
+          data-loica-badge-dot=""
+        />
+      ) : null}
+      {content}
+    </span>
+  )
+}

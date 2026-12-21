@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type CardHeaderRootAttributes = Pick<
@@ -7,23 +6,21 @@ type CardHeaderRootAttributes = Pick<
   'children' | 'hidden' | 'id' | 'title'
 >
 
-export type CardHeaderProps = Omit<ComponentProps, 'index'> & CardHeaderRootAttributes
+export type CardHeaderProps = Omit<ComponentProps, 'index'> &
+  CardHeaderRootAttributes &
+  RefAttributes<HTMLDivElement>
 
 /** The title area, in a larger and bolder type. */
-export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
-  ({ children, className, style, ...rest }: CardHeaderProps, ref: ForwardedRef<HTMLDivElement>) => {
-    return (
-      <div
-        className={className}
-        data-loica-card-header=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </div>
-    )
-  },
-)
-
-CardHeader.displayName = 'CardHeader'
+export function CardHeader({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: CardHeaderProps): ReactNode {
+  return (
+    <div className={className} data-loica-card-header="" ref={ref} style={style} {...rest}>
+      {children}
+    </div>
+  )
+}

@@ -3,11 +3,10 @@
 import type {
   AnchorHTMLAttributes,
   ElementType,
-  ForwardedRef,
   MouseEventHandler,
   ReactNode,
+  RefAttributes,
 } from 'react'
-import { forwardRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
@@ -43,7 +42,8 @@ type SidebarItemRootAttributes = Pick<
 
 export type SidebarItemProps = Omit<ComponentProps, 'index'> &
   SidebarItemRootAttributes &
-  SidebarItemOwnProps
+  SidebarItemOwnProps &
+  RefAttributes<HTMLElement>
 
 const ITEM_PARTS: readonly ElementType[] = [SidebarItemIcon, SidebarItemLabel]
 
@@ -52,33 +52,34 @@ const ITEM_PARTS: readonly ElementType[] = [SidebarItemIcon, SidebarItemLabel]
  * `SidebarItemIcon` or `SidebarItemLabel` it renders them as written. It has `data-active` and
  * `data-disabled`.
  */
-export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
-  (
-    { active = false, children, className, disabled = false, icon, ...rest }: SidebarItemProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const { isStyled } = useSidebarStyle('SidebarItem')
+export function SidebarItem({
+  active = false,
+  children,
+  className,
+  disabled = false,
+  icon,
+  ref,
+  ...rest
+}: SidebarItemProps): ReactNode {
+  const { isStyled } = useSidebarStyle('SidebarItem')
 
-    return (
-      <NavLink
-        active={active}
-        className={joinClasses(isStyled && styles.item, className)}
-        dataAttribute="data-loica-sidebar-item"
-        disabled={disabled}
-        ref={ref}
-        {...rest}
-      >
-        {hasPart(children, ITEM_PARTS) ? (
-          children
-        ) : (
-          <>
-            {icon ? <SidebarItemIcon>{icon}</SidebarItemIcon> : null}
-            <SidebarItemLabel>{children}</SidebarItemLabel>
-          </>
-        )}
-      </NavLink>
-    )
-  },
-)
-
-SidebarItem.displayName = 'SidebarItem'
+  return (
+    <NavLink
+      active={active}
+      className={joinClasses(isStyled && styles.item, className)}
+      dataAttribute="data-loica-sidebar-item"
+      disabled={disabled}
+      ref={ref}
+      {...rest}
+    >
+      {hasPart(children, ITEM_PARTS) ? (
+        children
+      ) : (
+        <>
+          {icon ? <SidebarItemIcon>{icon}</SidebarItemIcon> : null}
+          <SidebarItemLabel>{children}</SidebarItemLabel>
+        </>
+      )}
+    </NavLink>
+  )
+}

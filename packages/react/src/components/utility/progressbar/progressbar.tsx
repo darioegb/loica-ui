@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
+import { useMemo } from 'react'
 import { hasPart } from '../../../overlay/has-part'
 import { useResolvedLocale } from '../../../locale/locale-provider'
 import type { ColorScheme, ComponentProps, Shape, Size } from '../../../theme'
@@ -83,109 +83,104 @@ export interface ProgressBarOwnProps {
 
 export type ProgressBarProps = Omit<ComponentProps, 'index'> &
   ProgressBarTrackAttributes &
-  ProgressBarOwnProps
+  ProgressBarOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const formatPercent = (ratio: number, locale: string): string =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 0, style: 'percent' }).format(ratio)
 
 const clamp = (value: number, max: number): number => Math.min(Math.max(value, 0), max)
 
-export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledBy,
-      animated = false,
-      children,
-      className,
-      colorScheme = 'primary',
-      formatValue,
-      hidden,
-      id,
-      indeterminate = false,
-      max = 100,
-      shape = 'pill',
-      showValue = false,
-      size = 'md',
-      style,
-      title,
-      value = 0,
+export function ProgressBar({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  animated = false,
+  children,
+  className,
+  colorScheme = 'primary',
+  formatValue,
+  hidden,
+  id,
+  indeterminate = false,
+  max = 100,
+  ref,
+  shape = 'pill',
+  showValue = false,
+  size = 'md',
+  style,
+  title,
+  value = 0,
+  valueText,
+  variant = 'solid',
+}: ProgressBarProps): ReactNode {
+  const locale = useResolvedLocale()
+  const total = max > 0 ? max : 100
+  const current = clamp(value, total)
+  const trackProps = useMemo(
+    () => ({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, hidden, id, title }),
+    [ariaLabel, ariaLabelledBy, hidden, id, title],
+  )
+  const context: ProgressBarContextValue = useMemo(
+    () => ({
+      animated,
+      current,
+      formatValue: formatValue ?? ((value, max) => formatPercent(value / max, locale)),
+      indeterminate,
+      isStyled: variant !== 'unstyled',
+      percent: (current / total) * 100,
+      shape,
+      size,
+      total,
+      trackProps,
+      trackRef: ref,
       valueText,
-      variant = 'solid',
-    }: ProgressBarProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const locale = useResolvedLocale()
-    const total = max > 0 ? max : 100
-    const current = clamp(value, total)
-    const trackProps = useMemo(
-      () => ({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, hidden, id, title }),
-      [ariaLabel, ariaLabelledBy, hidden, id, title],
-    )
-    const context: ProgressBarContextValue = useMemo(
-      () => ({
-        animated,
-        current,
-        formatValue: formatValue ?? ((value, max) => formatPercent(value / max, locale)),
-        indeterminate,
-        isStyled: variant !== 'unstyled',
-        percent: (current / total) * 100,
-        shape,
-        size,
-        total,
-        trackProps,
-        trackRef: ref,
-        valueText,
-        variant,
-      }),
-      [
-        animated,
-        current,
-        formatValue,
-        indeterminate,
-        locale,
-        ref,
-        shape,
-        size,
-        total,
-        trackProps,
-        valueText,
-        variant,
-      ],
-    )
-    const outermost = {
-      className,
-      'data-loica-progressbar': '',
-      style: progressBarColorVars(colorScheme, style),
-    }
+      variant,
+    }),
+    [
+      animated,
+      current,
+      formatValue,
+      indeterminate,
+      locale,
+      ref,
+      shape,
+      size,
+      total,
+      trackProps,
+      valueText,
+      variant,
+    ],
+  )
+  const outermost = {
+    className,
+    'data-loica-progressbar': '',
+    style: progressBarColorVars(colorScheme, style),
+  }
 
-    if (hasPart(children, [ProgressBarTrack])) {
-      return (
-        <ProgressBarContext.Provider value={context}>
-          <div data-loica-progressbar-field="" {...outermost}>
-            {children}
-          </div>
-        </ProgressBarContext.Provider>
-      )
-    }
-
-    if (!showValue || indeterminate) {
-      return (
-        <ProgressBarContext.Provider value={context}>
-          <ProgressBarTrack {...outermost}>{children}</ProgressBarTrack>
-        </ProgressBarContext.Provider>
-      )
-    }
-
+  if (hasPart(children, [ProgressBarTrack])) {
     return (
       <ProgressBarContext.Provider value={context}>
         <div data-loica-progressbar-field="" {...outermost}>
-          <ProgressBarTrack>{children}</ProgressBarTrack>
-          <ProgressBarValue />
+          {children}
         </div>
       </ProgressBarContext.Provider>
     )
-  },
-)
+  }
 
-ProgressBar.displayName = 'ProgressBar'
+  if (!showValue || indeterminate) {
+    return (
+      <ProgressBarContext.Provider value={context}>
+        <ProgressBarTrack {...outermost}>{children}</ProgressBarTrack>
+      </ProgressBarContext.Provider>
+    )
+  }
+
+  return (
+    <ProgressBarContext.Provider value={context}>
+      <div data-loica-progressbar-field="" {...outermost}>
+        <ProgressBarTrack>{children}</ProgressBarTrack>
+        <ProgressBarValue />
+      </div>
+    </ProgressBarContext.Provider>
+  )
+}

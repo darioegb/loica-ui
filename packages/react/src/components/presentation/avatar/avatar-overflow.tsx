@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { createCountFormatter } from '../../../overlay/format-count'
 import { Avatar, type AvatarProps } from './avatar'
@@ -26,25 +26,18 @@ const createDefaultLabels = (locale: string): Pick<AvatarGroupLabels, 'overflow'
  * The counter of the group. It is what the group renders when `max` hides avatars, and you can
  * place it yourself. Its name comes from the `avatarGroup.overflow` text of the `LocaleProvider`.
  */
-export const AvatarOverflow = forwardRef<HTMLSpanElement, AvatarOverflowProps>(
-  (
-    { children, count, ...rest }: AvatarOverflowProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ): ReactNode => {
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const { overflow } = useLabels('avatarGroup', defaults)
+export function AvatarOverflow({ children, count, ref, ...rest }: AvatarOverflowProps): ReactNode {
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const { overflow } = useLabels('avatarGroup', defaults)
 
-    return (
-      <Avatar
-        alt={overflow(count)}
-        data-overflow=""
-        fallback={children ?? `+${count}`}
-        ref={ref}
-        {...rest}
-      />
-    )
-  },
-)
-
-AvatarOverflow.displayName = 'AvatarOverflow'
+  return (
+    <Avatar
+      alt={overflow(count)}
+      data-overflow=""
+      fallback={children ?? `+${count}`}
+      ref={ref}
+      {...rest}
+    />
+  )
+}

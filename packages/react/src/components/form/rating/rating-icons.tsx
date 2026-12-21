@@ -24,5 +24,3 @@ export function StarIcon({ appearance }: Readonly<{ appearance: StarAppearance }
     </svg>
   )
 }
-
-StarIcon.displayName = 'StarIcon'

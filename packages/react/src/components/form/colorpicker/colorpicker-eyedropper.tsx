@@ -1,7 +1,7 @@
 'use client'
 
-import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useEffect, useState } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useEffect, useState } from 'react'
 import { EyeDropperIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { Button } from '../../interaction/button'
@@ -23,7 +23,8 @@ type ColorPickerEyeDropperRootAttributes = Pick<
 
 export type ColorPickerEyeDropperProps = Omit<ComponentProps, 'index'> &
   ColorPickerEyeDropperRootAttributes &
-  ColorPickerEyeDropperOwnProps
+  ColorPickerEyeDropperOwnProps &
+  RefAttributes<HTMLButtonElement>
 
 /**
  * The button that takes a color from the screen with the `EyeDropper` of the browser. It renders nothing in a browser
@@ -31,45 +32,45 @@ export type ColorPickerEyeDropperProps = Omit<ComponentProps, 'index'> &
  * `colorPicker.eyeDropper` text of the `LocaleProvider`.
  * @since 1.4
  */
-export const ColorPickerEyeDropper = forwardRef<HTMLButtonElement, ColorPickerEyeDropperProps>(
-  (
-    { 'aria-label': ariaLabel, children, className, style, title }: ColorPickerEyeDropperProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const { blocked, eyeDropper, isStyled, labels, state } =
-      useColorPickerContext('ColorPickerEyeDropper')
-    const [supported, setSupported] = useState(false)
-    useEffect(() => setSupported('EyeDropper' in window), [])
-    if (!eyeDropper || !supported) return null
+export function ColorPickerEyeDropper({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  ref,
+  style,
+  title,
+}: ColorPickerEyeDropperProps): ReactNode {
+  const { blocked, eyeDropper, isStyled, labels, state } =
+    useColorPickerContext('ColorPickerEyeDropper')
+  const [supported, setSupported] = useState(false)
+  useEffect(() => setSupported('EyeDropper' in window), [])
+  if (!eyeDropper || !supported) return null
 
-    const pick = async (): Promise<void> => {
-      const Dropper = (window as unknown as EyeDropperWindow).EyeDropper
-      if (!Dropper) return
-      try {
-        state.setFromText((await new Dropper().open()).sRGBHex)
-      } catch {
-        return
-      }
+  const pick = async (): Promise<void> => {
+    const Dropper = (window as unknown as EyeDropperWindow).EyeDropper
+    if (!Dropper) return
+    try {
+      state.setFromText((await new Dropper().open()).sRGBHex)
+    } catch {
+      return
     }
+  }
 
-    return (
-      <Button
-        aria-label={ariaLabel ?? labels.eyeDropper}
-        className={className}
-        data-loica-colorpicker-eyedropper=""
-        disabled={blocked}
-        onClick={() => void pick()}
-        ref={ref}
-        shape="pill"
-        size="sm"
-        style={style}
-        title={title}
-        variant={isStyled ? 'icon' : 'unstyled'}
-      >
-        {children ?? <EyeDropperIcon />}
-      </Button>
-    )
-  },
-)
-
-ColorPickerEyeDropper.displayName = 'ColorPickerEyeDropper'
+  return (
+    <Button
+      aria-label={ariaLabel ?? labels.eyeDropper}
+      className={className}
+      data-loica-colorpicker-eyedropper=""
+      disabled={blocked}
+      onClick={() => void pick()}
+      ref={ref}
+      shape="pill"
+      size="sm"
+      style={style}
+      title={title}
+      variant={isStyled ? 'icon' : 'unstyled'}
+    >
+      {children ?? <EyeDropperIcon />}
+    </Button>
+  )
+}

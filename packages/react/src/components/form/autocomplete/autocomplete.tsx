@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import type { Placement } from '../../../overlay'
 import { hasPart } from '../../../overlay/has-part'
@@ -184,321 +184,317 @@ const noop = (): void => undefined
  * input it draws, or to your own `AutocompleteInput`.
  * @since 1.5
  */
-export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
-  (
-    {
-      'aria-describedby': describedBy,
-      'aria-invalid': ariaInvalid,
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledby,
-      children,
-      colorScheme = 'secondary',
-      defaultOpen = false,
-      defaultValue = '',
-      disabled = false,
-      filter = true,
-      flip = true,
-      id,
-      loading = false,
-      offset = 4,
-      onOpenChange,
-      onOptionSelect,
-      onSearchChange,
-      onValueChange,
-      open: openProp,
-      options: optionsData,
-      placement = 'bottom-start',
-      readOnly = false,
-      required = false,
-      shape = 'rounded',
-      shift = true,
-      size = 'md',
-      value: valueProp,
-      variant = 'outline',
-      ...rest
-    }: AutocompleteProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ): ReactNode => {
-    const generatedId = useId()
-    const baseId = id ?? generatedId
-    const field = useFieldContext()
-    const [input, setInput] = useState<HTMLInputElement | null>(null)
-    const [listbox, setListbox] = useState<HTMLElement | null>(null)
-    const [emptyShown, setEmptyShown] = useState(false)
-    const [requested, setRequested] = useOpenState({ defaultOpen, onOpenChange, open: openProp })
-    const [text, setText] = useControllableState({
-      defaultValue,
-      onChange: onValueChange,
-      value: valueProp,
-    })
-    const { options, register } = useSelectRegistry()
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const labels = useLabels('select', defaults)
-    const canEdit = !disabled && !readOnly
-    const isControlled = valueProp !== undefined
+export function Autocomplete({
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+  children,
+  colorScheme = 'secondary',
+  defaultOpen = false,
+  defaultValue = '',
+  disabled = false,
+  filter = true,
+  flip = true,
+  id,
+  loading = false,
+  offset = 4,
+  onOpenChange,
+  onOptionSelect,
+  onSearchChange,
+  onValueChange,
+  open: openProp,
+  options: optionsData,
+  placement = 'bottom-start',
+  readOnly = false,
+  ref,
+  required = false,
+  shape = 'rounded',
+  shift = true,
+  size = 'md',
+  value: valueProp,
+  variant = 'outline',
+  ...rest
+}: AutocompleteProps): ReactNode {
+  const generatedId = useId()
+  const baseId = id ?? generatedId
+  const field = useFieldContext()
+  const [input, setInput] = useState<HTMLInputElement | null>(null)
+  const [listbox, setListbox] = useState<HTMLElement | null>(null)
+  const [emptyShown, setEmptyShown] = useState(false)
+  const [requested, setRequested] = useOpenState({ defaultOpen, onOpenChange, open: openProp })
+  const [text, setText] = useControllableState({
+    defaultValue,
+    onChange: onValueChange,
+    value: valueProp,
+  })
+  const { options, register } = useSelectRegistry()
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const labels = useLabels('select', defaults)
+  const canEdit = !disabled && !readOnly
+  const isControlled = valueProp !== undefined
 
-    const hasMatches = useMemo(
-      () => options.some((option) => matchesQuery(option.label, text, locale, filter)),
-      [filter, locale, options, text],
-    )
-    const open = requested && (hasMatches || loading || emptyShown)
-    const anchor = useMemo(
-      () => input?.closest<HTMLElement>('[data-loica-input-control]') ?? input,
-      [input],
-    )
+  const hasMatches = useMemo(
+    () => options.some((option) => matchesQuery(option.label, text, locale, filter)),
+    [filter, locale, options, text],
+  )
+  const open = requested && (hasMatches || loading || emptyShown)
+  const anchor = useMemo(
+    () => input?.closest<HTMLElement>('[data-loica-input-control]') ?? input,
+    [input],
+  )
 
-    const setOpen = useCallback(
-      (next: boolean): void => {
-        if (!next || canEdit) setRequested(next)
-      },
-      [canEdit, setRequested],
-    )
+  const setOpen = useCallback(
+    (next: boolean): void => {
+      if (!next || canEdit) setRequested(next)
+    },
+    [canEdit, setRequested],
+  )
 
-    const close = useCallback(
-      (returnFocus: boolean): void => {
-        setRequested(false)
-        if (returnFocus) input?.focus()
-      },
-      [input, setRequested],
-    )
+  const close = useCallback(
+    (returnFocus: boolean): void => {
+      setRequested(false)
+      if (returnFocus) input?.focus()
+    },
+    [input, setRequested],
+  )
 
-    const latestSearch = useRef(onSearchChange)
-    latestSearch.current = onSearchChange
-    const latestSelect = useRef(onOptionSelect)
-    latestSelect.current = onOptionSelect
+  const latestSearch = useRef(onSearchChange)
+  latestSearch.current = onSearchChange
+  const latestSelect = useRef(onOptionSelect)
+  latestSelect.current = onOptionSelect
 
-    const choose = useCallback(
-      (optionValue: string): void => {
-        const record = options.find((option) => option.value === optionValue)
-        if (!canEdit || !record) return
-        setText(record.label)
-        latestSelect.current?.({ icon: record.icon, label: record.label, value: record.value })
-        close(true)
-      },
-      [canEdit, close, options, setText],
-    )
+  const choose = useCallback(
+    (optionValue: string): void => {
+      const record = options.find((option) => option.value === optionValue)
+      if (!canEdit || !record) return
+      setText(record.label)
+      latestSelect.current?.({ icon: record.icon, label: record.label, value: record.value })
+      close(true)
+    },
+    [canEdit, close, options, setText],
+  )
 
-    const { activeId, onKeyDown, setActiveId } = useAutocompleteKeyboard({
-      canEdit,
+  const { activeId, onKeyDown, setActiveId } = useAutocompleteKeyboard({
+    canEdit,
+    close,
+    listbox,
+    open,
+    openList: () => setOpen(true),
+    options,
+    select: choose,
+    value: text,
+  })
+
+  const onValueInput = useCallback(
+    (next: string): void => {
+      setText(next)
+      setActiveId(undefined)
+      latestSearch.current?.(next)
+      setOpen(true)
+    },
+    [setActiveId, setOpen, setText],
+  )
+
+  useEffect(() => {
+    const form = input?.closest('form')
+    if (!form || isControlled) return undefined
+    const reset = (): void => setText(defaultValue)
+    form.addEventListener('reset', reset)
+    return () => form.removeEventListener('reset', reset)
+  }, [defaultValue, input, isControlled, setText])
+
+  const selectedValues = useMemo(
+    () =>
+      new Set(text ? options.filter((option) => option.label === text).map((o) => o.value) : []),
+    [options, text],
+  )
+  const isSelected = useCallback(
+    (item: string): boolean => selectedValues.has(item),
+    [selectedValues],
+  )
+  const invalid = ariaInvalid === true || ariaInvalid === 'true'
+  const fieldLabel = field?.controlId === baseId ? field.labelId : undefined
+  const labelling = useMemo(
+    () => ({
+      label: ariaLabel,
+      labelledBy: ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel),
+    }),
+    [ariaLabel, ariaLabelledby, fieldLabel],
+  )
+  const listboxId = `${baseId}-listbox`
+  const isStyled = variant !== 'unstyled'
+
+  const selectContext = useMemo<SelectContextValue>(
+    () => ({
+      activeId,
+      canClear: false,
+      clear: noop,
       close,
-      listbox,
+      colorScheme,
+      controlId: baseId,
+      describedBy,
+      disabled,
+      filter,
+      flip,
+      invalid,
+      isSelected,
+      isStyled,
+      labelling,
+      labels,
+      listboxId,
+      loading,
+      locale,
+      multiple: false,
+      name: undefined,
+      offset,
+      onListKeyDown: noop,
       open,
-      openList: () => setOpen(true),
       options,
+      placement,
+      query: text,
+      readOnly,
+      register,
+      remove: noop,
+      required,
+      searchable: false,
       select: choose,
+      selected: NO_SELECTION,
+      selectedOptions: NO_OPTIONS,
+      setActiveId,
+      setLabelling: noop,
+      setListbox,
+      setOpen,
+      setQuery: noop,
+      setTrigger: noop,
+      shape,
+      shift,
+      size,
+      trigger: anchor,
+      variant,
+    }),
+    [
+      activeId,
+      anchor,
+      baseId,
+      choose,
+      close,
+      colorScheme,
+      describedBy,
+      disabled,
+      filter,
+      flip,
+      invalid,
+      isSelected,
+      isStyled,
+      labelling,
+      labels,
+      listboxId,
+      loading,
+      locale,
+      offset,
+      open,
+      options,
+      placement,
+      readOnly,
+      register,
+      required,
+      setActiveId,
+      setOpen,
+      shape,
+      shift,
+      size,
+      text,
+      variant,
+    ],
+  )
+
+  const context = useMemo<AutocompleteContextValue>(
+    () => ({
+      activeId,
+      anchor,
+      ariaDescribedBy: describedBy,
+      ariaInvalid,
+      ariaLabel,
+      ariaLabelledBy: ariaLabelledby,
+      close,
+      colorScheme,
+      controlId: baseId,
+      disabled,
+      flip,
+      isStyled,
+      listboxId,
+      offset,
+      onKeyDown,
+      onValueInput,
+      open,
+      placement,
+      readOnly,
+      required,
+      setEmptyShown,
+      setInput,
+      shape,
+      shift,
+      size,
       value: text,
-    })
+      variant,
+    }),
+    [
+      activeId,
+      anchor,
+      ariaInvalid,
+      ariaLabel,
+      ariaLabelledby,
+      baseId,
+      close,
+      colorScheme,
+      describedBy,
+      disabled,
+      flip,
+      isStyled,
+      listboxId,
+      offset,
+      onKeyDown,
+      onValueInput,
+      open,
+      placement,
+      readOnly,
+      required,
+      shape,
+      shift,
+      size,
+      text,
+      variant,
+    ],
+  )
 
-    const onValueInput = useCallback(
-      (next: string): void => {
-        setText(next)
-        setActiveId(undefined)
-        latestSearch.current?.(next)
-        setOpen(true)
-      },
-      [setActiveId, setOpen, setText],
-    )
+  const composed = hasPart(children, [AutocompleteInput, AutocompleteContent])
+  const hasInput = hasPart(children, [AutocompleteInput])
+  const hasContent = hasPart(children, [AutocompleteContent])
+  const items = optionsData?.map(({ description, disabled: off, icon, label, value }) => (
+    <AutocompleteOption
+      description={description}
+      disabled={off}
+      icon={icon}
+      key={value ?? label}
+      label={label}
+      value={value ?? label}
+    />
+  ))
 
-    useEffect(() => {
-      const form = input?.closest('form')
-      if (!form || isControlled) return undefined
-      const reset = (): void => setText(defaultValue)
-      form.addEventListener('reset', reset)
-      return () => form.removeEventListener('reset', reset)
-    }, [defaultValue, input, isControlled, setText])
-
-
-    const selectedValues = useMemo(
-      () =>
-        new Set(text ? options.filter((option) => option.label === text).map((o) => o.value) : []),
-      [options, text],
-    )
-    const isSelected = useCallback((item: string): boolean => selectedValues.has(item), [selectedValues])
-    const invalid = ariaInvalid === true || ariaInvalid === 'true'
-    const fieldLabel = field?.controlId === baseId ? field.labelId : undefined
-    const labelling = useMemo(
-      () => ({
-        label: ariaLabel,
-        labelledBy: ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel),
-      }),
-      [ariaLabel, ariaLabelledby, fieldLabel],
-    )
-    const listboxId = `${baseId}-listbox`
-    const isStyled = variant !== 'unstyled'
-
-    const selectContext = useMemo<SelectContextValue>(
-      () => ({
-        activeId,
-        canClear: false,
-        clear: noop,
-        close,
-        colorScheme,
-        controlId: baseId,
-        describedBy,
-        disabled,
-        filter,
-        flip,
-        invalid,
-        isSelected,
-        isStyled,
-        labelling,
-        labels,
-        listboxId,
-        loading,
-        locale,
-        multiple: false,
-        name: undefined,
-        offset,
-        onListKeyDown: noop,
-        open,
-        options,
-        placement,
-        query: text,
-        readOnly,
-        register,
-        remove: noop,
-        required,
-        searchable: false,
-        select: choose,
-        selected: NO_SELECTION,
-        selectedOptions: NO_OPTIONS,
-        setActiveId,
-        setLabelling: noop,
-        setListbox,
-        setOpen,
-        setQuery: noop,
-        setTrigger: noop,
-        shape,
-        shift,
-        size,
-        trigger: anchor,
-        variant,
-      }),
-      [
-        activeId,
-        anchor,
-        baseId,
-        choose,
-        close,
-        colorScheme,
-        describedBy,
-        disabled,
-        filter,
-        flip,
-        invalid,
-        isSelected,
-        isStyled,
-        labelling,
-        labels,
-        listboxId,
-        loading,
-        locale,
-        offset,
-        open,
-        options,
-        placement,
-        readOnly,
-        register,
-        required,
-        setActiveId,
-        setOpen,
-        shape,
-        shift,
-        size,
-        text,
-        variant,
-      ],
-    )
-
-    const context = useMemo<AutocompleteContextValue>(
-      () => ({
-        activeId,
-        anchor,
-        ariaDescribedBy: describedBy,
-        ariaInvalid,
-        ariaLabel,
-        ariaLabelledBy: ariaLabelledby,
-        close,
-        colorScheme,
-        controlId: baseId,
-        disabled,
-        flip,
-        isStyled,
-        listboxId,
-        offset,
-        onKeyDown,
-        onValueInput,
-        open,
-        placement,
-        readOnly,
-        required,
-        setEmptyShown,
-        setInput,
-        shape,
-        shift,
-        size,
-        value: text,
-        variant,
-      }),
-      [
-        activeId,
-        anchor,
-        ariaInvalid,
-        ariaLabel,
-        ariaLabelledby,
-        baseId,
-        close,
-        colorScheme,
-        describedBy,
-        disabled,
-        flip,
-        isStyled,
-        listboxId,
-        offset,
-        onKeyDown,
-        onValueInput,
-        open,
-        placement,
-        readOnly,
-        required,
-        shape,
-        shift,
-        size,
-        text,
-        variant,
-      ],
-    )
-
-    const composed = hasPart(children, [AutocompleteInput, AutocompleteContent])
-    const hasInput = hasPart(children, [AutocompleteInput])
-    const hasContent = hasPart(children, [AutocompleteContent])
-    const items = optionsData?.map(({ description, disabled: off, icon, label, value }) => (
-      <AutocompleteOption
-        description={description}
-        disabled={off}
-        icon={icon}
-        key={value ?? label}
-        label={label}
-        value={value ?? label}
-      />
-    ))
-
-    return (
-      <SelectContext.Provider value={selectContext}>
-        <AutocompleteContext.Provider value={context}>
-          {hasInput ? null : <AutocompleteInput {...rest} ref={ref} />}
-          {composed ? children : null}
-          {hasContent ? null : (
-            <AutocompleteContent>
-              {items}
-              {composed ? null : children}
-            </AutocompleteContent>
-          )}
-        </AutocompleteContext.Provider>
-      </SelectContext.Provider>
-    )
-  },
-)
-
-Autocomplete.displayName = 'Autocomplete'
+  return (
+    <SelectContext.Provider value={selectContext}>
+      <AutocompleteContext.Provider value={context}>
+        {hasInput ? null : <AutocompleteInput {...rest} ref={ref} />}
+        {composed ? children : null}
+        {hasContent ? null : (
+          <AutocompleteContent>
+            {items}
+            {composed ? null : children}
+          </AutocompleteContent>
+        )}
+      </AutocompleteContext.Provider>
+    </SelectContext.Provider>
+  )
+}

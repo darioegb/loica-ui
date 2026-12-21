@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 import type { FileRejection } from './file-utils'
 import { useFileUploadContext } from './fileupload-context'
@@ -15,22 +14,22 @@ export interface FileUploadErrorOwnProps {
 
 export type FileUploadErrorProps = Omit<ComponentProps, 'index'> &
   FileUploadErrorRootAttributes &
-  FileUploadErrorOwnProps
+  FileUploadErrorOwnProps &
+  RefAttributes<HTMLLIElement>
 
 /** One of the errors. The text comes from the `fileUpload.rejection` text of the `LocaleProvider`, or from the children. */
-export const FileUploadError = forwardRef<HTMLLIElement, FileUploadErrorProps>(
-  (
-    { children, className, rejection, style }: FileUploadErrorProps,
-    ref: ForwardedRef<HTMLLIElement>,
-  ): ReactNode => {
-    const { labels } = useFileUploadContext('FileUploadError')
+export function FileUploadError({
+  children,
+  className,
+  ref,
+  rejection,
+  style,
+}: FileUploadErrorProps): ReactNode {
+  const { labels } = useFileUploadContext('FileUploadError')
 
-    return (
-      <li className={className} data-loica-fileupload-error="" ref={ref} style={style}>
-        {children ?? labels.rejection(rejection)}
-      </li>
-    )
-  },
-)
-
-FileUploadError.displayName = 'FileUploadError'
+  return (
+    <li className={className} data-loica-fileupload-error="" ref={ref} style={style}>
+      {children ?? labels.rejection(rejection)}
+    </li>
+  )
+}

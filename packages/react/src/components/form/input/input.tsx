@@ -1,7 +1,6 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import type { MaskDefinition } from '../../../hooks/use-mask'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { useLabels } from '../../../locale/locale-provider'
@@ -60,83 +59,75 @@ export interface InputOwnProps {
   variant?: InputVariant
 }
 
-export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'size'> & InputOwnProps
+export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children' | 'size'> & InputOwnProps
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(
-  (
-    {
-      addonBefore,
-      addonAfter,
-      elementBefore,
-      elementAfter,
-      style,
-      className,
-      colorScheme = 'secondary',
-      disabled = false,
-      readOnly = false,
-      revealable = false,
-      shape = 'rounded',
-      size = 'md',
-      type = 'text',
-      variant = 'outline',
-      ...rest
-    }: InputProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const text = useLabels('input', DEFAULT_LABELS)
-    const { canReveal, revealed, toggle } = usePasswordReveal(type, revealable)
-    const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
-    const isStyled = variant !== 'unstyled'
-    const colorVars = {
-      ...inputColorVars(invalid ? 'error' : colorScheme),
-      ...style,
-    }
-    const hasGroup = Boolean(
-      addonBefore || addonAfter || elementBefore || elementAfter || canReveal,
-    )
-    const field = (
-      <InputField
-        {...rest}
-        className={hasGroup ? undefined : className}
-        disabled={disabled}
-        readOnly={readOnly}
-        ref={ref}
-        shape={shape}
-        size={size}
-        style={hasGroup ? undefined : colorVars}
-        type={revealed && type === 'password' ? 'text' : type}
-        variant={variant}
-      />
-    )
+export function Input({
+  addonBefore,
+  addonAfter,
+  elementBefore,
+  elementAfter,
+  ref,
+  style,
+  className,
+  colorScheme = 'secondary',
+  disabled = false,
+  readOnly = false,
+  revealable = false,
+  shape = 'rounded',
+  size = 'md',
+  type = 'text',
+  variant = 'outline',
+  ...rest
+}: InputProps): ReactNode {
+  const text = useLabels('input', DEFAULT_LABELS)
+  const { canReveal, revealed, toggle } = usePasswordReveal(type, revealable)
+  const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+  const isStyled = variant !== 'unstyled'
+  const colorVars = {
+    ...inputColorVars(invalid ? 'error' : colorScheme),
+    ...style,
+  }
+  const hasGroup = Boolean(addonBefore || addonAfter || elementBefore || elementAfter || canReveal)
+  const field = (
+    <InputField
+      {...rest}
+      className={hasGroup ? undefined : className}
+      disabled={disabled}
+      readOnly={readOnly}
+      ref={ref}
+      shape={shape}
+      size={size}
+      style={hasGroup ? undefined : colorVars}
+      type={revealed && type === 'password' ? 'text' : type}
+      variant={variant}
+    />
+  )
 
-    if (!hasGroup) return field
+  if (!hasGroup) return field
 
-    return (
-      <InputLayout
-        addonAfter={addonAfter}
-        addonBefore={addonBefore}
-        className={className}
-        disabled={disabled}
-        elementAfter={elementAfter}
-        elementBefore={elementBefore}
-        field={field}
-        invalid={invalid}
-        isStyled={isStyled}
-        reveal={
-          canReveal ? (
-            <InputRevealButton
-              disabled={disabled}
-              isStyled={isStyled}
-              label={text.reveal}
-              onToggle={toggle}
-              revealed={revealed}
-            />
-          ) : null
-        }
-        style={colorVars}
-      />
-    )
-  },
-)
-
-Input.displayName = 'Input'
+  return (
+    <InputLayout
+      addonAfter={addonAfter}
+      addonBefore={addonBefore}
+      className={className}
+      disabled={disabled}
+      elementAfter={elementAfter}
+      elementBefore={elementBefore}
+      field={field}
+      invalid={invalid}
+      isStyled={isStyled}
+      reveal={
+        canReveal ? (
+          <InputRevealButton
+            disabled={disabled}
+            isStyled={isStyled}
+            label={text.reveal}
+            onToggle={toggle}
+            revealed={revealed}
+          />
+        ) : null
+      }
+      style={colorVars}
+    />
+  )
+}

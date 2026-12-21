@@ -2,12 +2,13 @@
 
 import type {
   ButtonHTMLAttributes,
-  ForwardedRef,
   MouseEvent,
   ReactElement,
   ReactNode,
+  Ref,
+  RefAttributes,
 } from 'react'
-import { forwardRef, isValidElement } from 'react'
+import { isValidElement } from 'react'
 import { useLabels } from '../locale/locale-provider'
 import type { ComponentProps } from '../theme'
 import { joinClasses } from './class-names'
@@ -28,10 +29,13 @@ export interface OverlayCloseOwnProps {
   label?: string
 }
 
-export type OverlayCloseProps = Omit<ComponentProps, 'index'> & OverlayCloseOwnProps
+export type OverlayCloseProps = Omit<ComponentProps, 'index'> &
+  OverlayCloseOwnProps &
+  RefAttributes<HTMLElement>
 
 interface OverlayCloseInternalProps
-  extends OverlayCloseProps,
+  extends
+    OverlayCloseProps,
     Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-labelledby' | 'disabled' | 'id'> {
   [attribute: `data-${string}`]: string | undefined
   closeClassName?: string
@@ -40,37 +44,30 @@ interface OverlayCloseInternalProps
 
 const DEFAULT_LABELS = { label: 'Close' }
 
-export const OverlayClose = forwardRef<HTMLElement, OverlayCloseInternalProps>(
-  (
-    {
-      children,
-      className,
-      closeClassName,
-      label,
-      onClose,
-      style,
-      ...data
-    }: OverlayCloseInternalProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactElement => {
-    const text = useLabels('close', DEFAULT_LABELS, { label })
-    if (isValidElement(children))
-      return cloneWithProps(children, { ...data, onClick: onClose }, ref)
+export function OverlayClose({
+  children,
+  className,
+  closeClassName,
+  label,
+  onClose,
+  ref,
+  style,
+  ...data
+}: OverlayCloseInternalProps): ReactElement {
+  const text = useLabels('close', DEFAULT_LABELS, { label })
+  if (isValidElement(children)) return cloneWithProps(children, { ...data, onClick: onClose }, ref)
 
-    return (
-      <button
-        {...data}
-        aria-label={label ?? (children ? undefined : text.label)}
-        className={joinClasses(closeClassName, className)}
-        onClick={onClose}
-        ref={ref as ForwardedRef<HTMLButtonElement>}
-        style={style}
-        type="button"
-      >
-        {children ?? <CloseIcon />}
-      </button>
-    )
-  },
-)
-
-OverlayClose.displayName = 'OverlayClose'
+  return (
+    <button
+      {...data}
+      aria-label={label ?? (children ? undefined : text.label)}
+      className={joinClasses(closeClassName, className)}
+      onClick={onClose}
+      ref={ref as Ref<HTMLButtonElement>}
+      style={style}
+      type="button"
+    >
+      {children ?? <CloseIcon />}
+    </button>
+  )
+}

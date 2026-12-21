@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { Children, forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { Children } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { CarouselDot } from './carousel-dot'
@@ -35,54 +35,56 @@ type CarouselDotsRootAttributes = Pick<
 
 export type CarouselDotsProps = Omit<ComponentProps, 'index'> &
   CarouselDotsRootAttributes &
-  CarouselDotsOwnProps
+  CarouselDotsOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /** The tab list of the dots. */
-export const CarouselDots = forwardRef<HTMLDivElement, CarouselDotsProps>(
-  (
-    { appearance = 'dots', 'aria-label': ariaLabel, children, className, style, ...rest }: CarouselDotsProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { count, isStyled, labels, orientation } = useCarouselContext('CarouselDots')
+export function CarouselDots({
+  appearance = 'dots',
+  'aria-label': ariaLabel,
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: CarouselDotsProps): ReactNode {
+  const { count, isStyled, labels, orientation } = useCarouselContext('CarouselDots')
 
-    const repeated = typeof children === 'function' || children === undefined
-    const content = repeated
-      ? Array.from({ length: count }, (_, position) => (
-          <CarouselDotIndexContext.Provider key={position} value={position}>
-            {typeof children === 'function' ? (
-              children(position)
-            ) : (
-              <CarouselDot>{appearance === 'numbers' ? position + 1 : undefined}</CarouselDot>
-            )}
-          </CarouselDotIndexContext.Provider>
-        ))
-      : Children.map(children, (child, position) => (
-          <CarouselDotIndexContext.Provider value={position}>
-            {child}
-          </CarouselDotIndexContext.Provider>
-        ))
+  const repeated = typeof children === 'function' || children === undefined
+  const content = repeated
+    ? Array.from({ length: count }, (_, position) => (
+        <CarouselDotIndexContext.Provider key={position} value={position}>
+          {typeof children === 'function' ? (
+            children(position)
+          ) : (
+            <CarouselDot>{appearance === 'numbers' ? position + 1 : undefined}</CarouselDot>
+          )}
+        </CarouselDotIndexContext.Provider>
+      ))
+    : Children.map(children, (child, position) => (
+        <CarouselDotIndexContext.Provider value={position}>
+          {child}
+        </CarouselDotIndexContext.Provider>
+      ))
 
-    return (
-      <div
-        aria-label={ariaLabel ?? labels.dots}
-        aria-orientation={orientation}
-        className={joinClasses(
-          isStyled && styles.dots,
-          isStyled && appearance !== 'dots' && styles[appearance],
-          className,
-        )}
-        data-appearance={appearance}
-        data-orientation={orientation}
-        data-loica-carousel-dots=""
-        ref={ref}
-        role="tablist"
-        style={style}
-        {...rest}
-      >
-        {content}
-      </div>
-    )
-  },
-)
-
-CarouselDots.displayName = 'CarouselDots'
+  return (
+    <div
+      aria-label={ariaLabel ?? labels.dots}
+      aria-orientation={orientation}
+      className={joinClasses(
+        isStyled && styles.dots,
+        isStyled && appearance !== 'dots' && styles[appearance],
+        className,
+      )}
+      data-appearance={appearance}
+      data-orientation={orientation}
+      data-loica-carousel-dots=""
+      ref={ref}
+      role="tablist"
+      style={style}
+      {...rest}
+    >
+      {content}
+    </div>
+  )
+}

@@ -21,7 +21,7 @@ Components ship their own scoped styles and are themed entirely through CSS vari
 - **Themeable**: every design token is a CSS variable. The stylesheet declares the defaults and `<ThemeProvider>` changes the ones your theme overrides.
 - **Light & dark**: built in, set with `defaultColorMode` and switched with `setColorMode`.
 - **Framework-agnostic**: use the components as they are, or set `variant="unstyled"` and style them with Tailwind or Bootstrap.
-- **Typed**: written in TypeScript, with React 18 and 19 support.
+- **Typed**: written in TypeScript, with React 19 as the minimum.
 
 ## Contents
 

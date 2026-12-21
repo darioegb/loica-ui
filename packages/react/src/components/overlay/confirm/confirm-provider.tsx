@@ -120,5 +120,3 @@ export function ConfirmProvider({ children, size = 'sm' }: Readonly<ConfirmProvi
     </ConfirmContext.Provider>
   )
 }
-
-ConfirmProvider.displayName = 'ConfirmProvider'

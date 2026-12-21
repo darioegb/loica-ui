@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef, useCallback, useId, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useControllableState } from '../../../overlay/use-controllable-state'
 import { useLayer } from '../../../overlay/layer'
@@ -67,7 +67,10 @@ type NavbarRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'title'
 >
 
-export type NavbarProps = Omit<ComponentProps, 'index'> & NavbarRootAttributes & NavbarOwnProps
+export type NavbarProps = Omit<ComponentProps, 'index'> &
+  NavbarRootAttributes &
+  NavbarOwnProps &
+  RefAttributes<HTMLElement>
 
 const navbarColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -81,79 +84,73 @@ const navbarColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSPr
     ...style,
   }) as CSSProperties
 
-export const Navbar = forwardRef<HTMLElement, NavbarProps>(
-  (
-    {
-      breakpoint = 'md',
-      children,
-      className,
-      colorScheme = 'primary',
-      defaultOpen = false,
-      id,
-      onOpenChange,
-      open: openProp,
-      size = 'md',
-      sticky = false,
-      style,
-      variant = 'plain',
-      ...rest
-    }: NavbarProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const generatedId = useId()
-    const rootId = id ?? generatedId
-    const isStyled = variant !== 'unstyled'
-    const [open, setOpen] = useControllableState({
-      defaultValue: defaultOpen,
-      onChange: onOpenChange,
-      value: openProp,
-    })
-    const [root, setRoot] = useState<HTMLElement | null>(null)
-    const toggle = useRef<HTMLButtonElement | null>(null)
+export function Navbar({
+  breakpoint = 'md',
+  children,
+  className,
+  colorScheme = 'primary',
+  defaultOpen = false,
+  id,
+  onOpenChange,
+  open: openProp,
+  ref,
+  size = 'md',
+  sticky = false,
+  style,
+  variant = 'plain',
+  ...rest
+}: NavbarProps): ReactNode {
+  const generatedId = useId()
+  const rootId = id ?? generatedId
+  const isStyled = variant !== 'unstyled'
+  const [open, setOpen] = useControllableState({
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+    value: openProp,
+  })
+  const [root, setRoot] = useState<HTMLElement | null>(null)
+  const toggle = useRef<HTMLButtonElement | null>(null)
 
-    const dismiss = useCallback(
-      (reason: DismissReason): void => {
-        setOpen(false)
-        if (reason === 'escape') toggle.current?.focus()
-      },
-      [setOpen],
-    )
-    const isTopmost = useLayer(open, false)
-    useDismiss({ elements: [root], enabled: open, isTopmost, onDismiss: dismiss })
+  const dismiss = useCallback(
+    (reason: DismissReason): void => {
+      setOpen(false)
+      if (reason === 'escape') toggle.current?.focus()
+    },
+    [setOpen],
+  )
+  const isTopmost = useLayer(open, false)
+  useDismiss({ elements: [root], enabled: open, isTopmost, onDismiss: dismiss })
 
-    const context = useMemo(
-      () => ({
-        contentId: `${rootId}-content`,
-        isStyled,
-        open,
-        setOpen,
-        toggleRef: toggle,
-      }),
-      [isStyled, open, rootId, setOpen],
-    )
+  const context = useMemo(
+    () => ({
+      contentId: `${rootId}-content`,
+      isStyled,
+      open,
+      setOpen,
+      toggleRef: toggle,
+    }),
+    [isStyled, open, rootId, setOpen],
+  )
 
-    return (
-      <NavbarContext.Provider value={context}>
-        <nav
-          className={joinClasses(
-            isStyled && styles.navbar,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            className,
-          )}
-          data-breakpoint={breakpoint}
-          data-loica-navbar=""
-          data-sticky={sticky ? '' : undefined}
-          id={rootId}
-          ref={mergeRefs(ref, setRoot)}
-          style={navbarColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {children}
-        </nav>
-      </NavbarContext.Provider>
-    )
-  },
-)
-
-Navbar.displayName = 'Navbar'
+  return (
+    <NavbarContext.Provider value={context}>
+      <nav
+        className={joinClasses(
+          isStyled && styles.navbar,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-breakpoint={breakpoint}
+        data-loica-navbar=""
+        data-sticky={sticky ? '' : undefined}
+        id={rootId}
+        ref={mergeRefs(ref, setRoot)}
+        style={navbarColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {children}
+      </nav>
+    </NavbarContext.Provider>
+  )
+}

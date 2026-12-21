@@ -1,36 +1,34 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSidebarStyle } from './sidebar-context'
 import styles from './sidebar.module.css'
 
 export type SidebarItemLabelProps = Omit<ComponentProps, 'index'> &
-  Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
+  Pick<HTMLAttributes<HTMLSpanElement>, 'children'> &
+  RefAttributes<HTMLSpanElement>
 
 /**
  * The text of an item. In the rail it is hidden visually and stays in the page for screen readers.
  */
-export const SidebarItemLabel = forwardRef<HTMLSpanElement, SidebarItemLabelProps>(
-  (
-    { children, className, style }: SidebarItemLabelProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ): ReactNode => {
-    const { isStyled } = useSidebarStyle('SidebarItemLabel')
+export function SidebarItemLabel({
+  children,
+  className,
+  ref,
+  style,
+}: SidebarItemLabelProps): ReactNode {
+  const { isStyled } = useSidebarStyle('SidebarItemLabel')
 
-    return (
-      <span
-        className={joinClasses(isStyled && styles.label, className)}
-        data-loica-sidebar-item-label=""
-        ref={ref}
-        style={style}
-      >
-        {children}
-      </span>
-    )
-  },
-)
-
-SidebarItemLabel.displayName = 'SidebarItemLabel'
+  return (
+    <span
+      className={joinClasses(isStyled && styles.label, className)}
+      data-loica-sidebar-item-label=""
+      ref={ref}
+      style={style}
+    >
+      {children}
+    </span>
+  )
+}

@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useStepContext, useStepperContext } from './stepper-context'
@@ -12,30 +11,31 @@ type StepDescriptionRootAttributes = Pick<
   'children' | 'id' | 'title'
 >
 
-export type StepDescriptionProps = Omit<ComponentProps, 'index'> & StepDescriptionRootAttributes
+export type StepDescriptionProps = Omit<ComponentProps, 'index'> &
+  StepDescriptionRootAttributes &
+  RefAttributes<HTMLSpanElement>
 
 /** A line of detail under the title. */
-export const StepDescription = forwardRef<HTMLSpanElement, StepDescriptionProps>(
-  (
-    { children, className, style, ...rest }: StepDescriptionProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ): ReactNode => {
-    const { isStyled } = useStepperContext('StepDescription')
-    const { status } = useStepContext('StepDescription')
+export function StepDescription({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: StepDescriptionProps): ReactNode {
+  const { isStyled } = useStepperContext('StepDescription')
+  const { status } = useStepContext('StepDescription')
 
-    return (
-      <span
-        className={joinClasses(isStyled && styles.description, className)}
-        data-loica-step-description=""
-        data-state={status}
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </span>
-    )
-  },
-)
-
-StepDescription.displayName = 'StepDescription'
+  return (
+    <span
+      className={joinClasses(isStyled && styles.description, className)}
+      data-loica-step-description=""
+      data-state={status}
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children}
+    </span>
+  )
+}

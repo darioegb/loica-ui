@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, KeyboardEvent, ReactNode } from 'react'
-import { forwardRef, useContext } from 'react'
+import type { HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react'
+import { useContext } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
@@ -33,7 +33,8 @@ type AccordionTriggerRootAttributes = Pick<HTMLAttributes<HTMLButtonElement>, 'c
 
 export type AccordionTriggerProps = Omit<ComponentProps, 'index'> &
   AccordionTriggerRootAttributes &
-  AccordionTriggerOwnProps
+  AccordionTriggerOwnProps &
+  RefAttributes<HTMLButtonElement>
 
 const stepKeys: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 }
 
@@ -61,56 +62,53 @@ function nextTrigger(triggers: HTMLButtonElement[], current: HTMLElement, key: s
  * `children` and an `AccordionIcon`; given `AccordionTitle` or `AccordionIcon` among its children
  * it renders them as written. The button has `data-open` while its item is open.
  */
-export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
-  (
-    { children, className, headingLevel = 3, icon, style, ...rest }: AccordionTriggerProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const accordion = useAccordionContext('AccordionTrigger')
-    const item = useAccordionItemContext('AccordionTrigger')
-    const insideHeading = useContext(AccordionHeadingContext)
-    const { isStyled } = accordion
+export function AccordionTrigger({
+  children,
+  className,
+  headingLevel = 3,
+  icon,
+  ref,
+  style,
+  ...rest
+}: AccordionTriggerProps): ReactNode {
+  const accordion = useAccordionContext('AccordionTrigger')
+  const item = useAccordionItemContext('AccordionTrigger')
+  const insideHeading = useContext(AccordionHeadingContext)
+  const { isStyled } = accordion
 
-    const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
-      const target = nextTrigger(ownTriggers(event.currentTarget), event.currentTarget, event.key)
-      if (!target) return
-      event.preventDefault()
-      target.focus()
-    }
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+    const target = nextTrigger(ownTriggers(event.currentTarget), event.currentTarget, event.key)
+    if (!target) return
+    event.preventDefault()
+    target.focus()
+  }
 
-    const button = (
-      <button
-        aria-controls={item.contentId}
-        aria-expanded={item.open}
-        className={joinClasses(isStyled && styles.trigger, className)}
-        data-open={item.open ? '' : undefined}
-        data-loica-accordion-trigger=""
-        disabled={item.disabled}
-        id={item.triggerId}
-        onClick={() => accordion.toggle(item.value)}
-        onKeyDown={handleKeyDown}
-        ref={ref}
-        style={style}
-        type="button"
-        {...rest}
-      >
-        {hasPart(children, TRIGGER_PARTS) ? (
-          children
-        ) : (
-          <>
-            <AccordionTitle>{children}</AccordionTitle>
-            {icon === null ? null : <AccordionIcon>{icon}</AccordionIcon>}
-          </>
-        )}
-      </button>
-    )
+  const button = (
+    <button
+      aria-controls={item.contentId}
+      aria-expanded={item.open}
+      className={joinClasses(isStyled && styles.trigger, className)}
+      data-open={item.open ? '' : undefined}
+      data-loica-accordion-trigger=""
+      disabled={item.disabled}
+      id={item.triggerId}
+      onClick={() => accordion.toggle(item.value)}
+      onKeyDown={handleKeyDown}
+      ref={ref}
+      style={style}
+      type="button"
+      {...rest}
+    >
+      {hasPart(children, TRIGGER_PARTS) ? (
+        children
+      ) : (
+        <>
+          <AccordionTitle>{children}</AccordionTitle>
+          {icon === null ? null : <AccordionIcon>{icon}</AccordionIcon>}
+        </>
+      )}
+    </button>
+  )
 
-    return insideHeading ? (
-      button
-    ) : (
-      <AccordionHeading level={headingLevel}>{button}</AccordionHeading>
-    )
-  },
-)
-
-AccordionTrigger.displayName = 'AccordionTrigger'
+  return insideHeading ? button : <AccordionHeading level={headingLevel}>{button}</AccordionHeading>
+}

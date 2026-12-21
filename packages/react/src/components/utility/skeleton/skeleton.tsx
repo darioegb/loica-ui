@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import styles from './skeleton.module.css'
 
@@ -38,69 +37,68 @@ export interface SkeletonOwnProps {
   width?: number | string
 }
 
-export type SkeletonProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & SkeletonOwnProps
+export type SkeletonProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & SkeletonOwnProps
 
 const toLength = (value: number | string | undefined): string | undefined =>
   typeof value === 'number' ? `${value}px` : value
 
-export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
-  (
-    {
-      className,
-      height,
-      lines = 1,
-      shape = 'text',
-      style,
-      variant = 'pulse',
-      width,
-      ...rest
-    }: SkeletonProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const isStyled = variant !== 'unstyled'
-    const count = shape === 'text' ? Math.max(1, Math.floor(lines)) : 1
-    const look = (extra?: string): string | undefined =>
-      joinClasses(isStyled && styles.skeleton, isStyled && styles[variant], extra)
-    const box = {
-      '--skeleton-height': toLength(height),
-      '--skeleton-width': toLength(width),
-      ...style,
-    } as CSSProperties
+export function Skeleton({
+  className,
+  height,
+  lines = 1,
+  ref,
+  shape = 'text',
+  style,
+  variant = 'pulse',
+  width,
+  ...rest
+}: SkeletonProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const count = shape === 'text' ? Math.max(1, Math.floor(lines)) : 1
+  const look = (extra?: string): string | undefined =>
+    joinClasses(isStyled && styles.skeleton, isStyled && styles[variant], extra)
+  const box = {
+    '--skeleton-height': toLength(height),
+    '--skeleton-width': toLength(width),
+    ...style,
+  } as CSSProperties
 
-    if (count > 1) {
-      return (
-        <div
-          aria-hidden="true"
-          className={joinClasses(
-            isStyled && styles.lines,
-            isStyled && styles[variant === 'wave' ? 'linesWave' : 'linesPulse'],
-            className,
-          )}
-          data-loica-skeleton-lines=""
-          data-shape={shape}
-          ref={ref}
-          style={box}
-          {...rest}
-        >
-          {[...new Array(count).keys()].map((line) => (
-            <span className={styles.line} data-loica-skeleton="" data-loica-skeleton-line="" key={line} />
-          ))}
-        </div>
-      )
-    }
-
+  if (count > 1) {
     return (
       <div
         aria-hidden="true"
-        className={look(joinClasses(isStyled && styles[shape], className))}
-        data-loica-skeleton=""
+        className={joinClasses(
+          isStyled && styles.lines,
+          isStyled && styles[variant === 'wave' ? 'linesWave' : 'linesPulse'],
+          className,
+        )}
+        data-loica-skeleton-lines=""
         data-shape={shape}
         ref={ref}
         style={box}
         {...rest}
-      />
+      >
+        {[...new Array(count).keys()].map((line) => (
+          <span
+            className={styles.line}
+            data-loica-skeleton=""
+            data-loica-skeleton-line=""
+            key={line}
+          />
+        ))}
+      </div>
     )
-  },
-)
+  }
 
-Skeleton.displayName = 'Skeleton'
+  return (
+    <div
+      aria-hidden="true"
+      className={look(joinClasses(isStyled && styles[shape], className))}
+      data-loica-skeleton=""
+      data-shape={shape}
+      ref={ref}
+      style={box}
+      {...rest}
+    />
+  )
+}

@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 export interface TableRowOwnProps {
@@ -17,14 +16,19 @@ type TableRowRootAttributes = Pick<
 
 export type TableRowProps = Omit<ComponentProps, 'index'> &
   TableRowRootAttributes &
-  TableRowOwnProps
+  TableRowOwnProps &
+  RefAttributes<HTMLTableRowElement>
 
 /** A `<tr>`. */
-export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
-  (
-    { children, className, selected = false, style, ...rest }: TableRowProps,
-    ref: ForwardedRef<HTMLTableRowElement>,
-  ): ReactNode => (
+export function TableRow({
+  children,
+  className,
+  ref,
+  selected = false,
+  style,
+  ...rest
+}: TableRowProps): ReactNode {
+  return (
     <tr
       aria-selected={selected ? true : undefined}
       className={className}
@@ -36,7 +40,5 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
     >
       {children}
     </tr>
-  ),
-)
-
-TableRow.displayName = 'TableRow'
+  )
+}

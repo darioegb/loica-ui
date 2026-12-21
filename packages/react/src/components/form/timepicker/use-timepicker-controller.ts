@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties, FocusEvent, ForwardedRef, ReactNode } from 'react'
+import type { CSSProperties, FocusEvent, ReactNode, Ref } from 'react'
 import { useCallback, useId, useMemo, useState } from 'react'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -30,7 +30,7 @@ interface TimePickerControllerOptions {
   defaultValue: string
   hour12: boolean
   icon?: ReactNode
-  inputRef: ForwardedRef<HTMLInputElement>
+  inputRef: Ref<HTMLInputElement> | undefined
   isPanel: boolean
   minuteStep: number
   onChange?: (value: string) => void
