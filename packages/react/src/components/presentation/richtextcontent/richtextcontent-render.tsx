@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
-import { Fragment } from 'react'
+import { createElement, Fragment } from 'react'
 import {
   BOLD,
   blockLength,
@@ -16,8 +16,12 @@ import type { Block, Doc, Run } from '../../form/richtexteditor/richtexteditor-m
 import { linkProps, safeHref } from '../../form/richtexteditor/richtexteditor-serialize'
 import type { RichTextLinkPolicy } from '../../form/richtexteditor/richtexteditor-types'
 
-const lines = (text: string): ReactNode[] =>
-  text.split('\n').flatMap((line, i) => (i ? [<br key={i} />, line] : [line]))
+const lines = (text: string): ReactNode =>
+  createElement(
+    Fragment,
+    null,
+    ...text.split('\n').flatMap((line, i) => (i ? [createElement('br'), line] : [line])),
+  )
 
 const renderRun = (run: Run, index: number, policy: RichTextLinkPolicy | undefined): ReactNode => {
   let node: ReactNode = lines(run.text)

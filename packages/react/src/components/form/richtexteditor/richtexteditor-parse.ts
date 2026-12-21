@@ -293,6 +293,65 @@ const pushBlock = (
   }
 }
 
+const walkText = (
+  node: HtmlNode,
+  parent: HtmlNode,
+  context: Context,
+  marks: number,
+  href: string | undefined,
+): void => {
+  if (node.nodeType !== TEXT || !((node as HtmlText).data.trim() || context.loose.length)) return
+  context.looseSource ??= parent as HtmlElement
+  inline(node, marks, href, context.loose, parent as HtmlElement, context, [], false)
+}
+
+const walkInline = (
+  element: HtmlElement,
+  parent: HtmlNode,
+  context: Context,
+  type: BlockType,
+  marks: number,
+  href: string | undefined,
+): void => {
+  if (!hasBlockDescendant(element)) {
+    context.looseSource ??= parent as HtmlElement
+    inline(element, marks, href, context.loose, parent as HtmlElement, context, [], false)
+    return
+  }
+  flush(context)
+  const link =
+    element.tagName.toUpperCase() === 'A'
+      ? (safeHref(element.getAttribute('href'), context.links) ?? href)
+      : href
+  walk(element, context, type, marksOf(element, marks), link)
+}
+
+const blockTypeOf = (element: HtmlElement, tag: string, type: BlockType): BlockType => {
+  if (!(tag in BLOCKS)) return type === 'quote' ? 'quote' : 'paragraph'
+  const own = BLOCKS[tag]
+  return wordListType(element) ?? (own === 'paragraph' && type === 'quote' ? 'quote' : own)
+}
+
+const walkBlock = (
+  element: HtmlElement,
+  tag: string,
+  context: Context,
+  type: BlockType,
+  marks: number,
+  href: string | undefined,
+): void => {
+  flush(context)
+  if (tag === 'UL' || tag === 'OL') {
+    walk(element, context, tag === 'UL' ? 'bullet' : 'ordered', marks, href)
+  } else if (tag === 'LI') {
+    pushBlock(element, type === 'ordered' ? 'ordered' : 'bullet', context, marks, href)
+  } else if ((tag === 'BLOCKQUOTE' || CONTAINERS.has(tag)) && hasBlockChild(element)) {
+    walk(element, context, tag === 'BLOCKQUOTE' ? 'quote' : type, marks, href)
+  } else {
+    pushBlock(element, blockTypeOf(element, tag, type), context, marks, href)
+  }
+}
+
 const walk = (
   parent: HtmlNode,
   context: Context,
@@ -302,47 +361,14 @@ const walk = (
 ): void => {
   for (const node of Array.from(parent.childNodes)) {
     if (node.nodeType !== ELEMENT) {
-      if (node.nodeType === TEXT && ((node as HtmlText).data.trim() || context.loose.length)) {
-        context.looseSource ??= parent as HtmlElement
-        inline(node, marks, href, context.loose, parent as HtmlElement, context, [], false)
-      }
+      walkText(node, parent, context, marks, href)
       continue
     }
     const element = node as HtmlElement
-    const tag = element.tagName.toUpperCase()
     if (isIgnored(element)) continue
-    if (!isBlockTag(tag)) {
-      if (hasBlockDescendant(element)) {
-        flush(context)
-        const link =
-          tag === 'A' ? (safeHref(element.getAttribute('href'), context.links) ?? href) : href
-        walk(element, context, type, marksOf(element, marks), link)
-      } else {
-        context.looseSource ??= parent as HtmlElement
-        inline(element, marks, href, context.loose, parent as HtmlElement, context, [], false)
-      }
-      continue
-    }
-    flush(context)
-    if (tag === 'UL' || tag === 'OL') {
-      walk(element, context, tag === 'UL' ? 'bullet' : 'ordered', marks, href)
-    } else if (tag === 'LI') {
-      pushBlock(element, type === 'ordered' ? 'ordered' : 'bullet', context, marks, href)
-    } else if ((tag === 'BLOCKQUOTE' || CONTAINERS.has(tag)) && hasBlockChild(element)) {
-      walk(element, context, tag === 'BLOCKQUOTE' ? 'quote' : type, marks, href)
-    } else if (tag in BLOCKS) {
-      const own = BLOCKS[tag]
-      const listType = wordListType(element)
-      pushBlock(
-        element,
-        listType ?? (own === 'paragraph' && type === 'quote' ? 'quote' : own),
-        context,
-        marks,
-        href,
-      )
-    } else {
-      pushBlock(element, type === 'quote' ? 'quote' : 'paragraph', context, marks, href)
-    }
+    const tag = element.tagName.toUpperCase()
+    if (isBlockTag(tag)) walkBlock(element, tag, context, type, marks, href)
+    else walkInline(element, parent, context, type, marks, href)
   }
   flush(context)
 }

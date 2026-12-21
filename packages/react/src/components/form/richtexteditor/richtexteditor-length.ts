@@ -20,19 +20,19 @@ export const selectionLength = (doc: Doc, selection: Selection): number => {
   return total
 }
 
-const isHighSurrogate = (code: number): boolean => code >= 0xd800 && code <= 0xdbff
+const endsWithHighSurrogate = (text: string): boolean => /[\uD800-\uDBFF]$/.test(text)
 
 /** The start of `text` that fits in `room` units, without cutting a character made of two. */
 export const fitText = (text: string, room: number): string => {
   if (text.length <= room) return text
-  const end = Math.max(room, 0)
-  return text.slice(0, end > 0 && isHighSurrogate(text.charCodeAt(end - 1)) ? end - 1 : end)
+  const head = text.slice(0, Math.max(room, 0))
+  return endsWithHighSurrogate(head) ? head.slice(0, -1) : head
 }
 
 const truncateRuns = (runs: readonly Run[], room: number): Run[] => {
   const kept = sliceRuns(runs, 0, room)
   const tail = kept[kept.length - 1]
-  if (tail && tail.text && isHighSurrogate(tail.text.charCodeAt(tail.text.length - 1))) {
+  if (tail && endsWithHighSurrogate(tail.text)) {
     kept[kept.length - 1] = { ...tail, text: tail.text.slice(0, -1) }
   }
   return normalizeRuns(kept)

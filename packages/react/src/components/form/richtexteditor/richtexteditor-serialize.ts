@@ -47,18 +47,17 @@ const escapeAttribute = (text: string): string => escapeHtml(text).replace(/"/g,
 /** The attributes the links of the HTML carry besides their `href`: the `rel` and the `target` of the policy. */
 export const linkProps = (
   policy: RichTextLinkPolicy | undefined,
-): { rel?: string; target?: string } => ({
-  ...((policy?.rel ?? (policy?.target ? 'noopener noreferrer' : undefined))
-    ? { rel: policy?.rel ?? 'noopener noreferrer' }
-    : {}),
-  ...(policy?.target ? { target: policy.target } : {}),
-})
+): { rel?: string; target?: string } => {
+  const target = policy?.target
+  const rel = policy?.rel ?? (target ? 'noopener noreferrer' : undefined)
+  return { ...(rel ? { rel } : {}), ...(target ? { target } : {}) }
+}
 
 export const linkAttributes = (policy: RichTextLinkPolicy | undefined): string => {
   const { rel, target } = linkProps(policy)
-  return `${rel ? ` rel="${escapeAttribute(rel)}"` : ''}${
-    target ? ` target="${escapeAttribute(target)}"` : ''
-  }`
+  const relAttribute = rel ? ` rel="${escapeAttribute(rel)}"` : ''
+  const targetAttribute = target ? ` target="${escapeAttribute(target)}"` : ''
+  return relAttribute + targetAttribute
 }
 
 const runHtml = (run: Run, policy: RichTextLinkPolicy | undefined): string => {

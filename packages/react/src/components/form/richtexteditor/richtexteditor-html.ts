@@ -65,7 +65,7 @@ const ENTITIES: Record<string, string> = {
 }
 
 LATIN1.forEach((name, i) => {
-  ENTITIES[name] = String.fromCharCode(160 + i)
+  ENTITIES[name] = String.fromCodePoint(160 + i)
 })
 
 const WINDOWS_1252: Record<number, number> = {
@@ -283,11 +283,11 @@ const TERMS = new Set(['dd', 'dt'])
 const CELLS = new Set(['td', 'th'])
 const SECTIONS = new Set(['tbody', 'tfoot', 'thead'])
 
-const isSpace = (code: number): boolean =>
-  code === 32 || code === 9 || code === 10 || code === 12 || code === 13
+const isSpace = (char: string | undefined): boolean =>
+  char === ' ' || char === '\t' || char === '\n' || char === '\f' || char === '\r'
 
-const isLetter = (code: number): boolean =>
-  (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+const isLetter = (char: string | undefined): boolean =>
+  char !== undefined && /^[A-Za-z]$/.test(char)
 
 interface Tag {
   name: string
@@ -295,47 +295,242 @@ interface Tag {
   end: number
 }
 
+const scan = (html: string, from: number, stop: (char: string) => boolean): number => {
+  let i = from
+  while (i < html.length && !stop(html[i])) i++
+  return i
+}
+
+const readValue = (html: string, from: number): { value: string; end: number } | null => {
+  const i = scan(html, from, (char) => !isSpace(char))
+  const quote = html[i]
+  if (quote === '"' || quote === "'") {
+    const close = html.indexOf(quote, i + 1)
+    return close === -1 ? null : { value: html.slice(i + 1, close), end: close + 1 }
+  }
+  const end = scan(html, i, (char) => isSpace(char) || char === '>')
+  return { value: html.slice(i, end), end }
+}
+
+const readAttribute = (
+  html: string,
+  start: number,
+): { key: string; value: string; end: number } | null => {
+  const nameEnd = scan(
+    html,
+    start + 1,
+    (char) => isSpace(char) || char === '/' || char === '>' || char === '=',
+  )
+  const key = html.slice(start, nameEnd).toLowerCase()
+  const i = scan(html, nameEnd, (char) => !isSpace(char))
+  if (html[i] !== '=') return { key, value: '', end: i }
+  const value = readValue(html, i + 1)
+  return value && { key, ...value }
+}
+
 const readTag = (html: string, start: number): Tag | null => {
-  const length = html.length
-  let i = start + 1
-  while (i < length && !isSpace(html.charCodeAt(i)) && html[i] !== '/' && html[i] !== '>') i++
-  const name = html.slice(start + 1, i).toLowerCase()
+  const nameEnd = scan(html, start + 1, (char) => isSpace(char) || char === '/' || char === '>')
+  const name = html.slice(start + 1, nameEnd).toLowerCase()
   const attributes = new Map<string, string>()
+  let i = nameEnd
   for (;;) {
-    while (i < length && (isSpace(html.charCodeAt(i)) || html[i] === '/')) i++
-    if (i >= length) return null
+    i = scan(html, i, (char) => !isSpace(char) && char !== '/')
+    if (i >= html.length) return null
     if (html[i] === '>') return { name, attributes, end: i + 1 }
-    const from = i
-    i++
-    while (
-      i < length &&
-      !isSpace(html.charCodeAt(i)) &&
-      html[i] !== '/' &&
-      html[i] !== '>' &&
-      html[i] !== '='
-    ) {
-      i++
+    const attribute = readAttribute(html, i)
+    if (!attribute) return null
+    i = attribute.end
+    if (!attributes.has(attribute.key)) attributes.set(attribute.key, decode(attribute.value))
+  }
+}
+
+class TreeBuilder {
+  readonly root = new ElementNode('body')
+  private readonly stack: ElementNode[] = [this.root]
+  private readonly active: (ElementNode | null)[] = []
+
+  private top(): ElementNode {
+    return this.stack[this.stack.length - 1]
+  }
+
+  private onStack(element: ElementNode): boolean {
+    return this.stack[element.slot] === element
+  }
+
+  private push(element: ElementNode): void {
+    element.slot = this.stack.length
+    this.stack.push(element)
+  }
+
+  append(parent: ElementNode, child: TextNode | ElementNode): void {
+    const previous = parent.childNodes[parent.childNodes.length - 1] as
+      TextNode | ElementNode | undefined
+    if (previous) previous.nextSibling = child
+    child.parentNode = parent
+    parent.childNodes.push(child)
+  }
+
+  text(raw: string): void {
+    if (!raw) return
+    const data = decode(raw)
+    if (this.top().name === 'head' && data.trim()) this.stack.pop()
+    const previous = this.top().childNodes[this.top().childNodes.length - 1]
+    if (previous?.nodeType === TEXT) (previous as TextNode).data += data
+    else {
+      this.reconstruct()
+      this.append(this.top(), new TextNode(data))
     }
-    const key = html.slice(from, i).toLowerCase()
-    while (i < length && isSpace(html.charCodeAt(i))) i++
-    let value = ''
-    if (html[i] === '=') {
-      i++
-      while (i < length && isSpace(html.charCodeAt(i))) i++
-      const quote = html[i]
-      if (quote === '"' || quote === "'") {
-        const close = html.indexOf(quote, i + 1)
-        if (close === -1) return null
-        value = html.slice(i + 1, close)
-        i = close + 1
-      } else {
-        const begin = i
-        while (i < length && !isSpace(html.charCodeAt(i)) && html[i] !== '>') i++
-        value = html.slice(begin, i)
+  }
+
+  private openIndex(names: ReadonlySet<string> | string, stops: ReadonlySet<string>): number {
+    for (let i = this.stack.length - 1; i > 0; i--) {
+      const name = this.stack[i].name
+      if (typeof names === 'string' ? name === names : names.has(name)) return i
+      if (stops.has(name)) return -1
+    }
+    return -1
+  }
+
+  private clearToMarker(): void {
+    while (this.active.length && this.active.pop() !== null) continue
+  }
+
+  private closeTo(index: number): void {
+    if (index <= 0) return
+    for (let i = this.stack.length - 1; i >= index; i--) {
+      if (MARKERS.has(this.stack[i].name)) this.clearToMarker()
+    }
+    this.stack.length = index
+  }
+
+  private forget(name: string): void {
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const entry = this.active[i]
+      if (entry === null) return
+      if (entry.name === name) {
+        this.active.splice(i, 1)
+        return
       }
     }
-    if (!attributes.has(key)) attributes.set(key, decode(value))
   }
+
+  private reconstruct(): void {
+    const last = this.active[this.active.length - 1]
+    if (!last || this.onStack(last)) return
+    let start = this.active.length - 1
+    while (start > 0) {
+      const previous = this.active[start - 1]
+      if (!previous || this.onStack(previous)) break
+      start--
+    }
+    for (let k = start; k < this.active.length && this.stack.length < MAX_DEPTH; k++) {
+      const entry = this.active[k] as ElementNode
+      const clone = new ElementNode(entry.name, entry.attributes)
+      this.append(this.top(), clone)
+      this.push(clone)
+      this.active[k] = clone
+    }
+  }
+
+  private closeImplied(name: string): void {
+    if (name === 'li') this.closeTo(this.openIndex('li', ITEM_STOPS))
+    else if (name === 'dd' || name === 'dt') {
+      this.closeTo(this.openIndex(TERMS, DEFINITION_STOPS))
+    } else if (name === 'td' || name === 'th') this.closeTo(this.openIndex(CELLS, TABLE))
+    else if (name === 'tr') this.closeTo(this.openIndex('tr', TABLE))
+    else if (SECTIONS.has(name)) this.closeTo(this.openIndex(SECTIONS, TABLE))
+    else if (name === 'a') {
+      this.closeTo(this.openIndex('a', SCOPE))
+      this.forget('a')
+    }
+  }
+
+  private enter(element: ElementNode): void {
+    this.push(element)
+    if (MARKERS.has(element.name)) this.active.push(null)
+    else if (FORMATTING.has(element.name)) {
+      if (this.active.length >= MAX_ACTIVE) this.active.shift()
+      this.active.push(element)
+    }
+  }
+
+  open(name: string, attributes: Map<string, string>): ElementNode | undefined {
+    if (name === 'html') return undefined
+    if (name === 'body') {
+      this.closeTo(this.openIndex('head', NOWHERE))
+      return undefined
+    }
+    if (this.top().name === 'head' && !HEAD_CONTENT.has(name)) this.stack.pop()
+    if (CLOSES_PARAGRAPH.has(name)) this.closeTo(this.openIndex('p', SCOPE))
+    if (HEADINGS.has(name) && HEADINGS.has(this.top().name)) this.stack.pop()
+    this.closeImplied(name)
+    if (!KEEPS_FORMATTING.has(name)) this.reconstruct()
+
+    const element = new ElementNode(name, attributes)
+    this.append(this.top(), element)
+    if (!VOID.has(name) && this.stack.length < MAX_DEPTH) this.enter(element)
+    return element
+  }
+
+  private scopeOf(name: string): ReadonlySet<string> {
+    if (name === 'table') return NOWHERE
+    if (TABLE_PARTS.has(name)) return TABLE
+    return name === 'li' ? LIST_SCOPE : SCOPE
+  }
+
+  close(name: string): void {
+    if (name === 'html' || name === 'body') return
+    if (name === 'br') {
+      this.open('br', new Map())
+      return
+    }
+    if (FORMATTING.has(name)) this.forget(name)
+    const index = this.openIndex(name, this.scopeOf(name))
+    if (index > 0) this.closeTo(index)
+  }
+}
+
+const skipTo = (html: string, marker: string, from: number, width: number): number => {
+  const end = html.indexOf(marker, from)
+  return end === -1 ? html.length : end + width
+}
+
+const skipComment = (html: string, i: number): number => {
+  if (html.startsWith('<!-->', i)) return i + 5
+  if (html.startsWith('<!--->', i)) return i + 6
+  return skipTo(html, '-->', i + 4, 3)
+}
+
+const readEndTag = (html: string, i: number, builder: TreeBuilder): number => {
+  if (!isLetter(html[i + 2])) return skipTo(html, '>', i, 1)
+  const tag = readTag(html, i + 1)
+  if (!tag) return -1
+  builder.close(tag.name)
+  return tag.end
+}
+
+const readStartTag = (html: string, i: number, builder: TreeBuilder): number => {
+  const tag = readTag(html, i)
+  if (!tag) return -1
+  const element = builder.open(tag.name, tag.attributes)
+  if (!element || !(RAW.has(tag.name) || ESCAPABLE_RAW.has(tag.name))) return tag.end
+  const closing = new RegExp(String.raw`</${tag.name}(?=[\s/>])`, 'gi')
+  closing.lastIndex = tag.end
+  const found = closing.exec(html)
+  const end = found ? found.index : html.length
+  const raw = html.slice(tag.end, end)
+  if (raw) builder.append(element, new TextNode(RAW.has(tag.name) ? raw : decode(raw)))
+  return end
+}
+
+const readMarkup = (html: string, i: number, builder: TreeBuilder): number => {
+  const next = html[i + 1]
+  if (html.startsWith('<!--', i)) return skipComment(html, i)
+  if (next === '!' || next === '?') return skipTo(html, '>', i, 1)
+  if (next === '/') return readEndTag(html, i, builder)
+  if (isLetter(next)) return readStartTag(html, i, builder)
+  builder.text('<')
+  return i + 1
 }
 
 /**
@@ -348,189 +543,17 @@ const readTag = (html: string, start: number): Tag | null => {
  * structure of the result, never make it unsafe.
  */
 export const parseHtml = (html: string): HtmlElement => {
-  const root = new ElementNode('body')
-  const stack: ElementNode[] = [root]
-  const top = (): ElementNode => stack[stack.length - 1]
-  const active: (ElementNode | null)[] = []
-  const onStack = (element: ElementNode): boolean => stack[element.slot] === element
-  const push = (element: ElementNode): void => {
-    element.slot = stack.length
-    stack.push(element)
-  }
-
-  const append = (parent: ElementNode, child: TextNode | ElementNode): void => {
-    const previous = parent.childNodes[parent.childNodes.length - 1] as
-      TextNode | ElementNode | undefined
-    if (previous) previous.nextSibling = child
-    child.parentNode = parent
-    parent.childNodes.push(child)
-  }
-
-  const text = (raw: string): void => {
-    if (!raw) return
-    const data = decode(raw)
-    if (top().name === 'head' && data.trim()) stack.pop()
-    const previous = top().childNodes[top().childNodes.length - 1]
-    if (previous?.nodeType === TEXT) (previous as TextNode).data += data
-    else {
-      reconstruct()
-      append(top(), new TextNode(data))
-    }
-  }
-
-  const openIndex = (names: ReadonlySet<string> | string, stops: ReadonlySet<string>): number => {
-    for (let i = stack.length - 1; i > 0; i--) {
-      const name = stack[i].name
-      if (typeof names === 'string' ? name === names : names.has(name)) return i
-      if (stops.has(name)) return -1
-    }
-    return -1
-  }
-
-  const clearToMarker = (): void => {
-    while (active.length && active.pop() !== null) continue
-  }
-
-  const closeTo = (index: number): void => {
-    if (index <= 0) return
-    for (let i = stack.length - 1; i >= index; i--) if (MARKERS.has(stack[i].name)) clearToMarker()
-    stack.length = index
-  }
-
-  const forget = (name: string): void => {
-    for (let i = active.length - 1; i >= 0; i--) {
-      const entry = active[i]
-      if (entry === null) return
-      if (entry.name === name) {
-        active.splice(i, 1)
-        return
-      }
-    }
-  }
-
-  function reconstruct(): void {
-    const last = active[active.length - 1]
-    if (!last || onStack(last)) return
-    let start = active.length - 1
-    while (start > 0) {
-      const previous = active[start - 1]
-      if (!previous || onStack(previous)) break
-      start--
-    }
-    for (let k = start; k < active.length && stack.length < MAX_DEPTH; k++) {
-      const entry = active[k] as ElementNode
-      const clone = new ElementNode(entry.name, entry.attributes)
-      append(top(), clone)
-      push(clone)
-      active[k] = clone
-    }
-  }
-
-  const closeParagraph = (): void => closeTo(openIndex('p', SCOPE))
-
-  const open = (name: string, attributes: Map<string, string>): ElementNode | undefined => {
-    if (name === 'html') return undefined
-    if (name === 'body') {
-      closeTo(openIndex('head', NOWHERE))
-      return undefined
-    }
-    if (top().name === 'head' && !HEAD_CONTENT.has(name)) stack.pop()
-    if (CLOSES_PARAGRAPH.has(name)) closeParagraph()
-    if (HEADINGS.has(name) && HEADINGS.has(top().name)) stack.pop()
-    if (name === 'li') closeTo(openIndex('li', ITEM_STOPS))
-    else if (name === 'dd' || name === 'dt') {
-      closeTo(openIndex(TERMS, DEFINITION_STOPS))
-    } else if (name === 'td' || name === 'th') closeTo(openIndex(CELLS, TABLE))
-    else if (name === 'tr') closeTo(openIndex('tr', TABLE))
-    else if (name === 'thead' || name === 'tbody' || name === 'tfoot') {
-      closeTo(openIndex(SECTIONS, TABLE))
-    } else if (name === 'a') {
-      closeTo(openIndex('a', SCOPE))
-      forget('a')
-    }
-    if (!KEEPS_FORMATTING.has(name)) reconstruct()
-
-    const element = new ElementNode(name, attributes)
-    append(top(), element)
-    if (!VOID.has(name) && stack.length < MAX_DEPTH) {
-      push(element)
-      if (MARKERS.has(name)) active.push(null)
-      else if (FORMATTING.has(name)) {
-        if (active.length >= MAX_ACTIVE) active.shift()
-        active.push(element)
-      }
-    }
-    return element
-  }
-
-  const close = (name: string): void => {
-    if (name === 'html' || name === 'body') return
-    if (name === 'br') {
-      open('br', new Map())
-      return
-    }
-    if (FORMATTING.has(name)) forget(name)
-    const stops =
-      name === 'table'
-        ? NOWHERE
-        : TABLE_PARTS.has(name)
-          ? TABLE
-          : name === 'li'
-            ? LIST_SCOPE
-            : SCOPE
-    const index = openIndex(name, stops)
-    if (index > 0) closeTo(index)
-  }
-
-  const length = html.length
+  const builder = new TreeBuilder()
   let i = 0
-  while (i < length) {
+  while (i < html.length) {
     const lt = html.indexOf('<', i)
     if (lt === -1) {
-      text(html.slice(i))
+      builder.text(html.slice(i))
       break
     }
-    if (lt > i) text(html.slice(i, lt))
-    i = lt
-    const next = html.charCodeAt(i + 1)
-    if (html.startsWith('<!--', i)) {
-      if (html.startsWith('<!-->', i)) i += 5
-      else if (html.startsWith('<!--->', i)) i += 6
-      else {
-        const end = html.indexOf('-->', i + 4)
-        i = end === -1 ? length : end + 3
-      }
-    } else if (next === 33 || next === 63) {
-      const end = html.indexOf('>', i)
-      i = end === -1 ? length : end + 1
-    } else if (next === 47) {
-      if (isLetter(html.charCodeAt(i + 2))) {
-        const tag = readTag(html, i + 1)
-        if (!tag) break
-        close(tag.name)
-        i = tag.end
-      } else {
-        const end = html.indexOf('>', i)
-        i = end === -1 ? length : end + 1
-      }
-    } else if (isLetter(next)) {
-      const tag = readTag(html, i)
-      if (!tag) break
-      i = tag.end
-      const element = open(tag.name, tag.attributes)
-      if (element && (RAW.has(tag.name) || ESCAPABLE_RAW.has(tag.name))) {
-        const closing = new RegExp(`</${tag.name}(?=[\\s/>])`, 'gi')
-        closing.lastIndex = i
-        const found = closing.exec(html)
-        const end = found ? found.index : length
-        const raw = html.slice(i, end)
-        if (raw) append(element, new TextNode(RAW.has(tag.name) ? raw : decode(raw)))
-        i = end
-      }
-    } else {
-      text('<')
-      i++
-    }
+    if (lt > i) builder.text(html.slice(i, lt))
+    i = readMarkup(html, lt, builder)
+    if (i === -1) break
   }
-  return root
+  return builder.root
 }

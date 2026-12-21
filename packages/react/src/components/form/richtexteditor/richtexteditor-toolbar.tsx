@@ -86,7 +86,7 @@ export const RichTextEditorToolbar = forwardRef<HTMLDivElement, RichTextEditorTo
     }
 
     const applyLink = (href: string | null): boolean => {
-      const address = href && href.trim() ? normalizeUrl(href) : null
+      const address = href?.trim() ? normalizeUrl(href) : null
       if (address !== null && safeHref(address, linkPolicy) === undefined) return false
       controller?.setLink(address)
       closeLink()
