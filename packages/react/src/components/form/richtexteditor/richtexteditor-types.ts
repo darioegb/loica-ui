@@ -119,6 +119,13 @@ export interface RichTextEditorOwnProps {
    */
   disabled?: boolean
   /**
+   * The most characters of text the content can have, counted in UTF-16 units like the `maxLength` of an input, with
+   * one for each break between paragraphs. Typing and pasting stop at the limit, a paste keeps the start of what fits,
+   * and a `value` that is longer loses its end. A composition (an IME or a phone keyboard) can pass the limit until it
+   * ends, and then the excess before the caret is removed. The server still has to validate the length.
+   */
+  maxLength?: number
+  /**
    * Which addresses a link may have, in the link field, in what is pasted and in `value`. A link that doesn't comply
    * loses its link and keeps its text; the link field marks the address as invalid.
    */

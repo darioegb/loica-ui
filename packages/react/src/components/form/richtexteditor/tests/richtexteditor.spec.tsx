@@ -433,6 +433,112 @@ describe('RichTextEditor', () => {
     })
   })
 
+  describe('maxLength', () => {
+    const type = (data: string): void => {
+      before('insertText', { data })
+    }
+
+    it('stops typing at the limit', () => {
+      const { onValueChange } = setup({ defaultValue: '<p>ab</p>', maxLength: 3 })
+      select(textOf('p'), 2)
+      type('c')
+      type('d')
+      expect(html()).toBe('<p>abc</p>')
+      expect(last(onValueChange)).toBe('<p>abc</p>')
+    })
+
+    it('keeps the start of what is typed and what the keyboard replaces', () => {
+      setup({ defaultValue: '<p>ab</p>', maxLength: 4 })
+      select(textOf('p'), 1)
+      type('xyz')
+      expect(html()).toBe('<p>axyb</p>')
+      select(textOf('p'), 1, textOf('p'), 3)
+      type('123')
+      expect(html()).toBe('<p>a12b</p>')
+    })
+
+    it('inserts in the middle without cutting the end', () => {
+      setup({ defaultValue: '<p>abcd</p>', maxLength: 5 })
+      select(textOf('p'), 2)
+      type('xy')
+      expect(html()).toBe('<p>abxcd</p>')
+    })
+
+    it('replaces a word the spellchecker corrects only as far as it fits', () => {
+      setup({ defaultValue: '<p>ab</p>', maxLength: 3 })
+      before('insertReplacementText', {
+        data: 'abcdef',
+        ranges: [span(textOf('p'), 0, 2)],
+      })
+      expect(html()).toBe('<p>abc</p>')
+    })
+
+    it('does not split a block or add a line break when there is no room', () => {
+      setup({ defaultValue: '<p>ab</p>', maxLength: 2 })
+      select(textOf('p'), 1)
+      before('insertParagraph')
+      before('insertLineBreak')
+      expect(html()).toBe('<p>ab</p>')
+    })
+
+    it('counts the break between blocks', () => {
+      setup({ defaultValue: '<p>ab</p><p>c</p>', maxLength: 4 })
+      select(textOf('p', 1), 1)
+      type('d')
+      expect(html()).toBe('<p>ab</p><p>c</p>')
+      select(textOf('p', 0), 1, textOf('p', 1), 1)
+      before('insertParagraph')
+      expect(html()).toBe('<p>a</p><p><br></p>')
+    })
+
+    it('keeps the start of a paste that does not fit', () => {
+      const { onValueChange } = setup({ defaultValue: '<p></p>', maxLength: 5 })
+      select(editor().querySelector('p') as Node, 0)
+      paste({ 'text/html': '<h2>abc</h2><p>def</p>' })
+      expect(html()).toBe('<h2>abc</h2><p>d</p>')
+      expect(last(onValueChange)).toBe('<h2>abc</h2><p>d</p>')
+      paste({ 'text/plain': 'xyz' })
+      expect(html()).toBe('<h2>abc</h2><p>d</p>')
+    })
+
+    it('lets a paste replace the selection', () => {
+      setup({ defaultValue: '<p>abcd</p>', maxLength: 4 })
+      select(textOf('p'), 1, textOf('p'), 3)
+      paste({ 'text/plain': 'xyz' })
+      expect(html()).toBe('<p>axyd</p>')
+    })
+
+    it('cuts a value that is longer and still allows deleting', () => {
+      const { onValueChange } = setup({ defaultValue: '<p>abcdef</p>', maxLength: 3 })
+      expect(html()).toBe('<p>abc</p>')
+      select(textOf('p'), 3)
+      before('deleteContentBackward')
+      type('z')
+      expect(last(onValueChange)).toBe('<p>abz</p>')
+    })
+
+    it('cuts the content when the limit gets lower', () => {
+      const { rerender, onValueChange } = setup({ defaultValue: '<p>abcdef</p>' })
+      rerender(<RichTextEditor maxLength={2} onValueChange={onValueChange} />)
+      expect(html()).toBe('<p>ab</p>')
+      expect(last(onValueChange)).toBe('<p>ab</p>')
+    })
+
+    it('removes the excess before the caret when a composition ends', () => {
+      const { onValueChange } = setup({ defaultValue: '<p>abXY</p>', maxLength: 5 })
+      select(textOf('p'), 2)
+      fireEvent.compositionStart(editor())
+      before('insertCompositionText', { data: 'にほん', isComposing: true })
+      textOf('p').data = 'abにほんXY'
+      select(textOf('p'), 5)
+      fireEvent.input(editor())
+      fireEvent.compositionEnd(editor())
+      expect(html()).toBe('<p>abにXY</p>')
+      expect(last(onValueChange)).toBe('<p>abにXY</p>')
+      expect(document.getSelection()?.anchorOffset).toBe(3)
+    })
+  })
+
   it('handles a drop and ignores what it does not know', () => {
     setup({ defaultValue: '<p>ab</p>' })
     select(textOf('p'), 1)

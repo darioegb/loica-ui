@@ -79,6 +79,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       defaultValue = '',
       disabled = false,
       linkPolicy,
+      maxLength,
       onValueChange,
       placeholder,
       readOnly = false,
@@ -103,7 +104,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       value,
     })
     const current = useRef(html)
-    const restrictions = JSON.stringify({ allowedFormats, linkPolicy })
+    const restrictions = JSON.stringify({ allowedFormats, linkPolicy, maxLength })
     const normalizer = useMemo<Normalizer | null>(
       () => createNormalizer(JSON.parse(restrictions) as RichTextRestrictions),
       [restrictions],

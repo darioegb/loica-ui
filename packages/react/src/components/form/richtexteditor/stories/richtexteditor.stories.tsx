@@ -255,6 +255,21 @@ export const AllowedFormats: Story = {
 }
 
 /**
+ * **maxLength** limits the characters of text, counted like the `maxLength` of an input (UTF-16 units) with one for
+ * each break between paragraphs. Typing stops at the limit without cutting the end of the content, a paste keeps the
+ * start of what fits, and a **value** that is longer loses its end. A composition, as with an IME or a phone keyboard,
+ * can pass the limit until it ends, and then the excess before the caret is removed. The server still has to validate
+ * the length.
+ */
+export const MaxLength: Story = {
+  args: {
+    'aria-label': 'Short note',
+    defaultValue: '<p>Only forty characters fit in this note.</p>',
+    maxLength: 40,
+  },
+}
+
+/**
  * With **toolbar** set to `false` there are no buttons, only the keyboard shortcuts and the typing shortcuts.
  */
 export const WithoutToolbar: Story = {

@@ -49,6 +49,13 @@ import {
   mapRuns,
   UNDERLINE,
 } from './richtexteditor-model'
+import {
+  docLength,
+  fitText,
+  selectionLength,
+  trimBeforeCaret,
+  truncateBlocks,
+} from './richtexteditor-length'
 import type { Normalizer } from './richtexteditor-normalize'
 import { fromHtml, fromText, parseDom } from './richtexteditor-parse'
 
@@ -211,6 +218,14 @@ export class EditorController {
   }
 
   private apply(proposed: EditorState, kind: string): void {
+    const max = this.normalizer?.maxLength
+    if (
+      max !== undefined &&
+      docLength(proposed.doc) > max &&
+      docLength(proposed.doc) > docLength(this.state.doc)
+    ) {
+      return
+    }
     const next = this.normalizer ? this.normalizer.state(proposed) : proposed
     if (next === this.state) return
     if (next.doc === this.state.doc) {
@@ -322,7 +337,6 @@ export class EditorController {
   private reconcile(): void {
     const parsed = parseDom(this.root, true)
     const { elements } = parsed
-    const doc = this.normalizer ? this.normalizer.doc(parsed.doc) : parsed.doc
     const domSelection = this.root.ownerDocument.getSelection()
     const found = domSelection
       ? selectionFromDom(
@@ -332,6 +346,15 @@ export class EditorController {
           [domSelection.focusNode, domSelection.focusOffset],
         )
       : null
+    let { doc } = parsed
+    let caret = found
+    const max = this.normalizer?.maxLength
+    if (max !== undefined && found && docLength(doc) > max) {
+      const trimmed = trimBeforeCaret(doc, found, docLength(doc) - max)
+      doc = trimmed.doc
+      caret = trimmed.selection
+    }
+    if (this.normalizer) doc = this.normalizer.doc(doc)
     if (!this.composing) {
       const base = this.composeBase
       this.composeBase = null
@@ -343,7 +366,7 @@ export class EditorController {
     for (const block of this.state.doc.blocks) this.cache.elements.delete(block)
     this.state = this.withComposedMarks({
       doc,
-      selection: clampSelection(doc, found ?? this.state.selection),
+      selection: clampSelection(doc, caret ?? this.state.selection),
       pending: null,
     })
     this.elements = elements
@@ -389,7 +412,7 @@ export class EditorController {
     else if (type in MARK_FORMATS) this.apply(toggleMark(state, MARK_FORMATS[type]), 'format')
     else if (type === 'insertText') this.typeText(data)
     else if (type === 'insertReplacementText') {
-      this.apply(insertText({ ...state, selection: range ?? state.selection }, data), 'replace')
+      this.insert({ ...state, selection: range ?? state.selection }, data, 'replace')
     } else if (type === 'insertParagraph' && !this.softBreak) this.apply(splitBlock(state), 'split')
     else if (type === 'insertParagraph' || type === 'insertLineBreak') {
       this.apply(insertText(state, '\n'), 'split')
@@ -409,16 +432,29 @@ export class EditorController {
   private typeText(text: string): void {
     const formatted = text === ' ' ? autoformat(this.state, this.normalizer?.accepts) : null
     if (formatted) this.apply(formatted, 'format')
-    else this.apply(insertText(this.state, text), 'type')
+    else this.insert(this.state, text, 'type')
+  }
+
+  private room(selection: Selection): number {
+    const max = this.normalizer?.maxLength
+    return max === undefined
+      ? Infinity
+      : max - docLength(this.state.doc) + selectionLength(this.state.doc, selection)
+  }
+
+  private insert(state: EditorState, text: string, kind: string): void {
+    const fitted = fitText(text, this.room(state.selection))
+    if (fitted) this.apply(insertText(state, fitted), kind)
   }
 
   private paste(data: DataTransfer, selection?: Selection): void {
     const html = data.getData('text/html')
     const parsed = html ? fromHtml(html).blocks : []
     const hasContent = parsed.some((block) => blockLength(block) > 0)
-    const blocks = hasContent ? parsed : fromText(data.getData('text/plain')).blocks
+    const all = hasContent ? parsed : fromText(data.getData('text/plain')).blocks
     const state = selection ? { ...this.state, selection } : this.state
-    this.apply(insertBlocks(state, blocks), 'paste')
+    const blocks = truncateBlocks(all, this.room(state.selection))
+    if (blocks.length) this.apply(insertBlocks(state, blocks), 'paste')
   }
 
   private onPaste = (event: ClipboardEvent): void => {

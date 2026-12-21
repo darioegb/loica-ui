@@ -1,6 +1,7 @@
 import type { Align, Block, BlockType, Doc, EditorState, Run } from './richtexteditor-model'
 import {
   BOLD,
+  clampSelection,
   CODE,
   FONT_MASK,
   ITALIC,
@@ -8,12 +9,14 @@ import {
   SIZE_MASK,
   UNDERLINE,
 } from './richtexteditor-model'
+import { truncateDoc } from './richtexteditor-length'
 import { safeHref } from './richtexteditor-serialize'
 import type { RichTextFormat, RichTextLinkPolicy } from './richtexteditor-types'
 
 export interface RichTextRestrictions {
   allowedFormats?: readonly RichTextFormat[]
   linkPolicy?: RichTextLinkPolicy
+  maxLength?: number
 }
 
 export interface Normalizer {
@@ -21,6 +24,7 @@ export interface Normalizer {
   accepts: (type: BlockType) => boolean
   allows: (format: RichTextFormat) => boolean
   doc: (doc: Doc) => Doc
+  maxLength: number | undefined
   state: (state: EditorState) => EditorState
 }
 
@@ -59,8 +63,10 @@ const MARK_FORMATS: [RichTextFormat, number][] = [
 export const createNormalizer = ({
   allowedFormats,
   linkPolicy,
+  maxLength: limit,
 }: RichTextRestrictions): Normalizer | null => {
-  if (!allowedFormats && !linkPolicy) return null
+  const maxLength = limit !== undefined && limit >= 0 ? Math.floor(limit) : undefined
+  if (!allowedFormats && !linkPolicy && maxLength === undefined) return null
   const allowed = allowedFormats ? new Set(allowedFormats) : null
   const allows = (format: RichTextFormat): boolean => !allowed || allowed.has(format)
   const stripped = MARK_FORMATS.reduce(
@@ -116,7 +122,8 @@ export const createNormalizer = ({
 
   const doc = (value: Doc): Doc => {
     const blocks = value.blocks.map(blockOf)
-    return blocks.every((block, i) => block === value.blocks[i]) ? value : { blocks }
+    const clean = blocks.every((block, i) => block === value.blocks[i]) ? value : { blocks }
+    return maxLength === undefined ? clean : truncateDoc(clean, maxLength)
   }
 
   const state = (value: EditorState): EditorState => {
@@ -124,8 +131,13 @@ export const createNormalizer = ({
     const pending = value.pending === null ? null : value.pending & ~stripped
     return next === value.doc && pending === value.pending
       ? value
-      : { ...value, doc: next, pending }
+      : {
+          ...value,
+          doc: next,
+          pending,
+          selection: next === value.doc ? value.selection : clampSelection(next, value.selection),
+        }
   }
 
-  return { accepts, allows, doc, linkPolicy, state }
+  return { accepts, allows, doc, linkPolicy, maxLength, state }
 }

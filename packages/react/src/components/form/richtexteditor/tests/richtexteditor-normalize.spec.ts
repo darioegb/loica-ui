@@ -125,6 +125,37 @@ describe('createNormalizer', () => {
     expect(normalizer.state({ ...state, pending: null }).pending).toBeNull()
   })
 
+  it('cuts the end of the content at the limit', () => {
+    const normalizer = createNormalizer({ maxLength: 4 })!
+    expect(normalizer.maxLength).toBe(4)
+    const doc = normalizer.doc({
+      blocks: [
+        { type: 'paragraph', runs: [text('ab', BOLD)] },
+        { type: 'paragraph', runs: [text('cd')] },
+      ],
+    })
+    expect(doc.blocks.map((block) => block.runs)).toEqual([[text('ab', BOLD)], [text('c')]])
+    const fits = { blocks: [{ type: 'paragraph' as const, runs: [text('abcd')] }] }
+    expect(normalizer.doc(fits)).toBe(fits)
+  })
+
+  it('moves the caret that was in the part it cuts', () => {
+    const normalizer = createNormalizer({ maxLength: 2 })!
+    const state = createState({ blocks: [{ type: 'paragraph', runs: [text('abcd')] }] })
+    const moved = normalizer.state({
+      ...state,
+      selection: { anchor: { block: 0, offset: 4 }, focus: { block: 0, offset: 4 } },
+    })
+    expect(moved.selection.focus).toEqual({ block: 0, offset: 2 })
+  })
+
+  it('ignores a limit that is not a number of characters', () => {
+    expect(createNormalizer({ maxLength: -1 })).toBeNull()
+    expect(createNormalizer({ maxLength: Number.NaN })).toBeNull()
+    expect(createNormalizer({ maxLength: 2.9 })!.maxLength).toBe(2)
+    expect(createNormalizer({ maxLength: 0 })!.maxLength).toBe(0)
+  })
+
   it('says which formats and block types are allowed', () => {
     const normalizer = createNormalizer({ allowedFormats: ['heading2'] })!
     expect(normalizer.allows('heading2')).toBe(true)
