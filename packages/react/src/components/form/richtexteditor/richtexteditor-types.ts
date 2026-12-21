@@ -41,6 +41,13 @@ export interface RichTextLinkPolicy {
    * @default true
    */
   relative?: boolean
+  /**
+   * The `rel` that `sanitizeRichText` and `RichTextContent` write on every link. With a `target` and no `rel` it is
+   * `noopener noreferrer`. The editor doesn't write it: it is not part of what the user edits.
+   */
+  rel?: string
+  /** The `target` that `sanitizeRichText` and `RichTextContent` write on every link, such as `_blank`. */
+  target?: string
 }
 
 /**

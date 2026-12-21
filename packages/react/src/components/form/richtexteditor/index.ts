@@ -17,5 +17,10 @@ export {
 export { RichTextEditorContent } from './richtexteditor-content'
 export { RichTextEditorGroup } from './richtexteditor-group'
 export { htmlToMarkdown } from './richtexteditor-markdown'
+export {
+  getRichTextLength,
+  sanitizeRichText,
+  type RichTextSanitizeOptions,
+} from './richtexteditor-sanitize'
 export { RichTextEditorTool } from './richtexteditor-tool'
 export { RichTextEditorToolbar } from './richtexteditor-toolbar'

@@ -44,7 +44,15 @@ const escapeHtml = (text: string): string =>
 
 const escapeAttribute = (text: string): string => escapeHtml(text).replace(/"/g, '&quot;')
 
-const runHtml = (run: Run): string => {
+/** The attributes the links of the HTML carry besides their `href`: the `rel` and the `target` of the policy. */
+export const linkAttributes = (policy: RichTextLinkPolicy | undefined): string => {
+  const rel = policy?.rel ?? (policy?.target ? 'noopener noreferrer' : undefined)
+  return `${rel ? ` rel="${escapeAttribute(rel)}"` : ''}${
+    policy?.target ? ` target="${escapeAttribute(policy.target)}"` : ''
+  }`
+}
+
+const runHtml = (run: Run, attributes: string): string => {
   let html = escapeHtml(run.text).replace(/\n/g, '<br>')
   if (run.marks & CODE) html = `<code>${html}</code>`
   if (run.marks & UNDERLINE) html = `<u>${html}</u>`
@@ -57,19 +65,20 @@ const runHtml = (run: Run): string => {
     html = `<span style="${css.filter(Boolean).join(';')}">${html}</span>`
   }
   const href = safeHref(run.href)
-  return href ? `<a href="${escapeAttribute(href)}">${html}</a>` : html
+  return href ? `<a href="${escapeAttribute(href)}"${attributes}>${html}</a>` : html
 }
 
 export const alignStyle = (block: Block): string =>
   block.align ? ` style="text-align:${block.align}"` : ''
 
-export const inlineHtml = (block: Block): string => {
+export const inlineHtml = (block: Block, attributes = ''): string => {
   if (block.type === 'code') return escapeHtml(blockText(block))
-  const html = block.runs.map(runHtml).join('')
+  const html = block.runs.map((run) => runHtml(run, attributes)).join('')
   return blockLength(block) === 0 || blockText(block).endsWith('\n') ? `${html}<br>` : html
 }
 
-export const toHtml = (doc: Doc): string => {
+export const toHtml = (doc: Doc, linkPolicy?: RichTextLinkPolicy): string => {
+  const attributes = linkAttributes(linkPolicy)
   const out: string[] = []
   let list: BlockType | null = null
   const close = (): void => {
@@ -83,12 +92,13 @@ export const toHtml = (doc: Doc): string => {
         out.push(block.type === 'bullet' ? '<ul>' : '<ol>')
         list = block.type
       }
-      out.push(`<li${alignStyle(block)}>${inlineHtml(block)}</li>`)
+      out.push(`<li${alignStyle(block)}>${inlineHtml(block, attributes)}</li>`)
       continue
     }
     close()
     const tag = TAGS[block.type]
-    const body = block.type === 'code' ? `<code>${inlineHtml(block)}</code>` : inlineHtml(block)
+    const body =
+      block.type === 'code' ? `<code>${inlineHtml(block)}</code>` : inlineHtml(block, attributes)
     out.push(`<${tag}${alignStyle(block)}>${body}</${tag}>`)
   }
   close()
