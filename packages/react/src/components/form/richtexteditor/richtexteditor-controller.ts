@@ -240,7 +240,13 @@ export class EditorController {
   }
 
   private render(): void {
-    this.elements = renderDoc(this.root, this.state.doc, this.cache)
+    const policy = this.normalizer?.linkPolicy
+    this.elements = renderDoc(
+      this.root,
+      this.state.doc,
+      this.cache,
+      policy && { schemes: policy.schemes, relative: policy.relative },
+    )
     this.root.dataset.empty = String(this.isEmpty())
     if (this.root.ownerDocument.activeElement !== this.root) return
     applyDomSelection(this.elements, this.state.selection)
@@ -335,7 +341,7 @@ export class EditorController {
   }
 
   private reconcile(): void {
-    const parsed = parseDom(this.root, true)
+    const parsed = parseDom(this.root, true, this.normalizer?.linkPolicy)
     const { elements } = parsed
     const domSelection = this.root.ownerDocument.getSelection()
     const found = domSelection
@@ -449,7 +455,7 @@ export class EditorController {
 
   private paste(data: DataTransfer, selection?: Selection): void {
     const html = data.getData('text/html')
-    const parsed = html ? fromHtml(html).blocks : []
+    const parsed = html ? fromHtml(html, this.normalizer?.linkPolicy).blocks : []
     const hasContent = parsed.some((block) => blockLength(block) > 0)
     const all = hasContent ? parsed : fromText(data.getData('text/plain')).blocks
     const state = selection ? { ...this.state, selection } : this.state

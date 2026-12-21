@@ -1,7 +1,7 @@
 import { docLength } from './richtexteditor-length'
 import type { RichTextRestrictions } from './richtexteditor-normalize'
 import { createNormalizer } from './richtexteditor-normalize'
-import { fromHtml } from './richtexteditor-parse'
+import { readHtml } from './richtexteditor-parse'
 import { toHtml } from './richtexteditor-serialize'
 
 /** What `sanitizeRichText` allows: the same options the `RichTextEditor` takes. */
@@ -14,16 +14,16 @@ export type RichTextSanitizeOptions = RichTextRestrictions
  * escaped and a link keeps its `href` only if the `linkPolicy` accepts it. It takes the same `allowedFormats`,
  * `linkPolicy` and `maxLength` as the editor, and the `rel` and `target` of the policy go on every link.
  *
- * It reads the HTML with the `DOMParser` where there is one and with a parser of its own where there is not (Node, a
- * Server Action, an edge runtime), so it runs on the server. The server reading follows the HTML spec for what the
- * editor produces and for the usual pastes from Word and Google Docs, but it is not a full browser: tags that cross
- * each other are not rearranged, only the usual named entities are decoded, and nesting beyond 128 levels is flattened.
- * It also reads the whole string, so limit the size of what it receives.
+ * It reads the HTML with a parser of its own, never the `DOMParser`, so it runs on a server (Node, a Server Action, an
+ * edge runtime) and gives the same result there and in a browser. The parser follows the HTML spec for what the editor
+ * produces and for the usual pastes from Word and Google Docs, but it is not a full browser: tags that cross each
+ * other are not rearranged, only the usual named entities are decoded, and nesting beyond 128 levels is flattened. It
+ * reads the whole string, so limit the size of what it receives.
  *
  * @since 1.10
  */
 export const sanitizeRichText = (html: string, options: RichTextSanitizeOptions = {}): string => {
-  const doc = fromHtml(html)
+  const doc = readHtml(html, options.linkPolicy)
   const normalizer = createNormalizer(options)
   return toHtml(normalizer ? normalizer.doc(doc) : doc, options.linkPolicy)
 }
@@ -35,4 +35,4 @@ export const sanitizeRichText = (html: string, options: RichTextSanitizeOptions 
  *
  * @since 1.10
  */
-export const getRichTextLength = (html: string): number => docLength(fromHtml(html))
+export const getRichTextLength = (html: string): number => docLength(readHtml(html))

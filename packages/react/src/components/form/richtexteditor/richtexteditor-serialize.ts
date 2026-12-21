@@ -45,14 +45,23 @@ const escapeHtml = (text: string): string =>
 const escapeAttribute = (text: string): string => escapeHtml(text).replace(/"/g, '&quot;')
 
 /** The attributes the links of the HTML carry besides their `href`: the `rel` and the `target` of the policy. */
+export const linkProps = (
+  policy: RichTextLinkPolicy | undefined,
+): { rel?: string; target?: string } => ({
+  ...((policy?.rel ?? (policy?.target ? 'noopener noreferrer' : undefined))
+    ? { rel: policy?.rel ?? 'noopener noreferrer' }
+    : {}),
+  ...(policy?.target ? { target: policy.target } : {}),
+})
+
 export const linkAttributes = (policy: RichTextLinkPolicy | undefined): string => {
-  const rel = policy?.rel ?? (policy?.target ? 'noopener noreferrer' : undefined)
+  const { rel, target } = linkProps(policy)
   return `${rel ? ` rel="${escapeAttribute(rel)}"` : ''}${
-    policy?.target ? ` target="${escapeAttribute(policy.target)}"` : ''
+    target ? ` target="${escapeAttribute(target)}"` : ''
   }`
 }
 
-const runHtml = (run: Run, attributes: string): string => {
+const runHtml = (run: Run, policy: RichTextLinkPolicy | undefined): string => {
   let html = escapeHtml(run.text).replace(/\n/g, '<br>')
   if (run.marks & CODE) html = `<code>${html}</code>`
   if (run.marks & UNDERLINE) html = `<u>${html}</u>`
@@ -64,21 +73,20 @@ const runHtml = (run: Run, attributes: string): string => {
     const css = [font && `font-family:${FONT_CSS[font]}`, size && `font-size:${SIZE_CSS[size]}`]
     html = `<span style="${css.filter(Boolean).join(';')}">${html}</span>`
   }
-  const href = safeHref(run.href)
-  return href ? `<a href="${escapeAttribute(href)}"${attributes}>${html}</a>` : html
+  const href = safeHref(run.href, policy)
+  return href ? `<a href="${escapeAttribute(href)}"${linkAttributes(policy)}>${html}</a>` : html
 }
 
 export const alignStyle = (block: Block): string =>
   block.align ? ` style="text-align:${block.align}"` : ''
 
-export const inlineHtml = (block: Block, attributes = ''): string => {
+export const inlineHtml = (block: Block, policy?: RichTextLinkPolicy): string => {
   if (block.type === 'code') return escapeHtml(blockText(block))
-  const html = block.runs.map((run) => runHtml(run, attributes)).join('')
+  const html = block.runs.map((run) => runHtml(run, policy)).join('')
   return blockLength(block) === 0 || blockText(block).endsWith('\n') ? `${html}<br>` : html
 }
 
 export const toHtml = (doc: Doc, linkPolicy?: RichTextLinkPolicy): string => {
-  const attributes = linkAttributes(linkPolicy)
   const out: string[] = []
   let list: BlockType | null = null
   const close = (): void => {
@@ -92,13 +100,13 @@ export const toHtml = (doc: Doc, linkPolicy?: RichTextLinkPolicy): string => {
         out.push(block.type === 'bullet' ? '<ul>' : '<ol>')
         list = block.type
       }
-      out.push(`<li${alignStyle(block)}>${inlineHtml(block, attributes)}</li>`)
+      out.push(`<li${alignStyle(block)}>${inlineHtml(block, linkPolicy)}</li>`)
       continue
     }
     close()
     const tag = TAGS[block.type]
     const body =
-      block.type === 'code' ? `<code>${inlineHtml(block)}</code>` : inlineHtml(block, attributes)
+      block.type === 'code' ? `<code>${inlineHtml(block)}</code>` : inlineHtml(block, linkPolicy)
     out.push(`<${tag}${alignStyle(block)}>${body}</${tag}>`)
   }
   close()

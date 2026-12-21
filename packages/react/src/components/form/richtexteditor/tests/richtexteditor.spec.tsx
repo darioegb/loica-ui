@@ -405,6 +405,18 @@ describe('RichTextEditor', () => {
       expect(field).toHaveAttribute('aria-invalid', 'true')
     })
 
+    it('keeps the links of the schemes the policy adds, in the value and in a paste', () => {
+      setup({
+        defaultValue: '<p><a href="sms:1">one</a> <a href="https://a.test">two</a></p><p></p>',
+        linkPolicy: { schemes: ['sms'] },
+      })
+      expect(html()).toBe('<p><a href="sms:1">one</a> two</p><p><br></p>')
+      select(editor().querySelectorAll('p')[1], 0)
+      paste({ 'text/html': '<p><a href="sms:2">three</a></p>' })
+      expect(editor().querySelectorAll('a')).toHaveLength(2)
+      expect(editor().querySelectorAll('a')[1]).toHaveAttribute('href', 'sms:2')
+    })
+
     it('drops the links of a pasted fragment the policy refuses', () => {
       setup({ defaultValue: '<p></p>', linkPolicy: { relative: false } })
       select(editor().querySelector('p') as Node, 0)

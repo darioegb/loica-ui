@@ -2,12 +2,17 @@ import type { Doc, Point, Selection } from './richtexteditor-model'
 import { isList } from './richtexteditor-model'
 import { isTrailingBreak } from './richtexteditor-parse'
 import { inlineHtml, TAGS } from './richtexteditor-serialize'
+import type { RichTextLinkPolicy } from './richtexteditor-types'
 
 const TEXT = 3
 
-export const renderBlock = (owner: Document, block: Doc['blocks'][number]): HTMLElement => {
+export const renderBlock = (
+  owner: Document,
+  block: Doc['blocks'][number],
+  links?: RichTextLinkPolicy,
+): HTMLElement => {
   const element = owner.createElement(TAGS[block.type])
-  element.innerHTML = inlineHtml(block)
+  element.innerHTML = inlineHtml(block, links)
   if (block.align) element.style.textAlign = block.align
   return element
 }
@@ -35,7 +40,12 @@ export const createRenderCache = (): RenderCache => ({
   lists: new WeakMap(),
 })
 
-export const renderDoc = (root: HTMLElement, doc: Doc, cache: RenderCache): Element[] => {
+export const renderDoc = (
+  root: HTMLElement,
+  doc: Doc,
+  cache: RenderCache,
+  links?: RichTextLinkPolicy,
+): Element[] => {
   const owner = root.ownerDocument
   const elements: Element[] = []
   const used = new Set<Element>()
@@ -58,7 +68,7 @@ export const renderDoc = (root: HTMLElement, doc: Doc, cache: RenderCache): Elem
   for (const block of doc.blocks) {
     let element = cache.elements.get(block)
     if (!element || used.has(element)) {
-      element = renderBlock(owner, block)
+      element = renderBlock(owner, block, links)
       cache.elements.set(block, element)
     }
     elements.push(element)

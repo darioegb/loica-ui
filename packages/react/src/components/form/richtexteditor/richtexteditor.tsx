@@ -127,7 +127,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
             setSnapshot((previous) => (sameSnapshot(previous, next) ? previous : next)),
           onLinkShortcut: () => setLinkOpen(true),
         },
-        fromHtml(current.current),
+        fromHtml(current.current, normalizerRef.current?.linkPolicy),
         normalizerRef.current,
       )
       const detach = instance.attach()
@@ -141,7 +141,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
     useEffect(() => {
       if (!controller || html === current.current) return
       current.current = html
-      controller.load(fromHtml(html))
+      controller.load(fromHtml(html, normalizerRef.current?.linkPolicy))
     }, [controller, html])
 
     useEffect(() => {

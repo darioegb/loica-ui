@@ -15,6 +15,7 @@ import {
 } from './richtexteditor-model'
 import { parseHtml } from './richtexteditor-html'
 import { safeHref } from './richtexteditor-serialize'
+import type { RichTextLinkPolicy } from './richtexteditor-types'
 
 const BLOCKS: Record<string, BlockType> = {
   P: 'paragraph',
@@ -187,6 +188,7 @@ interface Context {
   loose: Run[]
   looseSource: HtmlElement | null
   preserve: boolean
+  links: RichTextLinkPolicy | undefined
 }
 
 const collapse = (runs: Run[]): Run[] => {
@@ -238,7 +240,8 @@ const inline = (
       runs.push({ text: '\n', marks, ...(href ? { href } : {}) })
     return
   }
-  const nextHref = tag === 'A' ? (safeHref(element.getAttribute('href')) ?? href) : href
+  const nextHref =
+    tag === 'A' ? (safeHref(element.getAttribute('href'), context.links) ?? href) : href
   const nextMarks = marksOf(element, marks)
   for (const child of Array.from(element.childNodes)) {
     inline(child, nextMarks, nextHref, runs, block, context, nested, code)
@@ -311,7 +314,8 @@ const walk = (
     if (!isBlockTag(tag)) {
       if (hasBlockDescendant(element)) {
         flush(context)
-        const link = tag === 'A' ? (safeHref(element.getAttribute('href')) ?? href) : href
+        const link =
+          tag === 'A' ? (safeHref(element.getAttribute('href'), context.links) ?? href) : href
         walk(element, context, type, marksOf(element, marks), link)
       } else {
         context.looseSource ??= parent as HtmlElement
@@ -348,26 +352,33 @@ export interface ParsedDom<E extends HtmlElement = HtmlElement> {
   elements: E[]
 }
 
-export const parseDom = <E extends HtmlElement>(root: E, preserve: boolean): ParsedDom<E> => {
+export const parseDom = <E extends HtmlElement>(
+  root: E,
+  preserve: boolean,
+  links?: RichTextLinkPolicy,
+): ParsedDom<E> => {
   const context: Context = {
     blocks: [],
     elements: [],
     loose: [],
     looseSource: null,
     preserve,
+    links,
   }
   walk(root, context, 'paragraph')
   if (!context.blocks.length) return { doc: { blocks: [emptyBlock()] }, elements: [root] }
   return { doc: { blocks: context.blocks }, elements: context.elements as E[] }
 }
 
-export const fromHtml = (html: string): Doc =>
-  parseDom(
-    typeof DOMParser === 'undefined'
-      ? parseHtml(html)
-      : new DOMParser().parseFromString(html, 'text/html').body,
-    false,
-  ).doc
+/** Reads HTML with the parser of its own, which gives the same document in a browser and on a server. */
+export const readHtml = (html: string, links?: RichTextLinkPolicy): Doc =>
+  parseDom(parseHtml(html), false, links).doc
+
+/** Reads HTML with the `DOMParser` where there is one, and with `readHtml` where there is not. */
+export const fromHtml = (html: string, links?: RichTextLinkPolicy): Doc =>
+  typeof DOMParser === 'undefined'
+    ? readHtml(html, links)
+    : parseDom(new DOMParser().parseFromString(html, 'text/html').body, false, links).doc
 
 export const fromText = (text: string): Doc => {
   const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim())

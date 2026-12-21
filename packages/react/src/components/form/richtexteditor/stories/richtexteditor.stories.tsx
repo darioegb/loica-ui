@@ -41,7 +41,9 @@ const SAMPLE = `<h1>Rich text without dependencies</h1>
  * The editor is a form control: the `ref` points to the editable element, `className` and `style` go to the wrapper
  * of the toolbar and the content, and the rest of the props (`id`, `aria-*`, `data-*`, the handlers) go to the
  * editable element, which carries `data-loica-richtexteditor-field`. The content renders in the browser: on the server
- * the editable area is empty until the page hydrates.
+ * the editable area is empty until the page hydrates. To show the content, use `RichTextContent`, which renders on the server,
+ * and to clean what the editor sends before storing it, `sanitizeRichText`, which runs there too and takes the same
+ * options.
  *
  * ### Composing
  *

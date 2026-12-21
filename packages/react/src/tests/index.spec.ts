@@ -197,6 +197,7 @@ describe('@loica-ui/react', () => {
       'Radio',
       'RadioGroup',
       'Rating',
+      'RichTextContent',
       'RichTextEditor',
       'RichTextEditorContent',
       'RichTextEditorGroup',

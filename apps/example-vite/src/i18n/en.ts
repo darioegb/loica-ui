@@ -145,6 +145,7 @@ export const en = {
     noDescription: "No description yet.",
     notes: "Notes",
     notesLabel: "Notes about the project",
+    notesPreview: "How readers see the notes",
     overview: "Overview",
     owner: "Owner",
     priority: "Priority",

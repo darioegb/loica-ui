@@ -1,16 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { getRichTextLength, sanitizeRichText } from '..'
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe.each([
-  ['the DOMParser', false],
-  ['the parser of its own', true],
-])('sanitizeRichText with %s', (_, withoutDom) => {
-  if (withoutDom) vi.stubGlobal('DOMParser', undefined)
-
+describe('sanitizeRichText', () => {
   it('keeps what the editor writes', () => {
     const html =
       '<h2>Title</h2><p style="text-align:center">a <strong>b</strong> <em>c</em> <u>d</u> <code>e</code> <a href="https://a.test/?x=1&amp;y=2">f</a></p><ul><li>one</li><li>two</li></ul><ol><li>1</li></ol><blockquote>q</blockquote><pre><code>x &lt; y</code></pre>'
@@ -139,6 +130,14 @@ describe.each([
     )
   })
 
+  it('keeps the links of the schemes the policy adds', () => {
+    expect(
+      sanitizeRichText('<p><a href="sms:123">a</a> <a href="https://a.test">b</a></p>', {
+        linkPolicy: { schemes: ['sms'] },
+      }),
+    ).toBe('<p><a href="sms:123">a</a> b</p>')
+  })
+
   it('escapes a rel and a target that carry markup', () => {
     expect(
       sanitizeRichText('<p><a href="https://a.test">a</a></p>', {
@@ -161,18 +160,30 @@ describe.each([
     expect(sanitizeRichText('<script>x</script>')).toBe('<p><br></p>')
   })
 
+  it('never reads the HTML with the DOMParser, so it gives the same result everywhere', () => {
+    const original = globalThis.DOMParser
+    const html = '<p>a<p>b<table><td>c<td>d</table><b>e<p>f'
+    const result = sanitizeRichText(html)
+    const parser = vi.fn(() => {
+      throw new Error('DOMParser used')
+    })
+    vi.stubGlobal('DOMParser', parser)
+    try {
+      expect(sanitizeRichText(html)).toBe(result)
+      expect(getRichTextLength(html)).toBeGreaterThan(0)
+    } finally {
+      vi.stubGlobal('DOMParser', original)
+    }
+    expect(parser).not.toHaveBeenCalled()
+  })
+
   it('gives the same result twice', () => {
     const once = sanitizeRichText('<div><b>a</b><p>b<br>c<ul><li>d<li>e</ul>')
     expect(sanitizeRichText(once)).toBe(once)
   })
 })
 
-describe.each([
-  ['the DOMParser', false],
-  ['the parser of its own', true],
-])('getRichTextLength with %s', (_, withoutDom) => {
-  if (withoutDom) vi.stubGlobal('DOMParser', undefined)
-
+describe('getRichTextLength', () => {
   it('counts the text the way maxLength does', () => {
     expect(getRichTextLength('')).toBe(0)
     expect(getRichTextLength('<p>abc</p>')).toBe(3)
