@@ -79,7 +79,7 @@ export interface NumberInputOwnProps {
    */
   parseValue?: (text: string) => number | null
   /**
-   * Decimals to keep. A typed number is rounded to them on blur and the text is padded with zeros. Without it a typed number keeps its decimals, and a step keeps those of the step. `0` allows only whole numbers and asks for the numeric keyboard.
+   * Decimals to keep in the number. A typed number is rounded to them on blur, and the default text is padded with zeros. Without it a typed number keeps its decimals, and a step keeps those of the step. `0` allows only whole numbers and asks for the numeric keyboard. It is the rule for the value, not for the text: with a `formatValue` (or `numberFormat`) the text is the one the format writes, so ask it for the zeros with `minimumFractionDigits`. It counts the decimals of the number, so in a percentage `precision={2}` keeps `0.26`, which the field shows as `26 %`.
    */
   precision?: number
   /**

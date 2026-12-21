@@ -124,3 +124,59 @@ describe('numberFormat names', () => {
     expect(spin()).toHaveValue('2.000,5')
   })
 })
+
+describe('precision with formatValue', () => {
+  it('rounds the number and leaves the text to formatValue', async () => {
+    const onValueChange = vi.fn()
+    render(
+      <NumberInput
+        {...numberFormat('es', { maximumFractionDigits: 4 })}
+        aria-label="Amount"
+        onValueChange={onValueChange}
+        precision={2}
+      />,
+    )
+    await userEvent.type(spin(), '1,2345')
+    await userEvent.tab()
+    expect(onValueChange).toHaveBeenLastCalledWith(1.23)
+    expect(spin()).toHaveValue('1,23')
+  })
+
+  it('does not pad the text: the format has the minimum of decimals', () => {
+    render(
+      <NumberInput {...numberFormat('es')} aria-label="Amount" defaultValue={1.5} precision={2} />,
+    )
+    expect(spin()).toHaveValue('1,5')
+    render(
+      <NumberInput
+        {...numberFormat('es', { minimumFractionDigits: 2 })}
+        aria-label="Padded"
+        defaultValue={1.5}
+        precision={2}
+      />,
+    )
+    expect(screen.getByRole('spinbutton', { name: 'Padded' })).toHaveValue('1,50')
+  })
+
+  it('counts the decimals of the number, not those of the text, in a percentage', async () => {
+    const onValueChange = vi.fn()
+    const percent = numberFormat('de', { style: 'percent' })
+    render(
+      <NumberInput
+        {...percent}
+        aria-label="Discount"
+        onValueChange={onValueChange}
+        precision={2}
+      />,
+    )
+    await userEvent.type(spin(), '25,56')
+    await userEvent.tab()
+    expect(onValueChange).toHaveBeenLastCalledWith(0.26)
+    expect(spin()).toHaveValue(percent.formatValue(0.26))
+  })
+
+  it('still asks for the numeric keyboard with precision zero', () => {
+    render(<NumberInput {...numberFormat('es')} aria-label="Amount" precision={0} />)
+    expect(spin()).toHaveAttribute('inputmode', 'numeric')
+  })
+})

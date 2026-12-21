@@ -251,6 +251,11 @@ export const FormatAndParse: Story = {
  * can't be read back, such as `notation: 'compact'`, throws a `RangeError`.
  *
  * Create it outside the component, or with `useMemo`, so the field doesn't get a new `formatValue` on every render.
+ *
+ * **precision** works with it as the rule for the number: it rounds what the user types and asks for the numeric keyboard
+ * when it is `0`, and the text stays the one the format writes. For zeros after the decimal separator, give the format
+ * `minimumFractionDigits`. In a percentage `precision` counts the decimals of the number, so `precision={2}` keeps `0.26`
+ * and the field shows `26 %`.
  */
 export const LocaleFormat: Story = {
   render: () => (
