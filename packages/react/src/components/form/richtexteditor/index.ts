@@ -11,6 +11,8 @@ export {
   type RichTextEditorToolOwnProps,
   type RichTextEditorToolProps,
   type RichTextEditorVariant,
+  type RichTextFormat,
+  type RichTextLinkPolicy,
 } from './richtexteditor'
 export { RichTextEditorContent } from './richtexteditor-content'
 export { RichTextEditorGroup } from './richtexteditor-group'

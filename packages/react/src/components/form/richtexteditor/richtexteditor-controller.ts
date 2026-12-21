@@ -49,6 +49,7 @@ import {
   mapRuns,
   UNDERLINE,
 } from './richtexteditor-model'
+import type { Normalizer } from './richtexteditor-normalize'
 import { fromHtml, fromText, parseDom } from './richtexteditor-parse'
 
 export interface EditorSnapshot {
@@ -102,6 +103,7 @@ export class EditorController {
   history: History = emptyHistory()
   elements: Element[] = []
   readOnly = false
+  normalizer: Normalizer | null
   private cache: RenderCache = createRenderCache()
   private composing = false
   private composedMarks: { at: Point; marks: number } | null = null
@@ -113,8 +115,10 @@ export class EditorController {
     private readonly root: HTMLElement,
     private readonly options: ControllerOptions,
     doc: Doc,
+    normalizer: Normalizer | null = null,
   ) {
-    this.state = createState(doc)
+    this.normalizer = normalizer
+    this.state = createState(normalizer ? normalizer.doc(doc) : doc)
   }
 
   attach(): () => void {
@@ -137,10 +141,15 @@ export class EditorController {
   }
 
   load(doc: Doc): void {
-    this.state = createState(doc)
+    this.state = createState(this.normalizer ? this.normalizer.doc(doc) : doc)
     this.history = emptyHistory()
     this.render()
     this.emit(false)
+  }
+
+  restrict(normalizer: Normalizer | null): void {
+    this.normalizer = normalizer
+    this.apply(this.state, 'restrict')
   }
 
   focus(): void {
@@ -195,12 +204,14 @@ export class EditorController {
     const result = step(this.history, this.state)
     if (!result) return
     this.history = result.history
-    this.state = { ...result.state, pending: null }
+    const restored = { ...result.state, pending: null }
+    this.state = this.normalizer ? this.normalizer.state(restored) : restored
     this.render()
     this.emit(true)
   }
 
-  private apply(next: EditorState, kind: string): void {
+  private apply(proposed: EditorState, kind: string): void {
+    const next = this.normalizer ? this.normalizer.state(proposed) : proposed
     if (next === this.state) return
     if (next.doc === this.state.doc) {
       this.state = next
@@ -309,7 +320,9 @@ export class EditorController {
   }
 
   private reconcile(): void {
-    const { doc, elements } = parseDom(this.root, true)
+    const parsed = parseDom(this.root, true)
+    const { elements } = parsed
+    const doc = this.normalizer ? this.normalizer.doc(parsed.doc) : parsed.doc
     const domSelection = this.root.ownerDocument.getSelection()
     const found = domSelection
       ? selectionFromDom(
@@ -394,7 +407,7 @@ export class EditorController {
   }
 
   private typeText(text: string): void {
-    const formatted = text === ' ' ? autoformat(this.state) : null
+    const formatted = text === ' ' ? autoformat(this.state, this.normalizer?.accepts) : null
     if (formatted) this.apply(formatted, 'format')
     else this.apply(insertText(this.state, text), 'type')
   }
@@ -427,7 +440,7 @@ export class EditorController {
       if (this.readOnly) return
       if (key === 'y' || event.shiftKey) this.redo()
       else this.undo()
-    } else if (key === 'k' && !this.readOnly) {
+    } else if (key === 'k' && !this.readOnly && this.normalizer?.allows('link') !== false) {
       event.preventDefault()
       this.syncSelection()
       this.options.onLinkShortcut?.()

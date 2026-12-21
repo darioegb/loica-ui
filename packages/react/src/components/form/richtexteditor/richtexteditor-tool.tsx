@@ -8,7 +8,7 @@ import type { Size } from '../../../theme'
 import { Button } from '../../interaction/button'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '../../interaction/dropdown'
 import { useRichTextEditorContext } from './richtexteditor-context'
-import { resolveTool } from './richtexteditor-tools'
+import { isToolAllowed, resolveTool } from './richtexteditor-tools'
 import type { RichTextEditorToolProps } from './richtexteditor-types'
 import styles from './richtexteditor.module.css'
 
@@ -24,7 +24,8 @@ export const RichTextEditorTool = forwardRef<HTMLButtonElement, RichTextEditorTo
     ref: ForwardedRef<HTMLButtonElement>,
   ): ReactNode => {
     const context = useRichTextEditorContext('RichTextEditorTool')
-    const { controller, disabled: locked, isStyled, size } = context
+    const { controller, disabled: locked, isStyled, normalizer, size } = context
+    if (name && !isToolAllowed(name, normalizer)) return null
     const tool = name ? resolveTool(name, context) : undefined
     const controlSize: Size = size === 'lg' ? 'md' : 'sm'
     const isDisabled = disabled || locked || tool?.disabled

@@ -1,4 +1,5 @@
 import type { Block, BlockType, Doc, Run } from './richtexteditor-model'
+import type { RichTextLinkPolicy } from './richtexteditor-types'
 import {
   BOLD,
   blockLength,
@@ -12,14 +13,19 @@ import {
   UNDERLINE,
 } from './richtexteditor-model'
 
-const SAFE_SCHEMES = new Set(['http', 'https', 'mailto', 'tel'])
+const SAFE_SCHEMES = ['http', 'https', 'mailto', 'tel']
 
-export const safeHref = (url: string | null | undefined): string | undefined => {
+export const safeHref = (
+  url: string | null | undefined,
+  policy?: RichTextLinkPolicy,
+): string | undefined => {
   const value = url?.trim()
   if (!value) return undefined
   const compact = [...value].filter((char) => char.charCodeAt(0) > 32).join('')
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(compact)
-  return !scheme || SAFE_SCHEMES.has(scheme[1].toLowerCase()) ? value : undefined
+  if (!scheme) return policy?.relative === false ? undefined : value
+  const schemes = (policy?.schemes ?? SAFE_SCHEMES).map((name) => name.toLowerCase())
+  return schemes.includes(scheme[1].toLowerCase()) ? value : undefined
 }
 
 export const TAGS: Record<BlockType, string> = {

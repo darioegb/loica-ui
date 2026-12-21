@@ -5,6 +5,45 @@ import type { ButtonProps } from '../../interaction/button'
 export type RichTextEditorVariant = 'outline' | 'filled' | 'underline' | 'unstyled'
 
 /**
+ * A kind of formatting the editor can allow or refuse: the marks, `link`, the `font` and `size` menus, the alignments
+ * other than the default one, and the block types other than the paragraph.
+ */
+export type RichTextFormat =
+  | 'alignCenter'
+  | 'alignEnd'
+  | 'alignJustify'
+  | 'bold'
+  | 'bullet'
+  | 'code'
+  | 'codeBlock'
+  | 'font'
+  | 'heading1'
+  | 'heading2'
+  | 'heading3'
+  | 'italic'
+  | 'link'
+  | 'ordered'
+  | 'quote'
+  | 'size'
+  | 'underline'
+
+/** Which addresses a link may have. Anything else loses its link and keeps its text. */
+export interface RichTextLinkPolicy {
+  /**
+   * The schemes a link may use, without the colon and in any case.
+   *
+   * @default ['http', 'https', 'mailto', 'tel']
+   */
+  schemes?: readonly string[]
+  /**
+   * Whether a link without a scheme is allowed: a path, an anchor, a query or a protocol-relative `//host`.
+   *
+   * @default true
+   */
+  relative?: boolean
+}
+
+/**
  * The texts of the editor: the name of the editable area (`editor`), the toolbar and each of its buttons and menus
  * (`font`, `size`, `link`...) and the options of the font, size and alignment controls.
  */
@@ -47,6 +86,14 @@ export interface RichTextEditorLabels {
 
 export interface RichTextEditorOwnProps {
   /**
+   * The formats the content can have, by the names of the tools. Anything else is refused everywhere it could come in:
+   * the toolbar hides its tool, the keyboard shortcut and the markdown shortcuts do nothing, and what is pasted or
+   * given as `value` loses it, so a pasted `<h1 style="text-align:center">` becomes what the formats allow. A heading
+   * that isn't allowed becomes the closest one that is, or a paragraph. The paragraph, the undo and redo and the
+   * default alignment are always available. Leave it out to allow everything.
+   */
+  allowedFormats?: readonly RichTextFormat[]
+  /**
    * The parts, to write the structure yourself: a `RichTextEditorToolbar` with the groups and tools you want, and the
    * `RichTextEditorContent`. Without children the editor renders a toolbar and the content. Its `ref`, `placeholder` and native
    * attributes, such as the `id` a `Field` gives it, reach the `RichTextEditorContent` either way.
@@ -71,6 +118,11 @@ export interface RichTextEditorOwnProps {
    * @default false
    */
   disabled?: boolean
+  /**
+   * Which addresses a link may have, in the link field, in what is pasted and in `value`. A link that doesn't comply
+   * loses its link and keeps its text; the link field marks the address as invalid.
+   */
+  linkPolicy?: RichTextLinkPolicy
   /** Called with the HTML of the content after every change. */
   onValueChange?: (value: string) => void
   /** Text shown while the editor is empty. */

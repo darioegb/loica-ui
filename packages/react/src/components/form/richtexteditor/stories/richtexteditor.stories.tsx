@@ -236,6 +236,25 @@ export const Controlled: Story = {
 }
 
 /**
+ * **allowedFormats** lists the formats the content can have, by the names of the tools, and refuses the rest
+ * everywhere it could come in: the toolbar hides the tools, the shortcuts do nothing, and what is pasted or given as
+ * the `value` loses it. Paste a heading with a center alignment, or a bold link, and it comes out as what the list
+ * allows. A heading that isn't allowed becomes the closest one that is, or a paragraph. **linkPolicy** limits the
+ * `schemes` of a link and whether it can be `relative`; the link field marks an address that doesn't comply as
+ * invalid, and a pasted link that doesn't comply keeps its text. This is the editor's own cleaning: the server
+ * still has to validate what it receives.
+ */
+export const AllowedFormats: Story = {
+  args: {
+    'aria-label': 'Comment',
+    allowedFormats: ['bold', 'italic', 'link', 'heading2', 'heading3', 'bullet'],
+    defaultValue:
+      '<h1 style="text-align:center">Pasted title</h1><p><strong>Bold</strong> and <u>underline</u> with <a href="https://loica-ui.dev">a link</a>.</p>',
+    linkPolicy: { schemes: ['https'], relative: false },
+  },
+}
+
+/**
  * With **toolbar** set to `false` there are no buttons, only the keyboard shortcuts and the typing shortcuts.
  */
 export const WithoutToolbar: Story = {
