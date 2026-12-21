@@ -3,11 +3,11 @@
 import type {
   ChangeEvent,
   CSSProperties,
-  ForwardedRef,
   InputHTMLAttributes,
   MouseEvent,
+  ReactNode,
+  RefAttributes,
 } from 'react'
-import { forwardRef } from 'react'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { joinClasses } from '../../../overlay/class-names'
@@ -60,7 +60,10 @@ type RadioRootAttributes = Pick<
   | 'value'
 >
 
-export type RadioProps = Omit<ComponentProps, 'index'> & RadioRootAttributes & RadioOwnProps
+export type RadioProps = Omit<ComponentProps, 'index'> &
+  RadioRootAttributes &
+  RadioOwnProps &
+  RefAttributes<HTMLInputElement>
 
 const radioColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -70,78 +73,72 @@ const radioColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSPro
     ...style,
   }) as CSSProperties
 
-export const Radio = forwardRef<HTMLInputElement, RadioProps>(
-  (
-    {
-      checked,
-      className,
-      colorScheme,
-      defaultChecked,
-      disabled = false,
-      name,
-      onChange,
-      readOnly = false,
-      required = false,
-      size,
-      style,
-      value,
-      variant,
-      ...rest
-    }: RadioProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const group = useRadioGroupContext()
-    const resolvedVariant = variant ?? group?.variant ?? 'solid'
-    const isStyled = resolvedVariant !== 'unstyled'
-    const isInvalid =
-      rest['aria-invalid'] === true || rest['aria-invalid'] === 'true' || Boolean(group?.invalid)
-    const isDisabled = disabled || Boolean(group?.disabled)
-    const isReadOnly = readOnly || Boolean(group?.readOnly)
-    const resolvedSize = size ?? group?.size ?? 'md'
-    const resolvedColorScheme = colorScheme ?? group?.colorScheme ?? 'primary'
-    const preventWhenReadOnly = (event: MouseEvent<HTMLInputElement>): void => {
-      if (isReadOnly) event.preventDefault()
-    }
+export function Radio({
+  checked,
+  className,
+  colorScheme,
+  defaultChecked,
+  disabled = false,
+  name,
+  onChange,
+  readOnly = false,
+  ref,
+  required = false,
+  size,
+  style,
+  value,
+  variant,
+  ...rest
+}: RadioProps): ReactNode {
+  const group = useRadioGroupContext()
+  const resolvedVariant = variant ?? group?.variant ?? 'solid'
+  const isStyled = resolvedVariant !== 'unstyled'
+  const isInvalid =
+    rest['aria-invalid'] === true || rest['aria-invalid'] === 'true' || Boolean(group?.invalid)
+  const isDisabled = disabled || Boolean(group?.disabled)
+  const isReadOnly = readOnly || Boolean(group?.readOnly)
+  const resolvedSize = size ?? group?.size ?? 'md'
+  const resolvedColorScheme = colorScheme ?? group?.colorScheme ?? 'primary'
+  const preventWhenReadOnly = (event: MouseEvent<HTMLInputElement>): void => {
+    if (isReadOnly) event.preventDefault()
+  }
 
-    const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
-      if (isReadOnly) return
-      onChange?.(event)
-      group?.select(String(value ?? ''), event)
-    }
+  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    if (isReadOnly) return
+    onChange?.(event)
+    group?.select(String(value ?? ''), event)
+  }
 
-    const stateProps = group
-      ? {
-          checked: group.value === String(value ?? ''),
-          name: group.name,
-          required: group.required || required,
-        }
-      : { checked, defaultChecked, name, required }
+  const stateProps = group
+    ? {
+        checked: group.value === String(value ?? ''),
+        name: group.name,
+        required: group.required || required,
+      }
+    : { checked, defaultChecked, name, required }
 
-    return (
-      <input
-        className={joinClasses(
-          isStyled && styles.radio,
-          isStyled && styles[resolvedSize],
-          isStyled && styles[resolvedVariant],
-          isStyled && isInvalid && styles.invalid,
-          className,
-        )}
-        data-disabled={isDisabled ? '' : undefined}
-        data-invalid={isInvalid ? '' : undefined}
-        data-loica-radio=""
-        data-readonly={isReadOnly ? '' : undefined}
-        disabled={isDisabled}
-        onChange={onChange || group ? handleChange : undefined}
-        onClick={preventWhenReadOnly}
-        ref={ref}
-        style={radioColorVars(isInvalid ? 'error' : resolvedColorScheme, style)}
-        type="radio"
-        value={value}
-        {...stateProps}
-        {...rest}
-      />
-    )
-  },
-)
-
-Radio.displayName = 'Radio'
+  return (
+    <input
+      className={joinClasses(
+        isStyled && styles.radio,
+        isStyled && styles[resolvedSize],
+        isStyled && styles[resolvedVariant],
+        isStyled && isInvalid && styles.invalid,
+        className,
+      )}
+      data-disabled={isDisabled ? '' : undefined}
+      data-invalid={isInvalid ? '' : undefined}
+      data-loica-radio=""
+      data-readonly={isReadOnly ? '' : undefined}
+      disabled={isDisabled}
+      onChange={onChange || group ? handleChange : undefined}
+      onClick={preventWhenReadOnly}
+      ref={ref}
+      style={radioColorVars(isInvalid ? 'error' : resolvedColorScheme, style)}
+      type="radio"
+      value={value}
+      {...stateProps}
+      {...rest}
+    />
+  )
+}

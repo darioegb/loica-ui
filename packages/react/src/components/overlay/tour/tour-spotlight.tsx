@@ -1,13 +1,13 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useTourContext } from './tour-context'
 import styles from './tour.module.css'
 import type { TargetRect } from './use-target-rect'
 
-export type TourSpotlightProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'>
+export type TourSpotlightProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
+  RefAttributes<HTMLDivElement>
 
 const holeOf = ({ height, left, top, width }: TargetRect): string => {
   const right = left + width
@@ -21,40 +21,33 @@ const holeOf = ({ height, left, top, width }: TargetRect): string => {
  * the ring, and the layer that blocks is `data-loica-tour-blocker`.
  * @since 1.4
  */
-export const TourSpotlight = forwardRef<HTMLDivElement, TourSpotlightProps>(
-  (
-    { className, style, ...rest }: TourSpotlightProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { interactive, isStyled, rect } = useTourContext('TourSpotlight')
-    const blockerStyle: CSSProperties | undefined =
-      rect && interactive ? { clipPath: holeOf(rect) } : undefined
+export function TourSpotlight({ className, ref, style, ...rest }: TourSpotlightProps): ReactNode {
+  const { interactive, isStyled, rect } = useTourContext('TourSpotlight')
+  const blockerStyle: CSSProperties | undefined =
+    rect && interactive ? { clipPath: holeOf(rect) } : undefined
 
-    return (
-      <>
+  return (
+    <>
+      <div
+        className={joinClasses(isStyled && styles.blocker, isStyled && !rect && styles.dim)}
+        data-loica-tour-blocker=""
+        style={blockerStyle}
+      />
+      {rect ? (
         <div
-          className={joinClasses(isStyled && styles.blocker, isStyled && !rect && styles.dim)}
-          data-loica-tour-blocker=""
-          style={blockerStyle}
+          {...rest}
+          className={joinClasses(isStyled && styles.spotlight, className)}
+          data-loica-tour-spotlight=""
+          ref={ref}
+          style={{
+            height: rect.height,
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            ...style,
+          }}
         />
-        {rect ? (
-          <div
-            {...rest}
-            className={joinClasses(isStyled && styles.spotlight, className)}
-            data-loica-tour-spotlight=""
-            ref={ref}
-            style={{
-              height: rect.height,
-              left: rect.left,
-              top: rect.top,
-              width: rect.width,
-              ...style,
-            }}
-          />
-        ) : null}
-      </>
-    )
-  },
-)
-
-TourSpotlight.displayName = 'TourSpotlight'
+      ) : null}
+    </>
+  )
+}

@@ -584,5 +584,3 @@ export function Select({
     </SelectContext.Provider>
   )
 }
-
-Select.displayName = 'Select'

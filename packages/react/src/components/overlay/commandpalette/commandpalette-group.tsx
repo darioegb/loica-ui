@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useId } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
+import { useId } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useCommandPaletteContext } from './commandpalette-context'
 import styles from './commandpalette.module.css'
@@ -16,7 +16,7 @@ export interface CommandPaletteGroupOwnProps {
   heading?: ReactNode
 }
 
-export type CommandPaletteGroupProps = Omit<ComponentPropsWithoutRef<'div'>, 'role'> &
+export type CommandPaletteGroupProps = Omit<ComponentPropsWithRef<'div'>, 'role'> &
   CommandPaletteGroupOwnProps
 
 /**
@@ -25,31 +25,30 @@ export type CommandPaletteGroupProps = Omit<ComponentPropsWithoutRef<'div'>, 'ro
  *
  * @since 1.3
  */
-export const CommandPaletteGroup = forwardRef<HTMLDivElement, CommandPaletteGroupProps>(
-  (
-    { children, className, heading, ...rest }: CommandPaletteGroupProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const { isStyled } = useCommandPaletteContext('CommandPaletteGroup')
-    const headingId = useId()
-    return (
-      <div
-        aria-labelledby={heading ? headingId : undefined}
-        className={joinClasses(isStyled && styles.group, className)}
-        data-loica-commandpalette-group=""
-        ref={ref}
-        role="group"
-        {...rest}
-      >
-        {heading ? (
-          <div data-loica-commandpalette-heading="" id={headingId}>
-            {heading}
-          </div>
-        ) : null}
-        {children}
-      </div>
-    )
-  },
-)
-
-CommandPaletteGroup.displayName = 'CommandPaletteGroup'
+export function CommandPaletteGroup({
+  children,
+  className,
+  heading,
+  ref,
+  ...rest
+}: CommandPaletteGroupProps): ReactNode {
+  const { isStyled } = useCommandPaletteContext('CommandPaletteGroup')
+  const headingId = useId()
+  return (
+    <div
+      aria-labelledby={heading ? headingId : undefined}
+      className={joinClasses(isStyled && styles.group, className)}
+      data-loica-commandpalette-group=""
+      ref={ref}
+      role="group"
+      {...rest}
+    >
+      {heading ? (
+        <div data-loica-commandpalette-heading="" id={headingId}>
+          {heading}
+        </div>
+      ) : null}
+      {children}
+    </div>
+  )
+}

@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme } from '../../../theme'
 import styles from './timeline.module.css'
@@ -26,7 +25,7 @@ export interface TimelineOwnProps {
   variant?: TimelineVariant
 }
 
-export type TimelineProps = ComponentPropsWithoutRef<'ol'> & TimelineOwnProps
+export type TimelineProps = ComponentPropsWithRef<'ol'> & TimelineOwnProps
 
 /**
  * A vertical list of events in order, each with a marker joined to the next one by a line: the activity of a
@@ -34,30 +33,24 @@ export type TimelineProps = ComponentPropsWithoutRef<'ol'> & TimelineOwnProps
  *
  * @since 1.3
  */
-export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
-  (
-    {
-      className,
-      colorScheme = 'secondary',
-      role = 'list',
-      style,
-      variant = 'subtle',
-      ...rest
-    }: TimelineProps,
-    ref: ForwardedRef<HTMLOListElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    return (
-      <ol
-        className={joinClasses(isStyled && styles.timeline, isStyled && styles[variant], className)}
-        data-loica-timeline=""
-        ref={ref}
-        role={role}
-        style={timelineColorVars(colorScheme, style)}
-        {...rest}
-      />
-    )
-  },
-)
-
-Timeline.displayName = 'Timeline'
+export function Timeline({
+  className,
+  colorScheme = 'secondary',
+  ref,
+  role = 'list',
+  style,
+  variant = 'subtle',
+  ...rest
+}: TimelineProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  return (
+    <ol
+      className={joinClasses(isStyled && styles.timeline, isStyled && styles[variant], className)}
+      data-loica-timeline=""
+      ref={ref}
+      role={role}
+      style={timelineColorVars(colorScheme, style)}
+      {...rest}
+    />
+  )
+}

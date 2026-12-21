@@ -1,7 +1,6 @@
 'use client'
 
-import type { AnchorHTMLAttributes, ForwardedRef, MouseEventHandler, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { AnchorHTMLAttributes, MouseEventHandler, ReactNode, Ref, RefAttributes } from 'react'
 import { useAnchorElement } from '../../../link/use-anchor-element'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
@@ -20,44 +19,48 @@ type NavbarBrandRootAttributes = Pick<
 
 export type NavbarBrandProps = Omit<ComponentProps, 'index'> &
   NavbarBrandRootAttributes &
-  NavbarBrandOwnProps
+  NavbarBrandOwnProps &
+  RefAttributes<HTMLElement>
 
 /** The name or the logo. A link with `href`, a `<span>` without it. */
-export const NavbarBrand = forwardRef<HTMLElement, NavbarBrandProps>(
-  (
-    { children, className, href, onClick, rel, style, target, ...rest }: NavbarBrandProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const { isStyled } = useNavbarContext('NavbarBrand')
-    const Element = useAnchorElement({ href, target })
-    const common = {
-      className: joinClasses(isStyled && styles.brand, className),
-      'data-loica-navbar-brand': '',
-      style,
-      ...rest,
-    }
+export function NavbarBrand({
+  children,
+  className,
+  href,
+  onClick,
+  ref,
+  rel,
+  style,
+  target,
+  ...rest
+}: NavbarBrandProps): ReactNode {
+  const { isStyled } = useNavbarContext('NavbarBrand')
+  const Element = useAnchorElement({ href, target })
+  const common = {
+    className: joinClasses(isStyled && styles.brand, className),
+    'data-loica-navbar-brand': '',
+    style,
+    ...rest,
+  }
 
-    if (href === undefined) {
-      return (
-        <span {...common} ref={ref}>
-          {children}
-        </span>
-      )
-    }
-
+  if (href === undefined) {
     return (
-      <Element
-        {...common}
-        href={href}
-        onClick={onClick}
-        ref={ref as ForwardedRef<HTMLAnchorElement>}
-        rel={rel}
-        target={target}
-      >
+      <span {...common} ref={ref}>
         {children}
-      </Element>
+      </span>
     )
-  },
-)
+  }
 
-NavbarBrand.displayName = 'NavbarBrand'
+  return (
+    <Element
+      {...common}
+      href={href}
+      onClick={onClick}
+      ref={ref as Ref<HTMLAnchorElement>}
+      rel={rel}
+      target={target}
+    >
+      {children}
+    </Element>
+  )
+}

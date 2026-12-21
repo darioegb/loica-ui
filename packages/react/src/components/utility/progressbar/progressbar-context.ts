@@ -23,7 +23,7 @@ export interface ProgressBarContextValue {
   size: Size
   total: number
   trackProps: ProgressBarTrackAttributes
-  trackRef: Ref<HTMLDivElement>
+  trackRef: Ref<HTMLDivElement> | undefined
   valueText?: string
   variant: ProgressBarVariant
 }

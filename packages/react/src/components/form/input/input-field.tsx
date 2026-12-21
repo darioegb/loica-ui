@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
+import { useMemo } from 'react'
 import type { MaskDefinition } from '../../../hooks/use-mask'
 import { useMask } from '../../../hooks/use-mask'
 import { mergeRefs } from '../../../overlay/trigger'
@@ -34,49 +34,43 @@ export interface InputFieldOwnProps {
   variant?: InputVariant
 }
 
-export type InputFieldProps = Omit<ComponentPropsWithoutRef<'input'>, 'size'> & InputFieldOwnProps
+export type InputFieldProps = Omit<ComponentPropsWithRef<'input'>, 'size'> & InputFieldOwnProps
 
-export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
-  (
-    {
-      className,
-      defaultValue,
-      disabled = false,
-      mask,
-      onChange,
-      readOnly = false,
-      shape = 'rounded',
-      size = 'md',
-      value,
-      variant = 'outline',
-      ...rest
-    }: InputFieldProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ): ReactNode => {
-    const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
-    const masked = useMask({
-      mask,
-      value: typeof value === 'string' ? value : undefined,
-      defaultValue: typeof defaultValue === 'string' ? defaultValue : undefined,
-      onChange,
-    })
-    const mergedRef = useMemo(() => mergeRefs(ref, masked.ref), [ref, masked.ref])
+export function InputField({
+  className,
+  defaultValue,
+  disabled = false,
+  mask,
+  onChange,
+  readOnly = false,
+  ref,
+  shape = 'rounded',
+  size = 'md',
+  value,
+  variant = 'outline',
+  ...rest
+}: InputFieldProps): ReactNode {
+  const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+  const masked = useMask({
+    mask,
+    value: typeof value === 'string' ? value : undefined,
+    defaultValue: typeof defaultValue === 'string' ? defaultValue : undefined,
+    onChange,
+  })
+  const mergedRef = useMemo(() => mergeRefs(ref, masked.ref), [ref, masked.ref])
 
-    return (
-      <input
-        {...rest}
-        {...stateAttributes(disabled, invalid)}
-        className={inputFieldClasses({ className, disabled, invalid, shape, size, variant })}
-        data-loica-input-field=""
-        defaultValue={mask ? masked.defaultValue : defaultValue}
-        disabled={disabled}
-        onChange={masked.onChange}
-        readOnly={readOnly}
-        ref={mergedRef}
-        value={mask ? masked.value : value}
-      />
-    )
-  },
-)
-
-InputField.displayName = 'InputField'
+  return (
+    <input
+      {...rest}
+      {...stateAttributes(disabled, invalid)}
+      className={inputFieldClasses({ className, disabled, invalid, shape, size, variant })}
+      data-loica-input-field=""
+      defaultValue={mask ? masked.defaultValue : defaultValue}
+      disabled={disabled}
+      onChange={masked.onChange}
+      readOnly={readOnly}
+      ref={mergedRef}
+      value={mask ? masked.value : value}
+    />
+  )
+}

@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useBreadcrumbContext } from './breadcrumb-context'
@@ -20,32 +19,33 @@ type BreadcrumbItemRootAttributes = Pick<
 
 export type BreadcrumbItemProps = Omit<ComponentProps, 'index'> &
   BreadcrumbItemRootAttributes &
-  BreadcrumbItemOwnProps
+  BreadcrumbItemOwnProps &
+  RefAttributes<HTMLLIElement>
 
 /**
  * One `<li>`, with the separator after it. `separator` replaces the separator of the breadcrumb for
  * this item, and `null` removes it.
  */
-export const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(
-  (
-    { children, className, separator, style, ...rest }: BreadcrumbItemProps,
-    ref: ForwardedRef<HTMLLIElement>,
-  ): ReactNode => {
-    const { isStyled } = useBreadcrumbContext('BreadcrumbItem')
+export function BreadcrumbItem({
+  children,
+  className,
+  ref,
+  separator,
+  style,
+  ...rest
+}: BreadcrumbItemProps): ReactNode {
+  const { isStyled } = useBreadcrumbContext('BreadcrumbItem')
 
-    return (
-      <li
-        className={joinClasses(isStyled && styles.item, className)}
-        data-loica-breadcrumb-item=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-        {separator === null ? null : <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>}
-      </li>
-    )
-  },
-)
-
-BreadcrumbItem.displayName = 'BreadcrumbItem'
+  return (
+    <li
+      className={joinClasses(isStyled && styles.item, className)}
+      data-loica-breadcrumb-item=""
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children}
+      {separator === null ? null : <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>}
+    </li>
+  )
+}

@@ -1,7 +1,7 @@
 'use client'
 
-import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useEffect, useRef } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useEffect, useRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import {
   ChevronLeftIcon,
@@ -21,7 +21,9 @@ type PaginatorEdgeRootAttributes = Pick<
   'aria-label' | 'children' | 'disabled' | 'id' | 'onClick' | 'title'
 >
 
-export type PaginatorEdgeProps = Omit<ComponentProps, 'index'> & PaginatorEdgeRootAttributes
+export type PaginatorEdgeProps = Omit<ComponentProps, 'index'> &
+  PaginatorEdgeRootAttributes &
+  RefAttributes<HTMLButtonElement>
 
 type Edge = 'first' | 'last' | 'next' | 'previous'
 
@@ -60,61 +62,55 @@ const edges: Record<
   },
 }
 
-export const PaginatorEdge = forwardRef<HTMLButtonElement, PaginatorEdgeInternalProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      children,
-      className,
-      disabled,
-      edge,
-      onClick,
-      part,
-      style,
-      ...rest
-    }: PaginatorEdgeInternalProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const paginator = usePaginatorContext(part)
-    const { icon, target, unavailable } = edges[edge]
-    const button = useRef<HTMLButtonElement | null>(null)
-    const activated = useRef(false)
-    const atEnd = unavailable(paginator)
+export function PaginatorEdge({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  disabled,
+  edge,
+  onClick,
+  part,
+  ref,
+  style,
+  ...rest
+}: PaginatorEdgeInternalProps): ReactNode {
+  const paginator = usePaginatorContext(part)
+  const { icon, target, unavailable } = edges[edge]
+  const button = useRef<HTMLButtonElement | null>(null)
+  const activated = useRef(false)
+  const atEnd = unavailable(paginator)
 
-    useEffect(() => {
-      if (!atEnd || !activated.current) return
-      activated.current = false
-      button.current
-        ?.closest('[data-loica-paginator]')
-        ?.querySelector<HTMLElement>('[data-loica-paginator-page][data-current]')
-        ?.focus()
-    }, [atEnd])
+  useEffect(() => {
+    if (!atEnd || !activated.current) return
+    activated.current = false
+    button.current
+      ?.closest('[data-loica-paginator]')
+      ?.querySelector<HTMLElement>('[data-loica-paginator-page][data-current]')
+      ?.focus()
+  }, [atEnd])
 
-    return (
-      <Button
-        aria-label={ariaLabel ?? paginator.labels[edge]}
-        className={joinClasses(paginator.isStyled && styles.edge, className)}
-        colorScheme="secondary"
-        disabled={paginator.disabled || disabled || atEnd}
-        href={paginator.getHref?.(target(paginator))}
-        onClick={(event) => {
-          onClick?.(event)
-          if (event.defaultPrevented) return
-          if (paginator.getHref && opensElsewhere(event)) return
-          activated.current = true
-          paginator.go(target(paginator))
-        }}
-        ref={mergeRefs(ref, button)}
-        shape={paginator.shape}
-        size={paginator.size}
-        style={style}
-        variant={paginator.variants.other}
-        {...rest}
-      >
-        {children ?? icon}
-      </Button>
-    )
-  },
-)
-
-PaginatorEdge.displayName = 'PaginatorEdge'
+  return (
+    <Button
+      aria-label={ariaLabel ?? paginator.labels[edge]}
+      className={joinClasses(paginator.isStyled && styles.edge, className)}
+      colorScheme="secondary"
+      disabled={paginator.disabled || disabled || atEnd}
+      href={paginator.getHref?.(target(paginator))}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        if (paginator.getHref && opensElsewhere(event)) return
+        activated.current = true
+        paginator.go(target(paginator))
+      }}
+      ref={mergeRefs(ref, button)}
+      shape={paginator.shape}
+      size={paginator.size}
+      style={style}
+      variant={paginator.variants.other}
+      {...rest}
+    >
+      {children ?? icon}
+    </Button>
+  )
+}

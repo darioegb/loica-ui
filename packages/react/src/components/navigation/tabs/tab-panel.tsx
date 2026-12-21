@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, LazyExoticComponent, ReactNode } from 'react'
-import { Suspense, createElement, forwardRef } from 'react'
+import type { HTMLAttributes, LazyExoticComponent, ReactNode, RefAttributes } from 'react'
+import { createElement, Suspense } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { Loader } from '../../presentation/loader'
 import { lazyLoadContent } from '../../../utils/lazy'
@@ -17,47 +17,44 @@ export interface TabPanelOwnProps {
   index?: number
 }
 
-type TabPanelRootAttributes = Pick<
-  HTMLAttributes<HTMLDivElement>,
-  'children' | 'hidden' | 'title'
->
+type TabPanelRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children' | 'hidden' | 'title'>
 
 export type TabPanelProps = Omit<ComponentProps, 'index'> &
   TabPanelRootAttributes &
-  TabPanelOwnProps
+  TabPanelOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /** The content of a tab, shown while its `Tab` is selected. */
-export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
-  (
-    { children, className, index: indexProp, ...rest }: TabPanelProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const { baseId, colorScheme, isStyled, lazy } = useTabsContext('TabPanel')
-    const index = useTabIndex('TabPanel', indexProp)
+export function TabPanel({
+  children,
+  className,
+  index: indexProp,
+  ref,
+  ...rest
+}: TabPanelProps): ReactNode {
+  const { baseId, colorScheme, isStyled, lazy } = useTabsContext('TabPanel')
+  const index = useTabIndex('TabPanel', indexProp)
 
-    const tabContent = lazy ? lazyLoadContent(children) : children
+  const tabContent = lazy ? lazyLoadContent(children) : children
 
-    return (
-      <div
-        aria-labelledby={getTabId(baseId, index)}
-        className={joinClasses(isStyled && styles.panel, className)}
-        data-loica-tabs-panel=""
-        id={getPanelId(baseId, index)}
-        ref={ref}
-        role="tabpanel"
-        tabIndex={0}
-        {...rest}
-      >
-        {lazy ? (
-          <Suspense fallback={<Loader colorScheme={colorScheme} />}>
-            {createElement(tabContent as LazyExoticComponent<() => ReactNode>)}
-          </Suspense>
-        ) : (
-          (tabContent as ReactNode)
-        )}
-      </div>
-    )
-  },
-)
-
-TabPanel.displayName = 'TabPanel'
+  return (
+    <div
+      aria-labelledby={getTabId(baseId, index)}
+      className={joinClasses(isStyled && styles.panel, className)}
+      data-loica-tabs-panel=""
+      id={getPanelId(baseId, index)}
+      ref={ref}
+      role="tabpanel"
+      tabIndex={0}
+      {...rest}
+    >
+      {lazy ? (
+        <Suspense fallback={<Loader colorScheme={colorScheme} />}>
+          {createElement(tabContent as LazyExoticComponent<() => ReactNode>)}
+        </Suspense>
+      ) : (
+        (tabContent as ReactNode)
+      )}
+    </div>
+  )
+}

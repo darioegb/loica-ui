@@ -1,16 +1,14 @@
 'use client'
 
 import type {
-  ComponentPropsWithoutRef,
+  ComponentPropsWithRef,
   CSSProperties,
-  ForwardedRef,
   KeyboardEvent,
   PointerEvent,
   ReactNode,
-  Ref,
   UIEvent,
 } from 'react'
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { joinClasses } from '../../../overlay/class-names'
 import { createCountFormatter } from '../../../overlay/format-count'
@@ -117,7 +115,7 @@ export interface DataGridOwnProps<Row> {
 }
 
 export type DataGridProps<Row> = Omit<
-  ComponentPropsWithoutRef<'div'>,
+  ComponentPropsWithRef<'div'>,
   'children' | 'role' | keyof DataGridOwnProps<Row>
 > &
   DataGridOwnProps<Row>
@@ -144,32 +142,35 @@ interface Resize<Row> {
   startX: number
 }
 
-function DataGridInner<Row>(
-  {
-    className,
-    columns,
-    defaultSelected = NO_SELECTION,
-    defaultSort = null,
-    empty,
-    getRowId = defaultGetRowId,
-    height = DEFAULT_HEIGHT,
-    manualSort = false,
-    onEndReached,
-    onSelectedChange,
-    onSortChange,
-    resizable = false,
-    rowHeight: rowHeightProp,
-    rows,
-    selectable = false,
-    selected: selectedProp,
-    size = 'md',
-    sort: sortProp,
-    style,
-    variant = 'plain',
-    ...rest
-  }: DataGridProps<Row>,
-  ref: ForwardedRef<HTMLDivElement>,
-): ReactNode {
+/**
+ * A grid of rows and columns that draws only the rows in view.
+ *
+ * @since 1.9
+ */
+export function DataGrid<Row>({
+  className,
+  columns,
+  defaultSelected = NO_SELECTION,
+  defaultSort = null,
+  empty,
+  getRowId = defaultGetRowId,
+  height = DEFAULT_HEIGHT,
+  manualSort = false,
+  onEndReached,
+  onSelectedChange,
+  onSortChange,
+  ref,
+  resizable = false,
+  rowHeight: rowHeightProp,
+  rows,
+  selectable = false,
+  selected: selectedProp,
+  size = 'md',
+  sort: sortProp,
+  style,
+  variant = 'plain',
+  ...rest
+}: DataGridProps<Row>): ReactNode {
   const isStyled = variant !== 'unstyled'
   const rowHeight = rowHeightProp ?? ROW_HEIGHTS[size]
   const locale = useResolvedLocale()
@@ -516,14 +517,3 @@ function DataGridInner<Row>(
     </div>
   )
 }
-
-/**
- * A grid of rows and columns that draws only the rows in view.
- *
- * @since 1.9
- */
-export const DataGrid = forwardRef(DataGridInner) as (<Row>(
-  props: DataGridProps<Row> & { ref?: Ref<HTMLDivElement> },
-) => ReactNode) & { displayName?: string }
-
-DataGrid.displayName = 'DataGrid'

@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef } from 'react'
+import type { CSSProperties, Ref } from 'react'
 import { createContext, useContext } from 'react'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import type { ColorFormat } from './color-math'
@@ -14,7 +14,7 @@ export interface ColorPickerContextProps {
   disabled: boolean
   eyeDropper: boolean
   format: ColorFormat
-  inputRef: ForwardedRef<HTMLInputElement>
+  inputRef: Ref<HTMLInputElement> | undefined
   isPanel: boolean
   isStyled: boolean
   labels: ColorPickerLabels

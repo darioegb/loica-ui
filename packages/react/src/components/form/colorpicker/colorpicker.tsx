@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, FocusEvent, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useCallback, useId, useMemo, useState } from 'react'
+import type { CSSProperties, FocusEvent, ReactNode, RefAttributes } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { useFloatingPanel } from '../../../overlay/use-floating-panel'
 import { useFocusTrap } from '../../../overlay/use-focus-trap'
@@ -120,7 +120,8 @@ export interface ColorPickerOwnProps {
 
 export type ColorPickerProps = Omit<ComponentProps, 'index'> &
   ColorPickerFieldAttributes &
-  ColorPickerOwnProps
+  ColorPickerOwnProps &
+  RefAttributes<HTMLInputElement>
 
 /**
  * A field to type a color, or pick it in a panel with an area, sliders, fields for its channels, swatches and an
@@ -128,149 +129,143 @@ export type ColorPickerProps = Omit<ComponentProps, 'index'> &
  * `style` to the element around the parts.
  * @since 1.4
  */
-export const ColorPicker = forwardRef<HTMLInputElement, ColorPickerProps>(
-  (
-    {
-      alpha = false,
-      children,
-      className,
-      colorScheme = 'secondary',
-      defaultValue = '',
-      disabled = false,
-      eyeDropper = true,
-      format = 'hex',
-      onValueChange,
-      panel: isPanel = false,
-      readOnly = false,
-      shape = 'rounded',
-      size = 'md',
-      style,
-      swatches = [],
-      value,
-      variant = 'outline',
-      ...inputProps
-    }: ColorPickerProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ): ReactNode => {
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const labels: ColorPickerLabels = useLabels('colorPicker', defaults)
-    const state = useColorState({ alpha, defaultValue, format, onValueChange, value })
-    const [root, setRoot] = useState<HTMLDivElement | null>(null)
-    const [input, setInput] = useState<HTMLInputElement | null>(null)
-    const [open, setOpen] = useState(false)
-    const panelId = useId()
-    const blocked = disabled || readOnly
-    const popupOpen = !isPanel && open && !blocked
+export function ColorPicker({
+  alpha = false,
+  children,
+  className,
+  colorScheme = 'secondary',
+  defaultValue = '',
+  disabled = false,
+  eyeDropper = true,
+  format = 'hex',
+  onValueChange,
+  panel: isPanel = false,
+  readOnly = false,
+  ref,
+  shape = 'rounded',
+  size = 'md',
+  style,
+  swatches = [],
+  value,
+  variant = 'outline',
+  ...inputProps
+}: ColorPickerProps): ReactNode {
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const labels: ColorPickerLabels = useLabels('colorPicker', defaults)
+  const state = useColorState({ alpha, defaultValue, format, onValueChange, value })
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const [input, setInput] = useState<HTMLInputElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const blocked = disabled || readOnly
+  const popupOpen = !isPanel && open && !blocked
 
-    const { isTopmost, panel, position, setPanel } = useFloatingPanel({
-      anchor: root,
-      enabled: popupOpen,
-      offset: 8,
-      onDismiss: (reason) => {
-        setOpen(false)
-        if (reason === 'escape') input?.focus()
-      },
-      placement: 'bottom-start',
-    })
+  const { isTopmost, panel, position, setPanel } = useFloatingPanel({
+    anchor: root,
+    enabled: popupOpen,
+    offset: 8,
+    onDismiss: (reason) => {
+      setOpen(false)
+      if (reason === 'escape') input?.focus()
+    },
+    placement: 'bottom-start',
+  })
 
-    useFocusTrap(panel, {
-      active: popupOpen,
-      initialFocus: panel?.querySelector<HTMLElement>('[data-loica-colorpicker-area]') ?? null,
-      isTopmost,
-      restoreFocus: false,
-    })
+  useFocusTrap(panel, {
+    active: popupOpen,
+    initialFocus: panel?.querySelector<HTMLElement>('[data-loica-colorpicker-area]') ?? null,
+    isTopmost,
+    restoreFocus: false,
+  })
 
-    const handleBlur = useCallback(
-      (event: FocusEvent<HTMLDivElement>): void => {
-        const next = event.relatedTarget as Node | null
-        if (next && !event.currentTarget.contains(next) && !panel?.contains(next)) setOpen(false)
-      },
-      [panel],
-    )
+  const handleBlur = useCallback(
+    (event: FocusEvent<HTMLDivElement>): void => {
+      const next = event.relatedTarget as Node | null
+      if (next && !event.currentTarget.contains(next) && !panel?.contains(next)) setOpen(false)
+    },
+    [panel],
+  )
 
-    const toggle = useCallback((): void => setOpen((isOpen) => !isOpen), [])
+  const toggle = useCallback((): void => setOpen((isOpen) => !isOpen), [])
 
-    const panelStyle = useMemo<CSSProperties>(() => {
-      const vars = { '--picker-scheme': schemeVar(colorScheme, 'text'), ...customProperties(style) }
-      return isPanel
-        ? (vars)
-        : ({
-            ...vars,
-            ...position.style,
-            opacity: position.isPositioned ? undefined : 0,
-          })
-    }, [colorScheme, isPanel, position.isPositioned, position.style, style])
+  const panelStyle = useMemo<CSSProperties>(() => {
+    const vars = { '--picker-scheme': schemeVar(colorScheme, 'text'), ...customProperties(style) }
+    return isPanel
+      ? vars
+      : {
+          ...vars,
+          ...position.style,
+          opacity: position.isPositioned ? undefined : 0,
+        }
+  }, [colorScheme, isPanel, position.isPositioned, position.style, style])
 
-    const context = useMemo<ColorPickerContextProps>(
-      () => ({
-        alpha,
-        blocked,
-        colorScheme,
-        disabled,
-        eyeDropper,
-        format,
-        inputRef: ref,
-        isPanel,
-        isStyled: variant !== 'unstyled',
-        labels,
-        open: popupOpen,
-        panelId,
-        panelStyle,
-        readOnly,
-        setInput,
-        setPanel,
-        shape,
-        size,
-        state,
-        swatches,
-        toggle,
-        variant,
-      }),
-      [
-        alpha,
-        blocked,
-        colorScheme,
-        disabled,
-        eyeDropper,
-        format,
-        isPanel,
-        labels,
-        panelId,
-        panelStyle,
-        popupOpen,
-        readOnly,
-        ref,
-        setPanel,
-        shape,
-        size,
-        state,
-        swatches,
-        toggle,
-        variant,
-      ],
-    )
+  const context = useMemo<ColorPickerContextProps>(
+    () => ({
+      alpha,
+      blocked,
+      colorScheme,
+      disabled,
+      eyeDropper,
+      format,
+      inputRef: ref,
+      isPanel,
+      isStyled: variant !== 'unstyled',
+      labels,
+      open: popupOpen,
+      panelId,
+      panelStyle,
+      readOnly,
+      setInput,
+      setPanel,
+      shape,
+      size,
+      state,
+      swatches,
+      toggle,
+      variant,
+    }),
+    [
+      alpha,
+      blocked,
+      colorScheme,
+      disabled,
+      eyeDropper,
+      format,
+      isPanel,
+      labels,
+      panelId,
+      panelStyle,
+      popupOpen,
+      readOnly,
+      ref,
+      setPanel,
+      shape,
+      size,
+      state,
+      swatches,
+      toggle,
+      variant,
+    ],
+  )
 
-    return (
-      <ColorPickerContext.Provider value={context}>
-        <div
-          className={className}
-          data-loica-colorpicker=""
-          data-open={popupOpen ? '' : undefined}
-          onBlur={handleBlur}
-          ref={setRoot}
-          style={style}
-        >
-          {children ?? (
-            <>
-              <ColorPickerInput {...inputProps} />
-              <ColorPickerPanel />
-            </>
-          )}
-        </div>
-      </ColorPickerContext.Provider>
-    )
-  },
-)
-
-ColorPicker.displayName = 'ColorPicker'
+  return (
+    <ColorPickerContext.Provider value={context}>
+      <div
+        className={className}
+        data-loica-colorpicker=""
+        data-open={popupOpen ? '' : undefined}
+        onBlur={handleBlur}
+        ref={setRoot}
+        style={style}
+      >
+        {children ?? (
+          <>
+            <ColorPickerInput {...inputProps} />
+            <ColorPickerPanel />
+          </>
+        )}
+      </div>
+    </ColorPickerContext.Provider>
+  )
+}

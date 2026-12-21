@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode, RefObject } from 'react'
-import { forwardRef, useRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode, RefObject } from 'react'
+import { useRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import type { ColorScheme, Shape, Size } from '../../../theme'
@@ -107,7 +107,7 @@ export interface NumberInputOwnProps {
 }
 
 export type NumberInputProps = Omit<
-  ComponentPropsWithoutRef<'input'>,
+  ComponentPropsWithRef<'input'>,
   | 'children'
   | 'defaultValue'
   | 'max'
@@ -142,112 +142,106 @@ const controlClasses = (
   )
 }
 
-export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
-  (
-    {
-      className,
-      colorScheme = 'secondary',
-      defaultValue,
-      disabled = false,
-      formatValue,
-      jumpKeys = true,
-      largeStep,
-      locale,
-      max,
-      min,
-      name,
-      onValueChange,
-      parseValue,
-      precision,
-      readOnly = false,
-      shape = 'rounded',
-      size = 'md',
-      step = 1,
-      steppers = true,
-      style,
-      value,
-      variant = 'outline',
-      ...rest
-    }: NumberInputProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ): ReactNode => {
-    const inputRef: RefObject<HTMLInputElement | null> = useRef(null)
-    const language = useResolvedLocale(locale)
-    const number = useNumberInput({
-      defaultValue,
-      format: formatValue,
-      jumpKeys,
-      largeStep,
-      locale: language,
-      max,
-      min,
-      onValueChange,
-      parse: parseValue,
-      precision,
-      readOnly,
-      step,
-      value,
-    })
-    const isStyled = variant !== 'unstyled'
-    const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
-    const text = useLabels('numberInput', DEFAULT_LABELS)
-    const colorVars = {
-      '--numberinput-color': schemeVar(colorScheme, 'text'),
-      ...style,
-    } as CSSProperties
+export function NumberInput({
+  className,
+  colorScheme = 'secondary',
+  defaultValue,
+  disabled = false,
+  formatValue,
+  jumpKeys = true,
+  largeStep,
+  locale,
+  max,
+  min,
+  name,
+  onValueChange,
+  parseValue,
+  precision,
+  readOnly = false,
+  ref,
+  shape = 'rounded',
+  size = 'md',
+  step = 1,
+  steppers = true,
+  style,
+  value,
+  variant = 'outline',
+  ...rest
+}: NumberInputProps): ReactNode {
+  const inputRef: RefObject<HTMLInputElement | null> = useRef(null)
+  const language = useResolvedLocale(locale)
+  const number = useNumberInput({
+    defaultValue,
+    format: formatValue,
+    jumpKeys,
+    largeStep,
+    locale: language,
+    max,
+    min,
+    onValueChange,
+    parse: parseValue,
+    precision,
+    readOnly,
+    step,
+    value,
+  })
+  const isStyled = variant !== 'unstyled'
+  const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+  const text = useLabels('numberInput', DEFAULT_LABELS)
+  const colorVars = {
+    '--numberinput-color': schemeVar(colorScheme, 'text'),
+    ...style,
+  } as CSSProperties
 
-    return (
-      <div
-        className={controlClasses(className, disabled, invalid, shape, size, variant)}
-        data-disabled={disabled ? '' : undefined}
-        data-invalid={invalid ? '' : undefined}
-        data-loica-numberinput-control=""
-        style={colorVars}
-      >
-        {steppers ? (
-          <NumberInputStepper
-            direction={-1}
-            disabled={disabled}
-            inputRef={inputRef}
-            isStyled={isStyled}
-            label={text.decrement}
-            number={number}
-          />
-        ) : null}
-        <NumberInputField
-          {...rest}
+  return (
+    <div
+      className={controlClasses(className, disabled, invalid, shape, size, variant)}
+      data-disabled={disabled ? '' : undefined}
+      data-invalid={invalid ? '' : undefined}
+      data-loica-numberinput-control=""
+      style={colorVars}
+    >
+      {steppers ? (
+        <NumberInputStepper
+          direction={-1}
           disabled={disabled}
           inputRef={inputRef}
-          invalid={invalid}
           isStyled={isStyled}
-          max={max}
-          min={min}
+          label={text.decrement}
           number={number}
-          precision={precision}
-          readOnly={readOnly}
-          ref={ref}
         />
-        {steppers ? (
-          <NumberInputStepper
-            direction={1}
-            disabled={disabled}
-            inputRef={inputRef}
-            isStyled={isStyled}
-            label={text.increment}
-            number={number}
-          />
-        ) : null}
-        {name ? (
-          <input
-            data-loica-numberinput-hidden=""
-            name={name}
-            type="hidden"
-            value={number.value ?? ''}
-          />
-        ) : null}
-      </div>
-    )
-  },
-)
-
-NumberInput.displayName = 'NumberInput'
+      ) : null}
+      <NumberInputField
+        {...rest}
+        disabled={disabled}
+        inputRef={inputRef}
+        invalid={invalid}
+        isStyled={isStyled}
+        max={max}
+        min={min}
+        number={number}
+        precision={precision}
+        readOnly={readOnly}
+        ref={ref}
+      />
+      {steppers ? (
+        <NumberInputStepper
+          direction={1}
+          disabled={disabled}
+          inputRef={inputRef}
+          isStyled={isStyled}
+          label={text.increment}
+          number={number}
+        />
+      ) : null}
+      {name ? (
+        <input
+          data-loica-numberinput-hidden=""
+          name={name}
+          type="hidden"
+          value={number.value ?? ''}
+        />
+      ) : null}
+    </div>
+  )
+}

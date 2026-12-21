@@ -1,5 +1,5 @@
-import type { ForwardedRef, HTMLAttributes } from 'react'
-import { createElement, forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { createElement } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 export interface AlertTitleOwnProps {
@@ -15,15 +15,21 @@ type AlertTitleRootAttributes = Pick<HTMLAttributes<HTMLElement>, 'children' | '
 
 export type AlertTitleProps = Omit<ComponentProps, 'index'> &
   AlertTitleRootAttributes &
-  AlertTitleOwnProps
+  AlertTitleOwnProps &
+  RefAttributes<HTMLElement>
 
 /** The title, in bold. Use a heading when it belongs in the outline of the page. */
-export const AlertTitle = forwardRef<HTMLElement, AlertTitleProps>(
-  (
-    { as = 'div', children, className, style, ...rest }: AlertTitleProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) =>
-    createElement(as, { className, 'data-loica-alert-title': '', ref, style, ...rest }, children),
-)
-
-AlertTitle.displayName = 'AlertTitle'
+export function AlertTitle({
+  as = 'div',
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: AlertTitleProps): ReactNode {
+  return createElement(
+    as,
+    { className, 'data-loica-alert-title': '', ref, style, ...rest },
+    children,
+  )
+}

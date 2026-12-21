@@ -2,13 +2,14 @@
 
 import type {
   CSSProperties,
-  ForwardedRef,
   KeyboardEvent,
   MouseEvent,
   ReactElement,
   ReactNode,
+  Ref,
+  RefAttributes,
 } from 'react'
-import { forwardRef, isValidElement } from 'react'
+import { isValidElement } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { cloneWithProps, mergeRefs } from '../../../overlay/trigger'
 import type { ComponentProps } from '../../../theme'
@@ -31,19 +32,21 @@ export interface DropdownTriggerOwnProps {
   disabled?: boolean
 }
 
-export type DropdownTriggerProps = Omit<ComponentProps, 'index'> & DropdownTriggerOwnProps
+export type DropdownTriggerProps = Omit<ComponentProps, 'index'> &
+  DropdownTriggerOwnProps &
+  RefAttributes<HTMLElement>
 
 interface DropdownButtonProps {
   children: ReactNode
   className?: string
-  forwardedRef: ForwardedRef<HTMLElement>
+  ref?: Ref<HTMLElement>
   style?: CSSProperties
 }
 
 function DropdownButton({
   children,
   className,
-  forwardedRef: ref,
+  ref,
   style,
 }: Readonly<DropdownButtonProps>): ReactElement {
   const { menuId, open, openMenu, setOpen, setTrigger, triggerId } =
@@ -85,7 +88,7 @@ function DropdownButton({
   return (
     <button
       {...injected}
-      ref={mergeRefs<HTMLButtonElement>(setTrigger, ref as ForwardedRef<HTMLButtonElement>)}
+      ref={mergeRefs<HTMLButtonElement>(setTrigger, ref as Ref<HTMLButtonElement>)}
       type="button"
     >
       {children}
@@ -100,27 +103,26 @@ function DropdownButton({
  * area where the menu opens, and the element gets the handlers of the secondary button, the context menu key and the
  * long press instead.
  */
-export const DropdownTrigger = forwardRef<HTMLElement, DropdownTriggerProps>(
-  (
-    { children, className, disabled = false, style }: DropdownTriggerProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactElement => {
-    const { mode } = useDropdownContext('DropdownTrigger')
+export function DropdownTrigger({
+  children,
+  className,
+  disabled = false,
+  ref,
+  style,
+}: DropdownTriggerProps): ReactElement {
+  const { mode } = useDropdownContext('DropdownTrigger')
 
-    if (mode === 'contextmenu') {
-      return (
-        <DropdownArea className={className} disabled={disabled} forwardedRef={ref} style={style}>
-          {children}
-        </DropdownArea>
-      )
-    }
-
+  if (mode === 'contextmenu') {
     return (
-      <DropdownButton className={className} forwardedRef={ref} style={style}>
+      <DropdownArea className={className} disabled={disabled} ref={ref} style={style}>
         {children}
-      </DropdownButton>
+      </DropdownArea>
     )
-  },
-)
+  }
 
-DropdownTrigger.displayName = 'DropdownTrigger'
+  return (
+    <DropdownButton className={className} ref={ref} style={style}>
+      {children}
+    </DropdownButton>
+  )
+}

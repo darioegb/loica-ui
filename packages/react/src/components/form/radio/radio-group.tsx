@@ -1,7 +1,7 @@
 'use client'
 
-import type { ChangeEvent, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef, useCallback, useId, useMemo, useState } from 'react'
+import type { ChangeEvent, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { useFieldContext } from '../field/field-context'
@@ -61,104 +61,99 @@ type RadioGroupRootAttributes = Pick<
 
 export type RadioGroupProps = Omit<ComponentProps, 'index'> &
   RadioGroupRootAttributes &
-  RadioGroupOwnProps
+  RadioGroupOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * Manages a group of radios in one place: it owns the value and the name, and passes the size,
  * color scheme and variant down to its `Radio` children.
  */
-export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
-  (
-    {
-      children,
-      className,
+export function RadioGroup({
+  children,
+  className,
+  colorScheme,
+  defaultValue,
+  disabled = false,
+  name,
+  onValueChange: onChange,
+  orientation = 'vertical',
+  readOnly = false,
+  ref,
+  required = false,
+  size,
+  style,
+  value,
+  variant,
+  ...rest
+}: RadioGroupProps): ReactNode {
+  const generatedName = useId()
+  const field = useFieldContext()
+  const [internalValue, setInternalValue] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const currentValue = isControlled ? value : internalValue
+  const isInvalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+  const labelledBy = rest['aria-labelledby'] ?? (rest['aria-label'] ? undefined : field?.labelId)
+
+  const select = useCallback(
+    (next: string, event: ChangeEvent<HTMLInputElement>): void => {
+      if (!isControlled) setInternalValue(next)
+      onChange?.(next, event)
+    },
+    [isControlled, onChange],
+  )
+
+  const context = useMemo(
+    () => ({
       colorScheme,
-      defaultValue,
-      disabled = false,
-      name,
-      onValueChange: onChange,
-      orientation = 'vertical',
-      readOnly = false,
-      required = false,
+      disabled,
+      invalid: isInvalid,
+      name: name ?? generatedName,
+      readOnly,
+      required,
+      select,
       size,
-      style,
-      value,
+      value: currentValue,
       variant,
-      ...rest
-    }: RadioGroupProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const generatedName = useId()
-    const field = useFieldContext()
-    const [internalValue, setInternalValue] = useState(defaultValue)
-    const isControlled = value !== undefined
-    const currentValue = isControlled ? value : internalValue
-    const isInvalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
-    const labelledBy = rest['aria-labelledby'] ?? (rest['aria-label'] ? undefined : field?.labelId)
+    }),
+    [
+      colorScheme,
+      currentValue,
+      disabled,
+      generatedName,
+      isInvalid,
+      name,
+      readOnly,
+      required,
+      select,
+      size,
+      variant,
+    ],
+  )
 
-    const select = useCallback(
-      (next: string, event: ChangeEvent<HTMLInputElement>): void => {
-        if (!isControlled) setInternalValue(next)
-        onChange?.(next, event)
-      },
-      [isControlled, onChange],
-    )
-
-    const context = useMemo(
-      () => ({
-        colorScheme,
-        disabled,
-        invalid: isInvalid,
-        name: name ?? generatedName,
-        readOnly,
-        required,
-        select,
-        size,
-        value: currentValue,
-        variant,
-      }),
-      [
-        colorScheme,
-        currentValue,
-        disabled,
-        generatedName,
-        isInvalid,
-        name,
-        readOnly,
-        required,
-        select,
-        size,
-        variant,
-      ],
-    )
-
-    return (
-      <RadioGroupContext.Provider value={context}>
-        <div
-          {...rest}
-          aria-disabled={disabled || undefined}
-          aria-labelledby={labelledBy}
-          aria-readonly={readOnly || undefined}
-          aria-required={required || undefined}
-          className={joinClasses(
-            variant !== 'unstyled' && styles.group,
-            variant !== 'unstyled' && styles[orientation],
-            className,
-          )}
-          data-disabled={disabled ? '' : undefined}
-          data-invalid={isInvalid ? '' : undefined}
-          data-orientation={orientation}
-          data-loica-radiogroup=""
-          data-readonly={readOnly ? '' : undefined}
-          ref={ref}
-          role="radiogroup"
-          style={style}
-        >
-          {children}
-        </div>
-      </RadioGroupContext.Provider>
-    )
-  },
-)
-
-RadioGroup.displayName = 'RadioGroup'
+  return (
+    <RadioGroupContext.Provider value={context}>
+      <div
+        {...rest}
+        aria-disabled={disabled || undefined}
+        aria-labelledby={labelledBy}
+        aria-readonly={readOnly || undefined}
+        aria-required={required || undefined}
+        className={joinClasses(
+          variant !== 'unstyled' && styles.group,
+          variant !== 'unstyled' && styles[orientation],
+          className,
+        )}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={isInvalid ? '' : undefined}
+        data-orientation={orientation}
+        data-loica-radiogroup=""
+        data-readonly={readOnly ? '' : undefined}
+        ref={ref}
+        role="radiogroup"
+        style={style}
+      >
+        {children}
+      </div>
+    </RadioGroupContext.Provider>
+  )
+}

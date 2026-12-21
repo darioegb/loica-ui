@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { Select, SelectContent, SelectOption, SelectTrigger } from '../../form/select'
@@ -24,7 +24,8 @@ export interface PaginatorPageSizeOwnProps {
 
 export type PaginatorPageSizeProps = Omit<ComponentProps, 'index'> &
   PaginatorPageSizeRootAttributes &
-  PaginatorPageSizeOwnProps
+  PaginatorPageSizeOwnProps &
+  RefAttributes<HTMLSpanElement>
 
 const DEFAULT_OPTIONS = [10, 20, 50]
 
@@ -34,59 +35,53 @@ const DEFAULT_OPTIONS = [10, 20, 50]
  * in view. Given `children`, the parts of the `Select` (`SelectTrigger`, `SelectContent` and
  * `SelectOption`, whose value is the page size as a string), they replace the default ones.
  */
-export const PaginatorPageSize = forwardRef<HTMLSpanElement, PaginatorPageSizeProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      children,
-      className,
-      options = DEFAULT_OPTIONS,
-      style,
-      ...rest
-    }: PaginatorPageSizeProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ): ReactNode => {
-    const { colorScheme, disabled, isStyled, labels, pageSize, setPageSize, shape, size } =
-      usePaginatorContext('PaginatorPageSize')
-    const sizes = useMemo(
-      () => Array.from(new Set([...options, pageSize])).sort((a, b) => a - b),
-      [options, pageSize],
-    )
+export function PaginatorPageSize({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  options = DEFAULT_OPTIONS,
+  ref,
+  style,
+  ...rest
+}: PaginatorPageSizeProps): ReactNode {
+  const { colorScheme, disabled, isStyled, labels, pageSize, setPageSize, shape, size } =
+    usePaginatorContext('PaginatorPageSize')
+  const sizes = useMemo(
+    () => Array.from(new Set([...options, pageSize])).sort((a, b) => a - b),
+    [options, pageSize],
+  )
 
-    return (
-      <span
-        className={joinClasses(isStyled && styles.pageSize, className)}
-        data-disabled={disabled ? '' : undefined}
-        data-loica-paginator-page-size=""
-        ref={ref}
-        style={style}
-        {...rest}
+  return (
+    <span
+      className={joinClasses(isStyled && styles.pageSize, className)}
+      data-disabled={disabled ? '' : undefined}
+      data-loica-paginator-page-size=""
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      <Select
+        colorScheme={colorScheme}
+        disabled={disabled}
+        onValueChange={(value) => setPageSize(Number(value))}
+        shape={shape}
+        size={size}
+        value={String(pageSize)}
+        variant={isStyled ? 'outline' : 'unstyled'}
       >
-        <Select
-          colorScheme={colorScheme}
-          disabled={disabled}
-          onValueChange={(value) => setPageSize(Number(value))}
-          shape={shape}
-          size={size}
-          value={String(pageSize)}
-          variant={isStyled ? 'outline' : 'unstyled'}
-        >
-          {children ?? (
-            <>
-              <SelectTrigger aria-label={ariaLabel ?? labels.pageSize} />
-              <SelectContent>
-                {sizes.map((option) => (
-                  <SelectOption key={option} value={String(option)}>
-                    {option}
-                  </SelectOption>
-                ))}
-              </SelectContent>
-            </>
-          )}
-        </Select>
-      </span>
-    )
-  },
-)
-
-PaginatorPageSize.displayName = 'PaginatorPageSize'
+        {children ?? (
+          <>
+            <SelectTrigger aria-label={ariaLabel ?? labels.pageSize} />
+            <SelectContent>
+              {sizes.map((option) => (
+                <SelectOption key={option} value={String(option)}>
+                  {option}
+                </SelectOption>
+              ))}
+            </SelectContent>
+          </>
+        )}
+      </Select>
+    </span>
+  )
+}

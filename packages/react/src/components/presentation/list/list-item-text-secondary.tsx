@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type ListItemTextSecondaryRootAttributes = Pick<
@@ -8,26 +7,26 @@ type ListItemTextSecondaryRootAttributes = Pick<
 >
 
 export type ListItemTextSecondaryProps = Omit<ComponentProps, 'index'> &
-  ListItemTextSecondaryRootAttributes
+  ListItemTextSecondaryRootAttributes &
+  RefAttributes<HTMLSpanElement>
 
 /** The smaller text of a `ListItemText`, under the main one. */
-export const ListItemTextSecondary = forwardRef<HTMLSpanElement, ListItemTextSecondaryProps>(
-  (
-    { children, className, style, ...rest }: ListItemTextSecondaryProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ) => {
-    return (
-      <span
-        className={className}
-        data-loica-list-item-text-secondary=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </span>
-    )
-  },
-)
-
-ListItemTextSecondary.displayName = 'ListItemTextSecondary'
+export function ListItemTextSecondary({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: ListItemTextSecondaryProps): ReactNode {
+  return (
+    <span
+      className={className}
+      data-loica-list-item-text-secondary=""
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children}
+    </span>
+  )
+}

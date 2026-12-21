@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, MouseEventHandler, ReactNode, ThHTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { MouseEventHandler, ReactNode, RefAttributes, ThHTMLAttributes } from 'react'
 import { hasPart } from '../../../overlay/has-part'
 import type { Breakpoints, ComponentProps } from '../../../theme'
 import { TableHeadSort } from './table-head-sort'
@@ -39,7 +38,8 @@ type TableHeadRootAttributes = Pick<
 
 export type TableHeadProps = Omit<ComponentProps, 'index'> &
   TableHeadRootAttributes &
-  TableHeadOwnProps
+  TableHeadOwnProps &
+  RefAttributes<HTMLTableCellElement>
 
 const HEAD_PARTS = [TableHeadSort, TableHeadSortIcon]
 
@@ -47,21 +47,19 @@ const HEAD_PARTS = [TableHeadSort, TableHeadSortIcon]
  * A `<th>`. With `onSort` its content is a `TableHeadSort` with a `TableHeadSortIcon`; with a
  * `TableHeadSort` as child it renders it as written.
  */
-export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
-  (
-    {
-      align,
-      children,
-      className,
-      hideBelow,
-      onSort,
-      scope = 'col',
-      sort,
-      style,
-      ...rest
-    }: TableHeadProps,
-    ref: ForwardedRef<HTMLTableCellElement>,
-  ): ReactNode => (
+export function TableHead({
+  align,
+  children,
+  className,
+  hideBelow,
+  onSort,
+  ref,
+  scope = 'col',
+  sort,
+  style,
+  ...rest
+}: TableHeadProps): ReactNode {
+  return (
     <th
       aria-sort={sort}
       className={className}
@@ -83,7 +81,5 @@ export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
         children
       )}
     </th>
-  ),
-)
-
-TableHead.displayName = 'TableHead'
+  )
+}

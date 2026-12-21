@@ -1,7 +1,6 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { useLabels } from '../../../locale/locale-provider'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, Size } from '../../../theme'
@@ -35,50 +34,44 @@ export interface LoaderOwnProps {
 
 export type LoaderVariant = 'spinner' | 'dots' | 'bars' | 'unstyled'
 
-export type LoaderProps = Omit<ComponentPropsWithoutRef<'output'>, 'children'> & LoaderOwnProps
+export type LoaderProps = Omit<ComponentPropsWithRef<'output'>, 'children'> & LoaderOwnProps
 
 const DEFAULT_LABELS = { label: 'Loading' }
 
-export const Loader = forwardRef<HTMLOutputElement, LoaderProps>(
-  (
-    {
-      className,
-      colorScheme,
-      label,
-      style,
-      size = 'md',
-      variant = 'spinner',
-      ...rest
-    }: LoaderProps,
-    ref: ForwardedRef<HTMLOutputElement>,
-  ) => {
-    const text = useLabels('loader', DEFAULT_LABELS, label === undefined ? undefined : { label })
-    const isStyled = variant !== 'unstyled'
-    const hasItems = variant === 'dots' || variant === 'bars'
+export function Loader({
+  className,
+  colorScheme,
+  label,
+  ref,
+  style,
+  size = 'md',
+  variant = 'spinner',
+  ...rest
+}: LoaderProps): ReactNode {
+  const text = useLabels('loader', DEFAULT_LABELS, label === undefined ? undefined : { label })
+  const isStyled = variant !== 'unstyled'
+  const hasItems = variant === 'dots' || variant === 'bars'
 
-    return (
-      <output
-        aria-label={text.label}
-        className={joinClasses(isStyled && styles[variant], isStyled && styles[size], className)}
-        data-loica-loader=""
-        ref={ref}
-        style={
-          colorScheme
-            ? ({ '--loader-color': schemeVar(colorScheme, 'text'), ...style } as CSSProperties)
-            : style
-        }
-        {...rest}
-      >
-        {hasItems ? (
-          <>
-            <span />
-            <span />
-            <span />
-          </>
-        ) : null}
-      </output>
-    )
-  },
-)
-
-Loader.displayName = 'Loader'
+  return (
+    <output
+      aria-label={text.label}
+      className={joinClasses(isStyled && styles[variant], isStyled && styles[size], className)}
+      data-loica-loader=""
+      ref={ref}
+      style={
+        colorScheme
+          ? ({ '--loader-color': schemeVar(colorScheme, 'text'), ...style } as CSSProperties)
+          : style
+      }
+      {...rest}
+    >
+      {hasItems ? (
+        <>
+          <span />
+          <span />
+          <span />
+        </>
+      ) : null}
+    </output>
+  )
+}

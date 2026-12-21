@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useCallback, useMemo, useState } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { StatusIcon } from '../../../overlay/status-icon'
 import type { ComponentProps, Size } from '../../../theme'
@@ -73,82 +73,79 @@ type AlertRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'role'
 >
 
-export type AlertProps = Omit<ComponentProps, 'index'> & AlertRootAttributes & AlertOwnProps
+export type AlertProps = Omit<ComponentProps, 'index'> &
+  AlertRootAttributes &
+  AlertOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const ALERT_PARTS = [AlertAction, AlertContent, AlertDismiss, AlertIcon]
 
-export const Alert = forwardRef<HTMLDivElement, AlertProps>(
-  (
-    {
-      action,
-      children,
-      className,
-      description,
-      dismissible = false,
-      icon,
-      onDismiss,
-      role,
-      size = 'md',
-      status = 'info',
-      style,
-      title,
-      variant = 'subtle',
-      ...rest
-    }: AlertProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const [dismissed, setDismissed] = useState(false)
-    const isStyled = variant !== 'unstyled'
-    const dismiss = useCallback((): void => {
-      setDismissed(true)
-      onDismiss?.()
-    }, [onDismiss])
-    const context = useMemo(
-      () => ({
-        dismiss,
-        icon: icon === undefined ? <StatusIcon status={status} /> : icon,
-        isStyled,
-        status,
-      }),
-      [dismiss, icon, isStyled, status],
-    )
+export function Alert({
+  action,
+  children,
+  className,
+  description,
+  dismissible = false,
+  icon,
+  onDismiss,
+  ref,
+  role,
+  size = 'md',
+  status = 'info',
+  style,
+  title,
+  variant = 'subtle',
+  ...rest
+}: AlertProps): ReactNode {
+  const [dismissed, setDismissed] = useState(false)
+  const isStyled = variant !== 'unstyled'
+  const dismiss = useCallback((): void => {
+    setDismissed(true)
+    onDismiss?.()
+  }, [onDismiss])
+  const context = useMemo(
+    () => ({
+      dismiss,
+      icon: icon === undefined ? <StatusIcon status={status} /> : icon,
+      isStyled,
+      status,
+    }),
+    [dismiss, icon, isStyled, status],
+  )
 
-    if (dismissed) return null
+  if (dismissed) return null
 
-    return (
-      <AlertContext.Provider value={context}>
-        <div
-          className={joinClasses(
-            isStyled && styles.alert,
-            isStyled && styles[size],
-            isStyled && tag[variant],
-            className,
-          )}
-          data-loica-alert=""
-          data-status={status}
-          ref={ref}
-          role={role ?? (status === 'error' ? 'alert' : 'status')}
-          style={tagColorVars('alert', status, style)}
-          {...rest}
-        >
-          {hasPart(children, ALERT_PARTS) ? (
-            children
-          ) : (
-            <>
-              <AlertIcon />
-              <AlertContent>
-                {title == null ? null : <AlertTitle>{title}</AlertTitle>}
-                {description == null ? null : <AlertDescription>{description}</AlertDescription>}
-                {children}
-              </AlertContent>
-              {action ? <AlertAction>{action}</AlertAction> : null}
-              {dismissible ? <AlertDismiss /> : null}
-            </>
-          )}
-        </div>
-      </AlertContext.Provider>
-    )
-  },
-)
-
-Alert.displayName = 'Alert'
+  return (
+    <AlertContext.Provider value={context}>
+      <div
+        className={joinClasses(
+          isStyled && styles.alert,
+          isStyled && styles[size],
+          isStyled && tag[variant],
+          className,
+        )}
+        data-loica-alert=""
+        data-status={status}
+        ref={ref}
+        role={role ?? (status === 'error' ? 'alert' : 'status')}
+        style={tagColorVars('alert', status, style)}
+        {...rest}
+      >
+        {hasPart(children, ALERT_PARTS) ? (
+          children
+        ) : (
+          <>
+            <AlertIcon />
+            <AlertContent>
+              {title == null ? null : <AlertTitle>{title}</AlertTitle>}
+              {description == null ? null : <AlertDescription>{description}</AlertDescription>}
+              {children}
+            </AlertContent>
+            {action ? <AlertAction>{action}</AlertAction> : null}
+            {dismissible ? <AlertDismiss /> : null}
+          </>
+        )}
+      </div>
+    </AlertContext.Provider>
+  )
+}

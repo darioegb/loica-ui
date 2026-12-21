@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useState } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
+import { useState } from 'react'
 import type { ColorScheme, ComponentProps, Shape, Size } from '../../../theme'
 import { TimePickerInput, type TimePickerInputProps } from './timepicker-input'
 import { TimePickerPanel } from './timepicker-panel'
@@ -79,67 +79,62 @@ export interface TimePickerOwnProps {
 
 export type TimePickerProps = Omit<ComponentProps, 'index'> &
   Omit<TimePickerInputProps, 'children' | 'style'> &
-  TimePickerOwnProps
+  TimePickerOwnProps &
+  RefAttributes<HTMLInputElement>
 
-export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(
-  (
-    {
-      children,
-      className,
-      colorScheme = 'secondary',
-      defaultValue = '',
-      hour12 = false,
-      icon,
-      panel: isPanel = false,
-      minuteStep = 1,
-      onValueChange: onChange,
-      shape,
-      size,
-      style,
-      value,
-      variant = 'outline',
-      ...inputProps
-    }: TimePickerProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const [root, setRoot] = useState<HTMLDivElement | null>(null)
-    const { context, handleBlur } = useTimePickerController({
-      colorScheme,
-      defaultValue,
-      hour12,
-      icon,
-      inputRef: ref,
-      isPanel,
-      minuteStep,
-      onChange,
-      root,
-      shape: shape ?? (variant === 'unstyled' ? undefined : 'rounded'),
-      size: size ?? (variant === 'unstyled' ? undefined : 'md'),
-      style,
-      value,
-      variant,
-    })
+export function TimePicker({
+  children,
+  className,
+  colorScheme = 'secondary',
+  defaultValue = '',
+  hour12 = false,
+  icon,
+  panel: isPanel = false,
+  minuteStep = 1,
+  onValueChange: onChange,
+  ref,
+  shape,
+  size,
+  style,
+  value,
+  variant = 'outline',
+  ...inputProps
+}: TimePickerProps): ReactNode {
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const { context, handleBlur } = useTimePickerController({
+    colorScheme,
+    defaultValue,
+    hour12,
+    icon,
+    inputRef: ref,
+    isPanel,
+    minuteStep,
+    onChange,
+    root,
+    shape: shape ?? (variant === 'unstyled' ? undefined : 'rounded'),
+    size: size ?? (variant === 'unstyled' ? undefined : 'md'),
+    style,
+    value,
+    variant,
+  })
 
-    return (
-      <TimePickerContext.Provider value={context}>
-        <div
-          className={className}
-          data-open={context.open ? '' : undefined}
-          data-loica-timepicker=""
-          onBlur={handleBlur}
-          ref={setRoot}
-          style={{ ...timePickerColorVars(colorScheme), ...style }}
-        >
-          {children ?? (
-            <>
-              <TimePickerInput {...inputProps} />
-              <TimePickerPanel />
-            </>
-          )}
-        </div>
-      </TimePickerContext.Provider>
-    )
-  },
-)
-
-TimePicker.displayName = 'TimePicker'
+  return (
+    <TimePickerContext.Provider value={context}>
+      <div
+        className={className}
+        data-open={context.open ? '' : undefined}
+        data-loica-timepicker=""
+        onBlur={handleBlur}
+        ref={setRoot}
+        style={{ ...timePickerColorVars(colorScheme), ...style }}
+      >
+        {children ?? (
+          <>
+            <TimePickerInput {...inputProps} />
+            <TimePickerPanel />
+          </>
+        )}
+      </div>
+    </TimePickerContext.Provider>
+  )
+}

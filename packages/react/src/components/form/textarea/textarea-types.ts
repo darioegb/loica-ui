@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, RefAttributes } from 'react'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 
 export type TextareaVariant = 'outline' | 'filled' | 'underline' | 'unstyled'
@@ -45,4 +45,6 @@ export interface TextareaOwnProps {
   variant?: TextareaVariant
 }
 
-export type TextareaProps = ComponentPropsWithoutRef<'textarea'> & TextareaOwnProps
+export type TextareaProps = ComponentPropsWithoutRef<'textarea'> &
+  TextareaOwnProps &
+  RefAttributes<HTMLTextAreaElement>

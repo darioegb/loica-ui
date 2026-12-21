@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode, Ref, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Size } from '../../../theme'
 import styles from './divider.module.css'
@@ -45,69 +44,64 @@ export interface DividerOwnProps {
   variant?: DividerVariant
 }
 
-export type DividerProps = ComponentPropsWithoutRef<'div'> & DividerOwnProps
+export type DividerProps = Omit<ComponentPropsWithRef<'div'>, 'ref'> &
+  DividerOwnProps &
+  RefAttributes<HTMLElement>
 
 const spacingClass = { lg: styles.spacingLg, md: styles.spacingMd, sm: styles.spacingSm }
 
-export const Divider = forwardRef<HTMLElement, DividerProps>(
-  (
-    {
-      align = 'center',
-      children,
-      className,
-      decorative = false,
-      orientation = 'horizontal',
-      size = 'sm',
-      spacing,
-      style,
-      variant = 'solid',
-      ...rest
-    }: DividerProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const isStyled = variant !== 'unstyled'
-    const isVertical = orientation === 'vertical'
-    const hasLabel =
-      !isVertical && children !== undefined && children !== null && children !== false
-    const classes = joinClasses(
-      isStyled && styles.divider,
-      isStyled && styles[orientation],
-      isStyled && styles[variant],
-      isStyled && styles[size],
-      isStyled && spacing && spacingClass[spacing],
-      isStyled && hasLabel && styles.labeled,
-      className,
-    )
+export function Divider({
+  align = 'center',
+  children,
+  className,
+  decorative = false,
+  orientation = 'horizontal',
+  ref,
+  size = 'sm',
+  spacing,
+  style,
+  variant = 'solid',
+  ...rest
+}: DividerProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const isVertical = orientation === 'vertical'
+  const hasLabel = !isVertical && children !== undefined && children !== null && children !== false
+  const classes = joinClasses(
+    isStyled && styles.divider,
+    isStyled && styles[orientation],
+    isStyled && styles[variant],
+    isStyled && styles[size],
+    isStyled && spacing && spacingClass[spacing],
+    isStyled && hasLabel && styles.labeled,
+    className,
+  )
 
-    if (hasLabel) {
-      return (
-        <div
-          className={classes}
-          data-align={align}
-          data-loica-divider=""
-          ref={ref as ForwardedRef<HTMLDivElement>}
-          style={style}
-          {...rest}
-        >
-          <span className={isStyled ? styles.label : undefined} data-loica-divider-label="">
-            {children}
-          </span>
-        </div>
-      )
-    }
-
+  if (hasLabel) {
     return (
-      <hr
-        aria-orientation={isVertical ? 'vertical' : undefined}
+      <div
         className={classes}
+        data-align={align}
         data-loica-divider=""
-        ref={ref as ForwardedRef<HTMLHRElement>}
-        role={decorative ? 'none' : undefined}
+        ref={ref as Ref<HTMLDivElement>}
         style={style}
         {...rest}
-      />
+      >
+        <span className={isStyled ? styles.label : undefined} data-loica-divider-label="">
+          {children}
+        </span>
+      </div>
     )
-  },
-)
+  }
 
-Divider.displayName = 'Divider'
+  return (
+    <hr
+      aria-orientation={isVertical ? 'vertical' : undefined}
+      className={classes}
+      data-loica-divider=""
+      ref={ref as Ref<HTMLHRElement>}
+      role={decorative ? 'none' : undefined}
+      style={style}
+      {...rest}
+    />
+  )
+}

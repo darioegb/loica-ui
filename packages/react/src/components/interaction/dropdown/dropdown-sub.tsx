@@ -78,5 +78,3 @@ export function DropdownSub({ children, delay = 150 }: Readonly<DropdownSubProps
 
   return <DropdownSubContext.Provider value={context}>{children}</DropdownSubContext.Provider>
 }
-
-DropdownSub.displayName = 'DropdownSub'

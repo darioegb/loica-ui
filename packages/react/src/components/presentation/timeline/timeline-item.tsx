@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import type { ColorScheme } from '../../../theme'
 import { schemeVar } from '../../../theme'
 
@@ -41,8 +40,7 @@ export interface TimelineItemOwnProps {
   title?: ReactNode
 }
 
-export type TimelineItemProps = Omit<ComponentPropsWithoutRef<'li'>, 'title'> &
-  TimelineItemOwnProps
+export type TimelineItemProps = Omit<ComponentPropsWithRef<'li'>, 'title'> & TimelineItemOwnProps
 
 export const timelineColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -60,11 +58,18 @@ export const timelineColorVars = (colorScheme: ColorScheme, style?: CSSPropertie
  *
  * @since 1.3
  */
-export const TimelineItem = forwardRef<HTMLLIElement, TimelineItemProps>(
-  (
-    { children, colorScheme, dateTime, icon, style, time, title, ...rest }: TimelineItemProps,
-    ref: ForwardedRef<HTMLLIElement>,
-  ) => (
+export function TimelineItem({
+  children,
+  colorScheme,
+  dateTime,
+  icon,
+  ref,
+  style,
+  time,
+  title,
+  ...rest
+}: TimelineItemProps): ReactNode {
+  return (
     <li
       data-loica-timeline-item=""
       ref={ref}
@@ -89,7 +94,5 @@ export const TimelineItem = forwardRef<HTMLLIElement, TimelineItemProps>(
         {children ? <div data-loica-timeline-body="">{children}</div> : null}
       </div>
     </li>
-  ),
-)
-
-TimelineItem.displayName = 'TimelineItem'
+  )
+}

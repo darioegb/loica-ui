@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useMemo, useState } from 'react'
+import type { CSSProperties, ReactNode, RefAttributes } from 'react'
+import { useMemo, useState } from 'react'
 import type { ColorScheme, ComponentProps, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { customProperties } from '../shared/picker-panel'
@@ -107,7 +107,8 @@ export interface DatePickerOwnProps {
 
 export type DatePickerProps = Omit<ComponentProps, 'index'> &
   Omit<DatePickerInputProps, 'children' | 'style'> &
-  DatePickerOwnProps
+  DatePickerOwnProps &
+  RefAttributes<HTMLInputElement>
 
 const datePickerColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -122,79 +123,73 @@ const datePickerColorVars = (colorScheme: ColorScheme, style?: CSSProperties): C
     ...style,
   }) as CSSProperties
 
-export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
-  (
-    {
-      children,
-      className,
-      colorScheme = 'secondary',
-      locale,
-      displayFormat,
-      icon,
-      panel: isPanel = false,
-      picker = 'day',
-      range = false,
-      maxDate,
-      minDate,
-      onValueChange: onChange,
-      shape,
-      showFooter = false,
-      size,
-      style,
-      value,
-      variant = 'outline',
-      weekStartsOn,
-      ...inputProps
-    }: DatePickerProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const [root, setRoot] = useState<HTMLDivElement | null>(null)
-    const colorVars = useMemo(
-      () => datePickerColorVars(colorScheme, customProperties(style)),
-      [colorScheme, style],
-    )
-    const { context, handleBlur } = useDatePickerController({
-      colorScheme,
-      locale,
-      displayFormat,
-      icon,
-      inputRef: ref,
-      isPanel,
-      isRange: range && picker === 'day',
-      maxDate,
-      minDate,
-      onChange,
-      panelVars: colorVars,
-      picker,
-      root,
-      shape: shape ?? (variant === 'unstyled' ? undefined : 'rounded'),
-      showFooter,
-      size: size ?? (variant === 'unstyled' ? undefined : 'md'),
-      value,
-      variant,
-      weekStartsOn,
-    })
+export function DatePicker({
+  children,
+  className,
+  colorScheme = 'secondary',
+  locale,
+  displayFormat,
+  icon,
+  panel: isPanel = false,
+  picker = 'day',
+  range = false,
+  maxDate,
+  minDate,
+  onValueChange: onChange,
+  ref,
+  shape,
+  showFooter = false,
+  size,
+  style,
+  value,
+  variant = 'outline',
+  weekStartsOn,
+  ...inputProps
+}: DatePickerProps): ReactNode {
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const colorVars = useMemo(
+    () => datePickerColorVars(colorScheme, customProperties(style)),
+    [colorScheme, style],
+  )
+  const { context, handleBlur } = useDatePickerController({
+    colorScheme,
+    locale,
+    displayFormat,
+    icon,
+    inputRef: ref,
+    isPanel,
+    isRange: range && picker === 'day',
+    maxDate,
+    minDate,
+    onChange,
+    panelVars: colorVars,
+    picker,
+    root,
+    shape: shape ?? (variant === 'unstyled' ? undefined : 'rounded'),
+    showFooter,
+    size: size ?? (variant === 'unstyled' ? undefined : 'md'),
+    value,
+    variant,
+    weekStartsOn,
+  })
 
-    return (
-      <DatePickerContext.Provider value={context}>
-        <div
-          className={className}
-          data-open={context.state.modalOpen ? '' : undefined}
-          data-loica-datepicker=""
-          onBlur={handleBlur}
-          ref={setRoot}
-          style={{ ...colorVars, ...style }}
-        >
-          {children ?? (
-            <>
-              <DatePickerInput {...inputProps} />
-              <DatePickerCalendar />
-            </>
-          )}
-        </div>
-      </DatePickerContext.Provider>
-    )
-  },
-)
-
-DatePicker.displayName = 'DatePicker'
+  return (
+    <DatePickerContext.Provider value={context}>
+      <div
+        className={className}
+        data-open={context.state.modalOpen ? '' : undefined}
+        data-loica-datepicker=""
+        onBlur={handleBlur}
+        ref={setRoot}
+        style={{ ...colorVars, ...style }}
+      >
+        {children ?? (
+          <>
+            <DatePickerInput {...inputProps} />
+            <DatePickerCalendar />
+          </>
+        )}
+      </div>
+    </DatePickerContext.Provider>
+  )
+}
