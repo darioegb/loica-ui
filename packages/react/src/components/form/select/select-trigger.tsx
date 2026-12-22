@@ -17,6 +17,7 @@ import { SelectHidden } from './select-hidden'
 import { hasPart } from '../../../overlay/has-part'
 import { SelectTriggerContext, type SelectDisplay } from './select-trigger-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const TRIGGER_PARTS = [
   SelectChevron,
@@ -132,31 +133,34 @@ export function SelectTrigger({
   }, [ariaLabel, close, display, labelledBy, maxDisplay, open, placeholder, setOpen])
 
   return (
-    <SelectTriggerContext.Provider value={triggerContext}>
-      <div
-        {...rest}
-        className={controlClasses(context, className)}
-        data-disabled={context.disabled ? '' : undefined}
-        data-invalid={context.invalid ? '' : undefined}
-        data-open={open ? '' : undefined}
-        data-loica-select-trigger=""
-        ref={rootRef}
-        style={colorVars}
-      >
-        {composed ? (
-          children
-        ) : (
-          <>
-            <SelectField>
-              {showChips ? <SelectChips /> : null}
-              <SelectCombobox>{children}</SelectCombobox>
-            </SelectField>
-            <SelectClear />
-            <SelectChevron />
-            <SelectHidden />
-          </>
-        )}
-      </div>
-    </SelectTriggerContext.Provider>
+    <>
+      <Styles of={styles} />
+      <SelectTriggerContext.Provider value={triggerContext}>
+        <div
+          {...rest}
+          className={controlClasses(context, className)}
+          data-disabled={context.disabled ? '' : undefined}
+          data-invalid={context.invalid ? '' : undefined}
+          data-open={open ? '' : undefined}
+          data-loica-select-trigger=""
+          ref={rootRef}
+          style={colorVars}
+        >
+          {composed ? (
+            children
+          ) : (
+            <>
+              <SelectField>
+                {showChips ? <SelectChips /> : null}
+                <SelectCombobox>{children}</SelectCombobox>
+              </SelectField>
+              <SelectClear />
+              <SelectChevron />
+              <SelectHidden />
+            </>
+          )}
+        </div>
+      </SelectTriggerContext.Provider>
+    </>
   )
 }

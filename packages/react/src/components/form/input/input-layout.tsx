@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import styles from './input.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const SIDE_CLASSES = {
   addon: { after: styles.addOnAfter, before: styles.addOnBefore },
@@ -14,19 +15,27 @@ interface InputSlotProps {
   position: 'after' | 'before'
 }
 
-export function InputSlot({ children, isStyled, kind, position }: Readonly<InputSlotProps>): ReactNode {
+export function InputSlot({
+  children,
+  isStyled,
+  kind,
+  position,
+}: Readonly<InputSlotProps>): ReactNode {
   const base = kind === 'addon' ? styles.addOn : styles.element
   const side = SIDE_CLASSES[kind][position]
 
   return (
-    <span
-      className={joinClasses(isStyled && base, isStyled && side)}
-      data-loica-input-addon={kind === 'addon' ? '' : undefined}
-      data-loica-input-element={kind === 'element' ? '' : undefined}
-      data-position={position}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && base, isStyled && side)}
+        data-loica-input-addon={kind === 'addon' ? '' : undefined}
+        data-loica-input-element={kind === 'element' ? '' : undefined}
+        data-position={position}
+      >
+        {children}
+      </span>
+    </>
   )
 }
 
@@ -58,37 +67,40 @@ export function InputLayout({
   style,
 }: Readonly<InputLayoutProps>): ReactNode {
   return (
-    <div
-      className={joinClasses(isStyled && styles.inputGroup, className)}
-      data-disabled={disabled ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
-      data-loica-input-group=""
-      style={style}
-    >
-      {addonBefore ? (
-        <InputSlot isStyled={isStyled} kind="addon" position="before">
-          {addonBefore}
-        </InputSlot>
-      ) : null}
-      <div className={isStyled ? styles.control : undefined} data-loica-input-control="">
-        {elementBefore ? (
-          <InputSlot isStyled={isStyled} kind="element" position="before">
-            {elementBefore}
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.inputGroup, className)}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={invalid ? '' : undefined}
+        data-loica-input-group=""
+        style={style}
+      >
+        {addonBefore ? (
+          <InputSlot isStyled={isStyled} kind="addon" position="before">
+            {addonBefore}
           </InputSlot>
         ) : null}
-        {field}
-        {elementAfter ? (
-          <InputSlot isStyled={isStyled} kind="element" position="after">
-            {elementAfter}
+        <div className={isStyled ? styles.control : undefined} data-loica-input-control="">
+          {elementBefore ? (
+            <InputSlot isStyled={isStyled} kind="element" position="before">
+              {elementBefore}
+            </InputSlot>
+          ) : null}
+          {field}
+          {elementAfter ? (
+            <InputSlot isStyled={isStyled} kind="element" position="after">
+              {elementAfter}
+            </InputSlot>
+          ) : null}
+          {reveal}
+        </div>
+        {addonAfter ? (
+          <InputSlot isStyled={isStyled} kind="addon" position="after">
+            {addonAfter}
           </InputSlot>
         ) : null}
-        {reveal}
       </div>
-      {addonAfter ? (
-        <InputSlot isStyled={isStyled} kind="addon" position="after">
-          {addonAfter}
-        </InputSlot>
-      ) : null}
-    </div>
+    </>
   )
 }

@@ -3,6 +3,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import type { FontWeightName } from '../shared/font-weight'
 import styles from './text.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type TextElement = 'dd' | 'div' | 'dt' | 'label' | 'li' | 'p' | 'small' | 'span' | 'strong'
 
@@ -99,24 +100,27 @@ export function Text({
   const Element = as as ElementType
   const isStyled = variant !== 'unstyled'
   return (
-    <Element
-      className={joinClasses(
-        isStyled && styles.text,
-        isStyled && variantClass[variant],
-        isStyled && size === 'inherit' && styles.sizeInherit,
-        isStyled && weight && weightClass[weight],
-        isStyled && muted && styles.muted,
-        truncate && styles.truncate,
-        className,
-      )}
-      data-muted={muted ? '' : undefined}
-      data-loica-text=""
-      data-size={size}
-      data-truncate={truncate ? '' : undefined}
-      data-variant={variant}
-      data-weight={weight}
-      ref={ref}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Element
+        className={joinClasses(
+          isStyled && styles.text,
+          isStyled && variantClass[variant],
+          isStyled && size === 'inherit' && styles.sizeInherit,
+          isStyled && weight && weightClass[weight],
+          isStyled && muted && styles.muted,
+          truncate && styles.truncate,
+          className,
+        )}
+        data-muted={muted ? '' : undefined}
+        data-loica-text=""
+        data-size={size}
+        data-truncate={truncate ? '' : undefined}
+        data-variant={variant}
+        data-weight={weight}
+        ref={ref}
+        {...rest}
+      />
+    </>
   )
 }

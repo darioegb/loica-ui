@@ -7,6 +7,7 @@ import { Kbd } from '../../presentation/kbd'
 import { nodeText } from './commandpalette-filter'
 import { useCommandPaletteContext } from './commandpalette-context'
 import styles from './commandpalette.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface CommandPaletteItemOwnProps {
   /**
@@ -86,54 +87,60 @@ export function CommandPaletteItem({
   const keys = shortcut ? keysOf(shortcut) : []
 
   return (
-    <div
-      aria-disabled={disabled || undefined}
-      aria-selected={activeId === id}
-      className={joinClasses(isStyled && styles.item, className)}
-      data-active={activeId === id ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
-      data-loica-commandpalette-item=""
-      hidden={!visible}
-      id={id}
-      onClick={(event) => {
-        onClick?.(event)
-        if (!disabled && !event.defaultPrevented) select(onSelect)
-      }}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        onKeyDown?.(event)
-        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+    <>
+      <Styles of={styles} />
+      <div
+        aria-disabled={disabled || undefined}
+        aria-selected={activeId === id}
+        className={joinClasses(isStyled && styles.item, className)}
+        data-active={activeId === id ? '' : undefined}
+        data-disabled={disabled ? '' : undefined}
+        data-loica-commandpalette-item=""
+        hidden={!visible}
+        id={id}
+        onClick={(event) => {
+          onClick?.(event)
+          if (!disabled && !event.defaultPrevented) select(onSelect)
+        }}
+        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+          onKeyDown?.(event)
+          if (
+            event.target === event.currentTarget &&
+            (event.key === 'Enter' || event.key === ' ')
+          ) {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        }}
+        onMouseDown={(event) => {
+          onMouseDown?.(event)
           event.preventDefault()
-          event.currentTarget.click()
-        }
-      }}
-      onMouseDown={(event) => {
-        onMouseDown?.(event)
-        event.preventDefault()
-      }}
-      onPointerMove={(event) => {
-        onPointerMove?.(event)
-        if (!disabled && activeId !== id) setActiveId(id)
-      }}
-      ref={ref}
-      role="option"
-      tabIndex={-1}
-      {...rest}
-    >
-      {icon ? (
-        <span aria-hidden="true" data-loica-commandpalette-icon="">
-          {icon}
-        </span>
-      ) : null}
-      <span data-loica-commandpalette-label="">{children}</span>
-      {keys.length > 0 ? (
-        <span data-loica-commandpalette-shortcut="">
-          {keys.map((key) => (
-            <Kbd key={key} size="sm">
-              {key}
-            </Kbd>
-          ))}
-        </span>
-      ) : null}
-    </div>
+        }}
+        onPointerMove={(event) => {
+          onPointerMove?.(event)
+          if (!disabled && activeId !== id) setActiveId(id)
+        }}
+        ref={ref}
+        role="option"
+        tabIndex={-1}
+        {...rest}
+      >
+        {icon ? (
+          <span aria-hidden="true" data-loica-commandpalette-icon="">
+            {icon}
+          </span>
+        ) : null}
+        <span data-loica-commandpalette-label="">{children}</span>
+        {keys.length > 0 ? (
+          <span data-loica-commandpalette-shortcut="">
+            {keys.map((key) => (
+              <Kbd key={key} size="sm">
+                {key}
+              </Kbd>
+            ))}
+          </span>
+        ) : null}
+      </div>
+    </>
   )
 }

@@ -10,6 +10,7 @@ import {
 } from './richtexteditor-context'
 import type { RichTextEditorContentProps } from './richtexteditor-types'
 import styles from './richtexteditor.module.css'
+import { Styles } from '../../../overlay/styles'
 
 /**
  * The editable area. It is the element a `Field` labels. It takes the `ref`, the `placeholder` and the native
@@ -42,25 +43,28 @@ export function RichTextEditorContent({ ref, ...props }: RichTextEditorContentPr
   )
 
   return (
-    <div
-      ref={setRefs}
-      aria-disabled={disabled || undefined}
-      aria-invalid={invalid || undefined}
-      aria-label={rest['aria-label'] ?? (labelledBy ? undefined : labels.editor)}
-      aria-labelledby={labelledBy}
-      aria-multiline="true"
-      aria-placeholder={placeholder}
-      aria-readonly={readOnly || undefined}
-      aria-required={required || undefined}
-      className={joinClasses(isStyled && styles.field, className)}
-      contentEditable={!locked}
-      data-loica-richtexteditor-field=""
-      data-placeholder={placeholder}
-      role="textbox"
-      spellCheck
-      suppressContentEditableWarning
-      tabIndex={disabled ? undefined : 0}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <div
+        ref={setRefs}
+        aria-disabled={disabled || undefined}
+        aria-invalid={invalid || undefined}
+        aria-label={rest['aria-label'] ?? (labelledBy ? undefined : labels.editor)}
+        aria-labelledby={labelledBy}
+        aria-multiline="true"
+        aria-placeholder={placeholder}
+        aria-readonly={readOnly || undefined}
+        aria-required={required || undefined}
+        className={joinClasses(isStyled && styles.field, className)}
+        contentEditable={!locked}
+        data-loica-richtexteditor-field=""
+        data-placeholder={placeholder}
+        role="textbox"
+        spellCheck
+        suppressContentEditableWarning
+        tabIndex={disabled ? undefined : 0}
+        {...rest}
+      />
+    </>
   )
 }

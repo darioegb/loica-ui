@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { usePaginatorContext } from './paginator-context'
 import styles from './paginator.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PaginatorEllipsisRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children' | 'id'>
 
@@ -26,15 +27,18 @@ export function PaginatorEllipsis({
   const { isStyled } = usePaginatorContext('PaginatorEllipsis')
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.ellipsis, className)}
-      data-loica-paginator-ellipsis=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children ?? '…'}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.ellipsis, className)}
+        data-loica-paginator-ellipsis=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children ?? '…'}
+      </span>
+    </>
   )
 }

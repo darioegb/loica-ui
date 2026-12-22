@@ -5,6 +5,7 @@ import { useId } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useCommandPaletteContext } from './commandpalette-context'
 import styles from './commandpalette.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface CommandPaletteGroupOwnProps {
   /**
@@ -35,20 +36,23 @@ export function CommandPaletteGroup({
   const { isStyled } = useCommandPaletteContext('CommandPaletteGroup')
   const headingId = useId()
   return (
-    <div
-      aria-labelledby={heading ? headingId : undefined}
-      className={joinClasses(isStyled && styles.group, className)}
-      data-loica-commandpalette-group=""
-      ref={ref}
-      role="group"
-      {...rest}
-    >
-      {heading ? (
-        <div data-loica-commandpalette-heading="" id={headingId}>
-          {heading}
-        </div>
-      ) : null}
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-labelledby={heading ? headingId : undefined}
+        className={joinClasses(isStyled && styles.group, className)}
+        data-loica-commandpalette-group=""
+        ref={ref}
+        role="group"
+        {...rest}
+      >
+        {heading ? (
+          <div data-loica-commandpalette-heading="" id={headingId}>
+            {heading}
+          </div>
+        ) : null}
+        {children}
+      </div>
+    </>
   )
 }

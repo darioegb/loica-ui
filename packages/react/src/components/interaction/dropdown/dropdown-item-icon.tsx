@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useDropdownContext } from './dropdown-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type DropdownItemIconRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -20,17 +21,26 @@ export function DropdownItemIcon({
   style,
 }: DropdownItemIconProps): ReactNode {
   const { isStyled } = useDropdownContext('DropdownItemIcon')
-  if (!children) return null
+  if (!children)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.icon, className)}
-      data-loica-dropdown-item-icon=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.icon, className)}
+        data-loica-dropdown-item-icon=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }

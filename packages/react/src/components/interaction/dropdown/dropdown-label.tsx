@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { useDropdownContext } from './dropdown-context'
 import { DropdownGroupContext } from './dropdown-group-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type DropdownLabelRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children' | 'id'>
 
@@ -28,14 +29,17 @@ export function DropdownLabel({
   const { isStyled } = useDropdownContext('DropdownLabel')
   const group = useContext(DropdownGroupContext)
   return (
-    <div
-      className={joinClasses(isStyled && styles.groupLabel, className)}
-      data-loica-dropdown-label=""
-      id={id ?? group?.labelId}
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.groupLabel, className)}
+        data-loica-dropdown-label=""
+        id={id ?? group?.labelId}
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </div>
+    </>
   )
 }

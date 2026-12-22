@@ -11,6 +11,7 @@ import { SelectPlaceholder } from './select-placeholder'
 import { useSelectTriggerContext } from './select-trigger-context'
 import { SelectValue } from './select-value'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectComboboxRootAttributes = Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
 
@@ -44,37 +45,40 @@ export function SelectCombobox({
   )
 
   return (
-    <button
-      aria-activedescendant={open && !context.searchable ? context.activeId : undefined}
-      aria-controls={context.listboxId}
-      aria-describedby={context.describedBy}
-      aria-expanded={open}
-      aria-invalid={context.invalid || undefined}
-      aria-label={trigger.ariaLabel}
-      aria-labelledby={trigger.labelledBy}
-      aria-readonly={context.readOnly || undefined}
-      aria-required={context.required || undefined}
-      className={joinClasses(isStyled && styles.trigger, className)}
-      data-disabled={context.disabled ? '' : undefined}
-      data-placeholder={hasValue ? undefined : ''}
-      data-loica-select-combobox=""
-      disabled={context.disabled}
-      id={context.controlId}
-      onClick={() => (open ? context.close(false) : context.setOpen(true))}
-      onKeyDown={(event) => context.onListKeyDown(event, false)}
-      ref={mergedRef}
-      role="combobox"
-      style={style}
-      type="button"
-    >
-      {showChips ? (
-        <>
-          {hasValue ? null : <SelectPlaceholder>{resolvedPlaceholder}</SelectPlaceholder>}
-          <SelectChipsSummary />
-        </>
-      ) : (
-        (children ?? <SelectValue placeholder={resolvedPlaceholder} />)
-      )}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-activedescendant={open && !context.searchable ? context.activeId : undefined}
+        aria-controls={context.listboxId}
+        aria-describedby={context.describedBy}
+        aria-expanded={open}
+        aria-invalid={context.invalid || undefined}
+        aria-label={trigger.ariaLabel}
+        aria-labelledby={trigger.labelledBy}
+        aria-readonly={context.readOnly || undefined}
+        aria-required={context.required || undefined}
+        className={joinClasses(isStyled && styles.trigger, className)}
+        data-disabled={context.disabled ? '' : undefined}
+        data-placeholder={hasValue ? undefined : ''}
+        data-loica-select-combobox=""
+        disabled={context.disabled}
+        id={context.controlId}
+        onClick={() => (open ? context.close(false) : context.setOpen(true))}
+        onKeyDown={(event) => context.onListKeyDown(event, false)}
+        ref={mergedRef}
+        role="combobox"
+        style={style}
+        type="button"
+      >
+        {showChips ? (
+          <>
+            {hasValue ? null : <SelectPlaceholder>{resolvedPlaceholder}</SelectPlaceholder>}
+            <SelectChipsSummary />
+          </>
+        ) : (
+          (children ?? <SelectValue placeholder={resolvedPlaceholder} />)
+        )}
+      </button>
+    </>
   )
 }

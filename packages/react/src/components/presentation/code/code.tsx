@@ -4,6 +4,7 @@ import type { ColorScheme, Size } from '../../../theme'
 import { tagColorVars } from '../shared/tag-vars'
 import tag from '../shared/tag.module.css'
 import styles from './code.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type CodeVariant = 'outline' | 'subtle' | 'unstyled'
 
@@ -58,19 +59,23 @@ export function Code({
 }: CodeProps): ReactNode {
   const isStyled = variant !== 'unstyled'
   return (
-    <code
-      className={joinClasses(
-        isStyled && styles.code,
-        isStyled && size && styles[size],
-        isStyled && tag[variant],
-        className,
-      )}
-      data-loica-code=""
-      ref={ref}
-      style={tagColorVars('code', colorScheme, style)}
-      {...rest}
-    >
-      {children ?? label}
-    </code>
+    <>
+      <Styles of={tag} />
+      <Styles of={styles} />
+      <code
+        className={joinClasses(
+          isStyled && styles.code,
+          isStyled && size && styles[size],
+          isStyled && tag[variant],
+          className,
+        )}
+        data-loica-code=""
+        ref={ref}
+        style={tagColorVars('code', colorScheme, style)}
+        {...rest}
+      >
+        {children ?? label}
+      </code>
+    </>
   )
 }

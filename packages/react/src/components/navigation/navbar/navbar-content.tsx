@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useNavbarContext } from './navbar-context'
 import styles from './navbar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface NavbarContentOwnProps {
   /**
@@ -41,17 +42,20 @@ export function NavbarContent({
   const { contentId, isStyled, open } = useNavbarContext('NavbarContent')
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.content, className)}
-      data-align={align}
-      data-open={open ? '' : undefined}
-      data-loica-navbar-content=""
-      id={id ?? contentId}
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.content, className)}
+        data-align={align}
+        data-open={open ? '' : undefined}
+        data-loica-navbar-content=""
+        id={id ?? contentId}
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children}
+      </div>
+    </>
   )
 }

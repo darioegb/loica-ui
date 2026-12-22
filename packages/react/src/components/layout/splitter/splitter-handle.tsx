@@ -11,6 +11,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import { logicalKey } from '../../../overlay/direction'
 import { useSplitterContext, useSplitterIndex } from './splitter-context'
 import styles from './splitter.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface SplitterHandleOwnProps {
   /**
@@ -91,44 +92,47 @@ export function SplitterHandle({
   }
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a separator that takes the focus is the window splitter of WAI-ARIA, and it is the interactive one
-    <div
-      aria-controls={context.panelIds[index]}
-      aria-disabled={disabled || undefined}
-      aria-label={context.labels.resize(index + 1, count - 1)}
-      aria-orientation={horizontal ? 'vertical' : 'horizontal'}
-      aria-valuemax={Math.round(bounds.highest)}
-      aria-valuemin={Math.round(bounds.lowest)}
-      aria-valuenow={Math.round(context.sizes[index])}
-      role="separator"
-      tabIndex={disabled ? undefined : 0}
-      {...rest}
-      className={joinClasses(
-        context.isStyled && styles.handle,
-        context.isStyled && styles[variant],
-        className,
-      )}
-      data-disabled={disabled ? '' : undefined}
-      data-dragging={active ? '' : undefined}
-      data-loica-splitter-handle=""
-      data-orientation={orientation}
-      onDoubleClick={handleDoubleClick}
-      onKeyDown={handleKeyDown}
-      onLostPointerCapture={(event) => {
-        onLostPointerCapture?.(event)
-        context.pointerEnd()
-      }}
-      onPointerCancel={(event) => {
-        onPointerCancel?.(event)
-        release(event)
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={(event) => {
-        onPointerUp?.(event)
-        release(event)
-      }}
-      ref={ref}
-    />
+    <>
+      <Styles of={styles} />
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a separator that takes the focus is the window splitter of WAI-ARIA, and it is the interactive one */}
+      <div
+        aria-controls={context.panelIds[index]}
+        aria-disabled={disabled || undefined}
+        aria-label={context.labels.resize(index + 1, count - 1)}
+        aria-orientation={horizontal ? 'vertical' : 'horizontal'}
+        aria-valuemax={Math.round(bounds.highest)}
+        aria-valuemin={Math.round(bounds.lowest)}
+        aria-valuenow={Math.round(context.sizes[index])}
+        role="separator"
+        tabIndex={disabled ? undefined : 0}
+        {...rest}
+        className={joinClasses(
+          context.isStyled && styles.handle,
+          context.isStyled && styles[variant],
+          className,
+        )}
+        data-disabled={disabled ? '' : undefined}
+        data-dragging={active ? '' : undefined}
+        data-loica-splitter-handle=""
+        data-orientation={orientation}
+        onDoubleClick={handleDoubleClick}
+        onKeyDown={handleKeyDown}
+        onLostPointerCapture={(event) => {
+          onLostPointerCapture?.(event)
+          context.pointerEnd()
+        }}
+        onPointerCancel={(event) => {
+          onPointerCancel?.(event)
+          release(event)
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(event) => {
+          onPointerUp?.(event)
+          release(event)
+        }}
+        ref={ref}
+      />
+    </>
   )
 }

@@ -14,6 +14,7 @@ import { useAutocompleteContext } from './autocomplete-context'
 import { AutocompleteEmpty } from './autocomplete-empty'
 import { AutocompleteList } from './autocomplete-list'
 import { AutocompleteLoading } from './autocomplete-loading'
+import { Styles } from '../../../overlay/styles'
 
 const CONTENT_PARTS = [AutocompleteEmpty, AutocompleteList, AutocompleteLoading]
 
@@ -64,31 +65,34 @@ export function AutocompleteContent({
   }, [anchor, open])
 
   return (
-    <Portal>
-      <SelectContentContext.Provider value={contentContext}>
-        <div
-          className={joinClasses(isStyled && selectStyles.panel, className)}
-          data-loica-autocomplete-content=""
-          data-placement={position.placement}
-          hidden={!open}
-          ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
-          style={{
-            ...position.style,
-            minWidth: width,
-            opacity: position.isPositioned ? undefined : 0,
-            ...style,
-          }}
-        >
-          {hasPart(children, CONTENT_PARTS) ? (
-            children
-          ) : (
-            <>
-              <AutocompleteLoading />
-              <AutocompleteList>{children}</AutocompleteList>
-            </>
-          )}
-        </div>
-      </SelectContentContext.Provider>
-    </Portal>
+    <>
+      <Styles of={selectStyles} />
+      <Portal>
+        <SelectContentContext.Provider value={contentContext}>
+          <div
+            className={joinClasses(isStyled && selectStyles.panel, className)}
+            data-loica-autocomplete-content=""
+            data-placement={position.placement}
+            hidden={!open}
+            ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
+            style={{
+              ...position.style,
+              minWidth: width,
+              opacity: position.isPositioned ? undefined : 0,
+              ...style,
+            }}
+          >
+            {hasPart(children, CONTENT_PARTS) ? (
+              children
+            ) : (
+              <>
+                <AutocompleteLoading />
+                <AutocompleteList>{children}</AutocompleteList>
+              </>
+            )}
+          </div>
+        </SelectContentContext.Provider>
+      </Portal>
+    </>
   )
 }

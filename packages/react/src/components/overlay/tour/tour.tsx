@@ -18,6 +18,7 @@ import { TourSpotlight } from './tour-spotlight'
 import { TourTitle } from './tour-title'
 import styles from './tour.module.css'
 import type { TourCloseReason, TourLabels, TourStep, TourVariant } from './tour-types'
+import { Styles } from '../../../overlay/styles'
 
 export type { TourCloseReason, TourLabels, TourStep, TourTarget, TourVariant } from './tour-types'
 
@@ -149,7 +150,13 @@ export function Tour({
   const last = steps.length - 1
   const index = clamp(isStepControlled ? stepProp : internalStep, last)
 
-  if (!open || steps.length === 0) return null
+  if (!open || steps.length === 0)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const goTo = (next: number): void => {
     if (next === index) return
@@ -163,39 +170,42 @@ export function Tour({
   }
 
   return (
-    <TourSession
-      {...rest}
-      colorScheme={colorScheme}
-      index={index}
-      isLast={index === last}
-      labels={labels}
-      onClose={close}
-      onNext={() => (index === last ? close('finish') : goTo(index + 1))}
-      onPrevious={() => goTo(index - 1)}
-      placement={placement}
-      ref={ref}
-      size={size}
-      spotlightPadding={spotlightPadding}
-      steps={steps}
-      variant={variant}
-    >
-      {children ?? (
-        <>
-          <TourSpotlight />
-          <TourPanel>
-            <TourTitle />
-            <TourContent />
-            <div className={variant === 'unstyled' ? undefined : styles.footer}>
-              <TourProgress />
-              <div className={variant === 'unstyled' ? undefined : styles.actions}>
-                <TourSkip />
-                <TourPrevious />
-                <TourNext />
+    <>
+      <Styles of={styles} />
+      <TourSession
+        {...rest}
+        colorScheme={colorScheme}
+        index={index}
+        isLast={index === last}
+        labels={labels}
+        onClose={close}
+        onNext={() => (index === last ? close('finish') : goTo(index + 1))}
+        onPrevious={() => goTo(index - 1)}
+        placement={placement}
+        ref={ref}
+        size={size}
+        spotlightPadding={spotlightPadding}
+        steps={steps}
+        variant={variant}
+      >
+        {children ?? (
+          <>
+            <TourSpotlight />
+            <TourPanel>
+              <TourTitle />
+              <TourContent />
+              <div className={variant === 'unstyled' ? undefined : styles.footer}>
+                <TourProgress />
+                <div className={variant === 'unstyled' ? undefined : styles.actions}>
+                  <TourSkip />
+                  <TourPrevious />
+                  <TourNext />
+                </div>
               </div>
-            </div>
-          </TourPanel>
-        </>
-      )}
-    </TourSession>
+            </TourPanel>
+          </>
+        )}
+      </TourSession>
+    </>
   )
 }

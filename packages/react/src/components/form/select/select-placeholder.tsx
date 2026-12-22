@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectPlaceholderRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -22,13 +23,16 @@ export function SelectPlaceholder({
   const { isStyled } = useSelectContext('SelectPlaceholder')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.placeholder, className)}
-      data-loica-select-placeholder=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.placeholder, className)}
+        data-loica-select-placeholder=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }

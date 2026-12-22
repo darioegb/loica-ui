@@ -14,6 +14,7 @@ import { focusItem, getItems, isOwnEvent, useMenuKeyDown } from './dropdown-keyb
 import { DropdownLevelContext } from './dropdown-level-context'
 import { useDropdownSubContext } from './dropdown-sub-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type DropdownSubMenuRootAttributes = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -92,7 +93,13 @@ export function DropdownSubMenu({
     return () => document.removeEventListener('focusin', handleFocusIn)
   }, [closeSub, open, root.hoverGrace, trigger])
 
-  if (!open) return null
+  if (!open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!isOwnEvent(event)) return
@@ -113,24 +120,27 @@ export function DropdownSubMenu({
   )
 
   return (
-    <Portal>
-      <div
-        aria-labelledby={rest['aria-label'] ? undefined : (rest['aria-labelledby'] ?? triggerId)}
-        {...rest}
-        className={classes}
-        data-open=""
-        data-placement={position.placement}
-        data-loica-dropdown-menu=""
-        data-loica-dropdown-sub-menu=""
-        id={menuId}
-        onKeyDown={handleKeyDown}
-        ref={mergeRefs<HTMLDivElement>(setFloating, setPanel, ref)}
-        role="menu"
-        style={{ ...position.style, opacity: position.isPositioned ? undefined : 0, ...style }}
-        tabIndex={-1}
-      >
-        <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
-      </div>
-    </Portal>
+    <>
+      <Styles of={styles} />
+      <Portal>
+        <div
+          aria-labelledby={rest['aria-label'] ? undefined : (rest['aria-labelledby'] ?? triggerId)}
+          {...rest}
+          className={classes}
+          data-open=""
+          data-placement={position.placement}
+          data-loica-dropdown-menu=""
+          data-loica-dropdown-sub-menu=""
+          id={menuId}
+          onKeyDown={handleKeyDown}
+          ref={mergeRefs<HTMLDivElement>(setFloating, setPanel, ref)}
+          role="menu"
+          style={{ ...position.style, opacity: position.isPositioned ? undefined : 0, ...style }}
+          tabIndex={-1}
+        >
+          <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
+        </div>
+      </Portal>
+    </>
   )
 }

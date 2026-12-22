@@ -7,6 +7,8 @@ import { breakpoints } from './postcss-breakpoints'
 export interface CssUnit {
   /** The CSS of the module files of the unit, with the class names the components use. */
   css: string
+  /** The module files of the unit. */
+  files: string[]
   /** The other units the components of this one render, so their CSS has to come with it. */
   imports: string[]
 }
@@ -110,7 +112,7 @@ export async function buildCssUnits(srcDir: string): Promise<Record<string, CssU
     imports.delete(name)
     if (unit.css.length === 0 && imports.size === 0) continue
     const css = (await Promise.all(unit.css.sort().map(compileModule))).join('')
-    result[name] = { css, imports: [...imports].sort() }
+    result[name] = { css, files: unit.css.sort(), imports: [...imports].sort() }
   }
   return result
 }

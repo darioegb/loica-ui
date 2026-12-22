@@ -29,6 +29,7 @@ import {
 import { SplitterHandle } from './splitter-handle'
 import type { SplitterPanelProps } from './splitter-panel'
 import styles from './splitter.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface SplitterOwnProps {
   /**
@@ -353,23 +354,26 @@ export function Splitter({
   })
 
   return (
-    <SplitterContext.Provider value={context}>
-      <div
-        className={joinClasses(isStyled && styles.splitter, className)}
-        data-dragging={dragging === null ? undefined : ''}
-        data-loica-splitter=""
-        data-orientation={orientation}
-        ref={mergeRefs<HTMLDivElement>(container, ref)}
-        style={
-          {
-            '--splitter-active': schemeVar(colorScheme, 'solid'),
-            ...style,
-          } as CSSProperties
-        }
-        {...rest}
-      >
-        {items}
-      </div>
-    </SplitterContext.Provider>
+    <>
+      <Styles of={styles} />
+      <SplitterContext.Provider value={context}>
+        <div
+          className={joinClasses(isStyled && styles.splitter, className)}
+          data-dragging={dragging === null ? undefined : ''}
+          data-loica-splitter=""
+          data-orientation={orientation}
+          ref={mergeRefs<HTMLDivElement>(container, ref)}
+          style={
+            {
+              '--splitter-active': schemeVar(colorScheme, 'solid'),
+              ...style,
+            } as CSSProperties
+          }
+          {...rest}
+        >
+          {items}
+        </div>
+      </SplitterContext.Provider>
+    </>
   )
 }

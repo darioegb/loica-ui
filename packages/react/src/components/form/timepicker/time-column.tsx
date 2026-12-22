@@ -8,6 +8,7 @@ import { TimeColumnContext, type TimeColumnContextValue } from './time-column-co
 import { TimePickerOption, type TimePickerOptionData } from './timepicker-option'
 import { useTimePickerContext } from './timepicker-context'
 import styles from './timepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type TimeColumnKind = 'hours' | 'minutes' | 'period'
 
@@ -82,28 +83,30 @@ export function TimeColumn<T extends number | string>({
   )
 
   return (
-    <TimeColumnContext.Provider value={context}>
-      <div
-        aria-label={label}
-        className={joinClasses(variant !== 'unstyled' && styles.column, className)}
-        data-loica-timepicker-column=""
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget))
-            setFocused(undefined)
-        }}
-        ref={mergeRefs<HTMLDivElement>(list, columnRef)}
-        role="listbox"
-        style={style}
-        {...{ [`data-loica-timepicker-${kind}`]: '' }}
-      >
-        {options.map((option) =>
-          children ? (
-            <Fragment key={option.value}>{children(option)}</Fragment>
-          ) : (
-            <TimePickerOption key={option.value} option={option} />
-          ),
-        )}
-      </div>
-    </TimeColumnContext.Provider>
+    <>
+      <Styles of={styles} />
+      <TimeColumnContext.Provider value={context}>
+        <div
+          aria-label={label}
+          className={joinClasses(variant !== 'unstyled' && styles.column, className)}
+          data-loica-timepicker-column=""
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(undefined)
+          }}
+          ref={mergeRefs<HTMLDivElement>(list, columnRef)}
+          role="listbox"
+          style={style}
+          {...{ [`data-loica-timepicker-${kind}`]: '' }}
+        >
+          {options.map((option) =>
+            children ? (
+              <Fragment key={option.value}>{children(option)}</Fragment>
+            ) : (
+              <TimePickerOption key={option.value} option={option} />
+            ),
+          )}
+        </div>
+      </TimeColumnContext.Provider>
+    </>
   )
 }

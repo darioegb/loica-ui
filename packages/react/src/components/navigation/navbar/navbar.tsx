@@ -11,6 +11,7 @@ import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { NavbarContext, type NavbarBreakpoint, type NavbarVariant } from './navbar-context'
 import styles from './navbar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface NavbarOwnProps {
   /**
@@ -133,24 +134,27 @@ export function Navbar({
   )
 
   return (
-    <NavbarContext.Provider value={context}>
-      <nav
-        className={joinClasses(
-          isStyled && styles.navbar,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-breakpoint={breakpoint}
-        data-loica-navbar=""
-        data-sticky={sticky ? '' : undefined}
-        id={rootId}
-        ref={mergeRefs(ref, setRoot)}
-        style={navbarColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {children}
-      </nav>
-    </NavbarContext.Provider>
+    <>
+      <Styles of={styles} />
+      <NavbarContext.Provider value={context}>
+        <nav
+          className={joinClasses(
+            isStyled && styles.navbar,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            className,
+          )}
+          data-breakpoint={breakpoint}
+          data-loica-navbar=""
+          data-sticky={sticky ? '' : undefined}
+          id={rootId}
+          ref={mergeRefs(ref, setRoot)}
+          style={navbarColorVars(colorScheme, style)}
+          {...rest}
+        >
+          {children}
+        </nav>
+      </NavbarContext.Provider>
+    </>
   )
 }

@@ -10,6 +10,7 @@ import { tagColorVars } from '../shared/tag-vars'
 import tag from '../shared/tag.module.css'
 import { ChipRemoveLabelContext, type ChipLabels } from './chip-context'
 import styles from './chip.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type { ChipLabels } from './chip-context'
 
@@ -123,33 +124,37 @@ export function Chip({
   )
 
   return (
-    <span
-      className={classes}
-      data-loica-chip=""
-      ref={ref}
-      style={tagColorVars('chip', colorScheme, style)}
-      {...rest}
-    >
-      {icon ? (
-        <span
-          aria-hidden="true"
-          className={isStyled ? styles.icon : undefined}
-          data-loica-chip-icon=""
-        >
-          {icon}
+    <>
+      <Styles of={tag} />
+      <Styles of={styles} />
+      <span
+        className={classes}
+        data-loica-chip=""
+        ref={ref}
+        style={tagColorVars('chip', colorScheme, style)}
+        {...rest}
+      >
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className={isStyled ? styles.icon : undefined}
+            data-loica-chip-icon=""
+          >
+            {icon}
+          </span>
+        ) : null}
+        <span className={isStyled ? styles.label : undefined} data-loica-chip-label="" id={labelId}>
+          {children ?? label}
         </span>
-      ) : null}
-      <span className={isStyled ? styles.label : undefined} data-loica-chip-label="" id={labelId}>
-        {children ?? label}
+        {onRemove ? (
+          <ChipRemoveButton
+            disabled={disabled}
+            isStyled={isStyled}
+            labelId={labelId}
+            onRemove={onRemove}
+          />
+        ) : null}
       </span>
-      {onRemove ? (
-        <ChipRemoveButton
-          disabled={disabled}
-          isStyled={isStyled}
-          labelId={labelId}
-          onRemove={onRemove}
-        />
-      ) : null}
-    </span>
+    </>
   )
 }

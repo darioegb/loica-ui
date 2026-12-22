@@ -7,6 +7,7 @@ import { renderItems, type DatePickerDayData } from './calendar-utils'
 import { useDatePickerContext } from './datepicker-context'
 import { useDatePickerPageContext } from './datepicker-page-context'
 import styles from './datepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PartProps = Omit<ComponentProps, 'index'>
 
@@ -45,14 +46,17 @@ export function DatePickerWeekday({
   useDatePickerPageContext('DatePickerWeekday')
 
   return (
-    <span
-      className={joinClasses(variant !== 'unstyled' && styles.dayOfWeek, className)}
-      data-loica-datepicker-weekday=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(variant !== 'unstyled' && styles.dayOfWeek, className)}
+        data-loica-datepicker-weekday=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }
 
@@ -66,16 +70,19 @@ export function DatePickerWeekdays({
   const { variant } = useDatePickerContext('DatePickerWeekdays')
   const { weekdays } = useDatePickerPageContext('DatePickerWeekdays')
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.daysOfWeek, className)}
-      data-loica-datepicker-weekdays=""
-      ref={ref}
-      style={style}
-    >
-      {renderItems(weekdays, children, (weekday) => (
-        <DatePickerWeekday key={weekday}>{weekday}</DatePickerWeekday>
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.daysOfWeek, className)}
+        data-loica-datepicker-weekdays=""
+        ref={ref}
+        style={style}
+      >
+        {renderItems(weekdays, children, (weekday) => (
+          <DatePickerWeekday key={weekday}>{weekday}</DatePickerWeekday>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -89,9 +96,12 @@ export function DatePickerDayNumber({
   useDatePickerPageContext('DatePickerDayNumber')
 
   return (
-    <span className={className} data-loica-datepicker-day-number="" ref={ref} style={style}>
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span className={className} data-loica-datepicker-day-number="" ref={ref} style={style}>
+        {children}
+      </span>
+    </>
   )
 }
 
@@ -109,45 +119,48 @@ export function DatePickerDay({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <button
-      aria-current={isToday ? 'date' : undefined}
-      aria-hidden={isCurrentMonth ? undefined : true}
-      aria-label={day.label}
-      aria-pressed={isCurrentMonth ? isSelected : undefined}
-      className={joinClasses(
-        isStyled && styles.day,
-        isStyled && !isCurrentMonth && styles.disabledDay,
-        isStyled && isSelected && styles.selected,
-        isStyled && isInRange && !isSelected && isCurrentMonth && styles.rangeItem,
-        isStyled && isCurrentMonth && isDisabled && styles.outOfRangeDay,
-        isStyled && isToday && styles.today,
-        className,
-      )}
-      data-date={day.dataDate}
-      data-disabled={isDisabled ? '' : undefined}
-      data-in-range={isInRange && isCurrentMonth ? '' : undefined}
-      data-outside={isCurrentMonth ? undefined : ''}
-      data-loica-datepicker-day=""
-      data-selected={isSelected ? '' : undefined}
-      data-today={isToday ? '' : undefined}
-      disabled={isDisabled}
-      onClick={() => {
-        selectDay(day)
-      }}
-      onFocus={() => {
-        if (isCurrentMonth) hover(day.dataDate)
-      }}
-      onKeyDown={onDayKeyDown}
-      onMouseEnter={() => {
-        if (isCurrentMonth) hover(day.dataDate)
-      }}
-      ref={ref}
-      style={style}
-      tabIndex={day.tabIndex}
-      type="button"
-    >
-      {children ?? <DatePickerDayNumber>{day.date.getDate()}</DatePickerDayNumber>}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-current={isToday ? 'date' : undefined}
+        aria-hidden={isCurrentMonth ? undefined : true}
+        aria-label={day.label}
+        aria-pressed={isCurrentMonth ? isSelected : undefined}
+        className={joinClasses(
+          isStyled && styles.day,
+          isStyled && !isCurrentMonth && styles.disabledDay,
+          isStyled && isSelected && styles.selected,
+          isStyled && isInRange && !isSelected && isCurrentMonth && styles.rangeItem,
+          isStyled && isCurrentMonth && isDisabled && styles.outOfRangeDay,
+          isStyled && isToday && styles.today,
+          className,
+        )}
+        data-date={day.dataDate}
+        data-disabled={isDisabled ? '' : undefined}
+        data-in-range={isInRange && isCurrentMonth ? '' : undefined}
+        data-outside={isCurrentMonth ? undefined : ''}
+        data-loica-datepicker-day=""
+        data-selected={isSelected ? '' : undefined}
+        data-today={isToday ? '' : undefined}
+        disabled={isDisabled}
+        onClick={() => {
+          selectDay(day)
+        }}
+        onFocus={() => {
+          if (isCurrentMonth) hover(day.dataDate)
+        }}
+        onKeyDown={onDayKeyDown}
+        onMouseEnter={() => {
+          if (isCurrentMonth) hover(day.dataDate)
+        }}
+        ref={ref}
+        style={style}
+        tabIndex={day.tabIndex}
+        type="button"
+      >
+        {children ?? <DatePickerDayNumber>{day.date.getDate()}</DatePickerDayNumber>}
+      </button>
+    </>
   )
 }
 
@@ -161,15 +174,18 @@ export function DatePickerGrid({
   const { variant } = useDatePickerContext('DatePickerGrid')
   const { days } = useDatePickerPageContext('DatePickerGrid')
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.calendarGrid, className)}
-      data-loica-datepicker-grid=""
-      ref={ref}
-      style={style}
-    >
-      {renderItems(days, children, (day) => (
-        <DatePickerDay day={day} key={day.dataDate} />
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.calendarGrid, className)}
+        data-loica-datepicker-grid=""
+        ref={ref}
+        style={style}
+      >
+        {renderItems(days, children, (day) => (
+          <DatePickerDay day={day} key={day.dataDate} />
+        ))}
+      </div>
+    </>
   )
 }

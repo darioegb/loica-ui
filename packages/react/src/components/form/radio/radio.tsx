@@ -13,6 +13,7 @@ import { schemeVar } from '../../../theme'
 import { joinClasses } from '../../../overlay/class-names'
 import { useRadioGroupContext } from './radio-group-context'
 import styles from './radio.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface RadioOwnProps {
   /**
@@ -118,27 +119,30 @@ export function Radio({
     : { checked, defaultChecked, name, required }
 
   return (
-    <input
-      className={joinClasses(
-        isStyled && styles.radio,
-        isStyled && styles[resolvedSize],
-        isStyled && styles[resolvedVariant],
-        isStyled && isInvalid && styles.invalid,
-        className,
-      )}
-      data-disabled={isDisabled ? '' : undefined}
-      data-invalid={isInvalid ? '' : undefined}
-      data-loica-radio=""
-      data-readonly={isReadOnly ? '' : undefined}
-      disabled={isDisabled}
-      onChange={onChange || group ? handleChange : undefined}
-      onClick={preventWhenReadOnly}
-      ref={ref}
-      style={radioColorVars(isInvalid ? 'error' : resolvedColorScheme, style)}
-      type="radio"
-      value={value}
-      {...stateProps}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <input
+        className={joinClasses(
+          isStyled && styles.radio,
+          isStyled && styles[resolvedSize],
+          isStyled && styles[resolvedVariant],
+          isStyled && isInvalid && styles.invalid,
+          className,
+        )}
+        data-disabled={isDisabled ? '' : undefined}
+        data-invalid={isInvalid ? '' : undefined}
+        data-loica-radio=""
+        data-readonly={isReadOnly ? '' : undefined}
+        disabled={isDisabled}
+        onChange={onChange || group ? handleChange : undefined}
+        onClick={preventWhenReadOnly}
+        ref={ref}
+        style={radioColorVars(isInvalid ? 'error' : resolvedColorScheme, style)}
+        type="radio"
+        value={value}
+        {...stateProps}
+        {...rest}
+      />
+    </>
   )
 }

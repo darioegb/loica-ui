@@ -3,6 +3,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import styles from './list.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface ListOwnProps {
   /**
@@ -93,15 +94,18 @@ export function List({
   )
 
   return (
-    <Element
-      className={classes}
-      data-loica-list=""
-      ref={ref as Ref<HTMLOListElement>}
-      role={role ?? (marker === 'none' ? 'list' : undefined)}
-      style={listColorVars(colorScheme, style)}
-      {...rest}
-    >
-      {children}
-    </Element>
+    <>
+      <Styles of={styles} />
+      <Element
+        className={classes}
+        data-loica-list=""
+        ref={ref as Ref<HTMLOListElement>}
+        role={role ?? (marker === 'none' ? 'list' : undefined)}
+        style={listColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {children}
+      </Element>
+    </>
   )
 }

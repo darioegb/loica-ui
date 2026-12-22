@@ -12,6 +12,7 @@ import { DatePickerPageContext } from './datepicker-page-context'
 import { DatePickerView } from './datepicker-view'
 import { useDatePickerPage } from './use-datepicker-page'
 import styles from './datepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface DatePickerPageOwnProps {
   /**
@@ -41,26 +42,29 @@ export function DatePickerPage({
   const page = useDatePickerPage(second, calendarRef)
 
   return (
-    <DatePickerPageContext.Provider value={page}>
-      <div
-        className={joinClasses(variant !== 'unstyled' && styles.calendar, className)}
-        data-loica-datepicker-page=""
-        data-second={second ? '' : undefined}
-        ref={setRef}
-        style={style}
-      >
-        {children ?? (
-          <>
-            <DatePickerHeader />
-            <DatePickerView />
-          </>
-        )}
-        {second ? null : (
-          <output data-loica-datepicker-status="" style={visuallyHidden}>
-            {page.monthLabel} {page.year}
-          </output>
-        )}
-      </div>
-    </DatePickerPageContext.Provider>
+    <>
+      <Styles of={styles} />
+      <DatePickerPageContext.Provider value={page}>
+        <div
+          className={joinClasses(variant !== 'unstyled' && styles.calendar, className)}
+          data-loica-datepicker-page=""
+          data-second={second ? '' : undefined}
+          ref={setRef}
+          style={style}
+        >
+          {children ?? (
+            <>
+              <DatePickerHeader />
+              <DatePickerView />
+            </>
+          )}
+          {second ? null : (
+            <output data-loica-datepicker-status="" style={visuallyHidden}>
+              {page.monthLabel} {page.year}
+            </output>
+          )}
+        </div>
+      </DatePickerPageContext.Provider>
+    </>
   )
 }

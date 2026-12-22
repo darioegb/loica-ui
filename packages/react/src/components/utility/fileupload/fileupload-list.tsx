@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { useFileUploadContext } from './fileupload-context'
 import { FileUploadItem } from './fileupload-item'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface FileUploadListOwnProps {
   /**
@@ -30,7 +31,13 @@ export function FileUploadList({
   style,
 }: FileUploadListProps): ReactNode {
   const { files, isStyled } = useFileUploadContext('FileUploadList')
-  if (files.length === 0) return null
+  if (files.length === 0)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const content =
     typeof children === 'function'
@@ -41,13 +48,16 @@ export function FileUploadList({
         files.map((file, position) => <FileUploadItem file={file} key={fileKey(file, position)} />))
 
   return (
-    <ul
-      className={joinClasses(isStyled && styles.list, className)}
-      data-loica-fileupload-list=""
-      ref={ref}
-      style={style}
-    >
-      {content}
-    </ul>
+    <>
+      <Styles of={styles} />
+      <ul
+        className={joinClasses(isStyled && styles.list, className)}
+        data-loica-fileupload-list=""
+        ref={ref}
+        style={style}
+      >
+        {content}
+      </ul>
+    </>
   )
 }

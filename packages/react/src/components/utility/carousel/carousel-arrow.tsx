@@ -13,6 +13,7 @@ import type { ComponentProps } from '../../../theme'
 import { getSlideId, useCarouselContext } from './carousel-context'
 import styles from './carousel.module.css'
 import { useArrowSwipe } from './use-arrow-swipe'
+import { Styles } from '../../../overlay/styles'
 
 export interface CarouselArrowOwnProps {
   /** Replaces the arrow. `children` replaces all of the content of the button. */
@@ -75,35 +76,38 @@ export function CarouselArrow({
   }, [baseId, blocked, index])
 
   return (
-    <button
-      aria-controls={`${carousel.baseId}-slides`}
-      aria-label={label ?? (isNext ? carousel.labels.next : carousel.labels.previous)}
-      className={joinClasses(
-        carousel.isStyled && styles.arrow,
-        carousel.isStyled && styles[direction],
-        className,
-      )}
-      data-direction={direction}
-      data-orientation={carousel.orientation}
-      data-loica-carousel-arrow=""
-      data-loica-carousel-next={isNext ? '' : undefined}
-      data-loica-carousel-prev={isNext ? undefined : ''}
-      disabled={blocked}
-      onClick={(event) => {
-        if (swipe.consumeSwipe()) return
-        onClick?.(event)
-        if (event.defaultPrevented) return
-        activated.current = true
-        if (isNext) carousel.next()
-        else carousel.prev()
-      }}
-      {...swipe.handlers}
-      ref={ref}
-      style={style}
-      type="button"
-      {...rest}
-    >
-      {children ?? icon ?? defaultIcon(isNext, carousel.orientation === 'vertical')}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-controls={`${carousel.baseId}-slides`}
+        aria-label={label ?? (isNext ? carousel.labels.next : carousel.labels.previous)}
+        className={joinClasses(
+          carousel.isStyled && styles.arrow,
+          carousel.isStyled && styles[direction],
+          className,
+        )}
+        data-direction={direction}
+        data-orientation={carousel.orientation}
+        data-loica-carousel-arrow=""
+        data-loica-carousel-next={isNext ? '' : undefined}
+        data-loica-carousel-prev={isNext ? undefined : ''}
+        disabled={blocked}
+        onClick={(event) => {
+          if (swipe.consumeSwipe()) return
+          onClick?.(event)
+          if (event.defaultPrevented) return
+          activated.current = true
+          if (isNext) carousel.next()
+          else carousel.prev()
+        }}
+        {...swipe.handlers}
+        ref={ref}
+        style={style}
+        type="button"
+        {...rest}
+      >
+        {children ?? icon ?? defaultIcon(isNext, carousel.orientation === 'vertical')}
+      </button>
+    </>
   )
 }

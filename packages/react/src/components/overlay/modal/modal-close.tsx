@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { OverlayClose, type OverlayCloseProps } from '../../../overlay/overlay-close'
 import { useModalContext } from './modal-context'
 import styles from './modal.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type ModalCloseProps = OverlayCloseProps
 
@@ -15,10 +16,13 @@ export function ModalClose(props: ModalCloseProps): ReactElement {
   const { isStyled, setOpen } = useModalContext('ModalClose')
 
   return (
-    <OverlayClose
-      {...props}
-      closeClassName={isStyled ? styles.close : undefined}
-      onClose={() => setOpen(false)}
-    />
+    <>
+      <Styles of={styles} />
+      <OverlayClose
+        {...props}
+        closeClassName={isStyled ? styles.close : undefined}
+        onClose={() => setOpen(false)}
+      />
+    </>
   )
 }

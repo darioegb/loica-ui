@@ -17,6 +17,7 @@ import { useToastRegion } from './toast-region-context'
 import { ToastTitle } from './toast-title'
 import { useToastTimer } from './use-toast-timer'
 import styles from './toast.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface ToastOwnProps {
   /** The data of the toast, which is what `render` of the `ToastProvider` receives. */
@@ -82,35 +83,38 @@ export function Toast({ children, className, ref, style, toast }: ToastProps): R
   }
 
   return (
-    <ToastItemContext.Provider value={context}>
-      <div
-        className={joinClasses(
-          isStyled && styles.toast,
-          isStyled && styles[toast.status],
-          className,
-        )}
-        data-loica-toast=""
-        data-status={toast.status}
-        {...timerHandlers}
-        onKeyDown={handleKeyDown}
-        ref={ref}
-        role={toast.status === 'error' ? 'alert' : 'status'}
-        style={toastColorVars(toast.status, style)}
-      >
-        {Children.count(children) > 0 ? (
-          children
-        ) : (
-          <>
-            <ToastIcon />
-            <ToastBody>
-              <ToastTitle />
-              <ToastDescription />
-              <ToastActionButton />
-            </ToastBody>
-            {toast.dismissible ? <ToastDismiss /> : null}
-          </>
-        )}
-      </div>
-    </ToastItemContext.Provider>
+    <>
+      <Styles of={styles} />
+      <ToastItemContext.Provider value={context}>
+        <div
+          className={joinClasses(
+            isStyled && styles.toast,
+            isStyled && styles[toast.status],
+            className,
+          )}
+          data-loica-toast=""
+          data-status={toast.status}
+          {...timerHandlers}
+          onKeyDown={handleKeyDown}
+          ref={ref}
+          role={toast.status === 'error' ? 'alert' : 'status'}
+          style={toastColorVars(toast.status, style)}
+        >
+          {Children.count(children) > 0 ? (
+            children
+          ) : (
+            <>
+              <ToastIcon />
+              <ToastBody>
+                <ToastTitle />
+                <ToastDescription />
+                <ToastActionButton />
+              </ToastBody>
+              {toast.dismissible ? <ToastDismiss /> : null}
+            </>
+          )}
+        </div>
+      </ToastItemContext.Provider>
+    </>
   )
 }

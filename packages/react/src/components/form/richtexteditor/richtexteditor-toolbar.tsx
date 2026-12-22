@@ -19,6 +19,7 @@ import { RichTextEditorTool } from './richtexteditor-tool'
 import { DEFAULT_TOOL_GROUPS } from './richtexteditor-tools'
 import type { RichTextEditorLabels, RichTextEditorToolbarProps } from './richtexteditor-types'
 import styles from './richtexteditor.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const TOOL = '[data-loica-richtexteditor-tool]'
 
@@ -69,7 +70,13 @@ export function RichTextEditorToolbar({
   }
   useIsomorphicLayoutEffect(sync)
 
-  if (readOnly) return null
+  if (readOnly)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const closeLink = (): void => {
     setLinkOpen(false)
@@ -113,6 +120,7 @@ export function RichTextEditorToolbar({
 
   return (
     <>
+      <Styles of={styles} />
       <div
         ref={setRefs}
         aria-label={labels.toolbar}

@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { Loader } from '../../presentation/loader'
 import styles from './table.module.css'
 import { useTableContext } from './table-context'
+import { Styles } from '../../../overlay/styles'
 
 export interface TableLoadingOwnProps {
   /**
@@ -39,19 +40,28 @@ export function TableLoading({
 }: TableLoadingProps): ReactNode {
   const { isStyled, loading } = useTableContext('TableLoading')
 
-  if (!loading) return null
+  if (!loading)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.loading, className)}
-      data-loica-table-loading=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children ?? (
-        <Loader colorScheme="primary" label={label} variant={isStyled ? 'spinner' : 'unstyled'} />
-      )}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.loading, className)}
+        data-loica-table-loading=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children ?? (
+          <Loader colorScheme="primary" label={label} variant={isStyled ? 'spinner' : 'unstyled'} />
+        )}
+      </div>
+    </>
   )
 }

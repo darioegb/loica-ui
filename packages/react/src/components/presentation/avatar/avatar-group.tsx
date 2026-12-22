@@ -8,6 +8,7 @@ import type { AvatarLabels, AvatarVariant } from './avatar'
 import { AvatarGroupContext } from './avatar-context'
 import { AvatarOverflow } from './avatar-overflow'
 import styles from './avatar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 /** The texts of an `AvatarGroup`: the status of its avatars, and `overflow(hidden)` for the counter of the hidden ones. */
 export interface AvatarGroupLabels extends AvatarLabels {
@@ -77,17 +78,20 @@ export function AvatarGroup({
   )
 
   return (
-    <AvatarGroupContext.Provider value={context}>
-      <div
-        className={joinClasses(variant !== 'unstyled' && styles.group, className)}
-        data-loica-avatar-group=""
-        ref={ref}
-        role={groupRole}
-        {...rest}
-      >
-        {avatars.slice(0, limit)}
-        {hidden > 0 ? <AvatarOverflow count={hidden} /> : null}
-      </div>
-    </AvatarGroupContext.Provider>
+    <>
+      <Styles of={styles} />
+      <AvatarGroupContext.Provider value={context}>
+        <div
+          className={joinClasses(variant !== 'unstyled' && styles.group, className)}
+          data-loica-avatar-group=""
+          ref={ref}
+          role={groupRole}
+          {...rest}
+        >
+          {avatars.slice(0, limit)}
+          {hidden > 0 ? <AvatarOverflow count={hidden} /> : null}
+        </div>
+      </AvatarGroupContext.Provider>
+    </>
   )
 }

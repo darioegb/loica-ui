@@ -14,6 +14,7 @@ import {
   isFieldPart,
 } from './field-parts'
 import styles from './field.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface FieldOwnProps {
   /**
@@ -223,21 +224,24 @@ export function Field({
     })
 
   return (
-    <FieldContext.Provider value={context}>
-      <div
-        className={joinClasses(isStyled && styles[orientation], className)}
-        data-disabled={disabled ? '' : undefined}
-        data-invalid={invalid ? '' : undefined}
-        data-orientation={orientation}
-        data-loica-field=""
-        data-required={required ? '' : undefined}
-        ref={ref}
-        {...rest}
-      >
-        {composed
-          ? items.map((child) => (child === control ? wire(control) : child))
-          : defaultLayout({ control, errorText, helperText, label, wire })}
-      </div>
-    </FieldContext.Provider>
+    <>
+      <Styles of={styles} />
+      <FieldContext.Provider value={context}>
+        <div
+          className={joinClasses(isStyled && styles[orientation], className)}
+          data-disabled={disabled ? '' : undefined}
+          data-invalid={invalid ? '' : undefined}
+          data-orientation={orientation}
+          data-loica-field=""
+          data-required={required ? '' : undefined}
+          ref={ref}
+          {...rest}
+        >
+          {composed
+            ? items.map((child) => (child === control ? wire(control) : child))
+            : defaultLayout({ control, errorText, helperText, label, wire })}
+        </div>
+      </FieldContext.Provider>
+    </>
   )
 }

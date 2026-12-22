@@ -1,4 +1,5 @@
 // tsup.config.ts
+import { createHash } from 'node:crypto'
 import { promises as fsPromises, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { transform } from 'esbuild'
@@ -11,14 +12,37 @@ import postcssModules from 'postcss-modules'
 
 type Plugin = NonNullable<Options['esbuildPlugins']>[number]
 
-const cssCheckFile = path.resolve('src/overlay/css-check.ts')
+const tokensFile = path.resolve('src/overlay/tokens-css.ts')
+
+async function sheetOf(file: string, css: string): Promise<{ css: string; href: string }> {
+  const { code } = await transform(css, { loader: 'css', minify: true })
+  const sheet = `@layer loica{${code.trim()}}`
+  const name = path.basename(file, '.module.css')
+  const hash = createHash('sha256').update(sheet).digest('hex').slice(0, 8)
+  return { css: sheet, href: `loica-${name}-${hash}` }
+}
+
+let unitsPromise: ReturnType<typeof buildCssUnits> | undefined
+const cssUnits = (): ReturnType<typeof buildCssUnits> => (unitsPromise ??= buildCssUnits(path.resolve('src')))
+
+async function dependenciesOf(file: string): Promise<string[]> {
+  const units = await cssUnits()
+  const unit = units[unitOf(file)]
+  if (!unit) return []
+  return unit.imports.flatMap((name) => units[name]?.files ?? [])
+}
 
 function cssModulePlugin({ emitCss }: { emitCss: boolean }): Plugin {
   return {
     name: 'css-module',
     setup(build): void {
+      build.onResolve({ filter: /\.module\.css\?sheet$/, namespace: 'css-module' }, (args) => ({
+        path: `${args.path.replace(/\?sheet$/, '')}#css-module`,
+        namespace: 'css-module',
+        pluginData: { pathDir: args.path.replace(/\?sheet$/, '') },
+      }))
       build.onResolve({ filter: /\.module\.css$/, namespace: 'file' }, (args) => ({
-        path: `${args.path}#css-module`,
+        path: `${path.join(args.resolveDir, args.path)}#css-module`,
         namespace: 'css-module',
         pluginData: {
           pathDir: path.join(args.resolveDir, args.path),
@@ -39,16 +63,21 @@ function cssModulePlugin({ emitCss }: { emitCss: boolean }): Plugin {
           }),
         ]).process(source, { from: pluginData.pathDir })
         const cssImport = emitCss ? `import "${pluginData.pathDir}"; ` : ''
-        const check = `import { cssModule } from ${JSON.stringify(cssCheckFile)}; `
+        const sheet = await sheetOf(pluginData.pathDir, result.css)
+        const deps = await dependenciesOf(pluginData.pathDir)
+        const depImports = deps.map((dep, index) => `import d${index} from ${JSON.stringify(`${dep}?sheet`)}; `).join('')
+        const depList = deps.map((_, index) => `d${index}`).join(', ')
+        const sheetCode = `{ href: ${JSON.stringify(sheet.href)}, css: ${JSON.stringify(sheet.css)}, deps: () => [${depList}] }`
         return {
           pluginData: { css: result.css },
-          contents: `${cssImport}${check}export default cssModule(${JSON.stringify(unitOf(pluginData.pathDir))}, ${JSON.stringify(cssModule)})`,
+          contents: `${cssImport}${depImports}export default /* @__PURE__ */ Object.assign(${JSON.stringify(cssModule)}, { [Symbol.for('loica.sheet')]: ${sheetCode} })`,
         }
       })
-      build.onResolve({ filter: /css-check\.ts$/, namespace: 'css-module' }, (args) => ({
-        path: args.path,
-        namespace: 'file',
-      }))
+      build.onLoad({ filter: /tokens-css\.ts$/ }, (args) =>
+        args.path === tokensFile
+          ? { contents: `export const tokensCss = ${JSON.stringify(`@layer loica{${buildTokensCss()}}`)}`, loader: 'ts' }
+          : undefined,
+      )
       build.onResolve({ filter: /\.module\.css$/, namespace: 'css-module' }, (args) => ({
         path: path.join(args.resolveDir, args.path, '#css-module-data'),
         namespace: 'css-module',

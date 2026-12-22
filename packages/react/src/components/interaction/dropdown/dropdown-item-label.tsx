@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useDropdownContext } from './dropdown-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type DropdownItemLabelRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -22,13 +23,16 @@ export function DropdownItemLabel({
   const { isStyled } = useDropdownContext('DropdownItemLabel')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.label, className)}
-      data-loica-dropdown-item-label=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.label, className)}
+        data-loica-dropdown-item-label=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }

@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { Button } from '../../interaction/button'
 import { useDatePickerContext } from './datepicker-context'
 import styles from './datepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PartProps = Omit<ComponentProps, 'index'>
 
@@ -30,16 +31,19 @@ export function DatePickerCancel({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <Button
-      className={joinClasses(isStyled && styles.footerButton, className)}
-      data-loica-datepicker-cancel=""
-      onClick={closeAndRestoreFocus}
-      ref={ref}
-      style={style}
-      variant={isStyled ? 'ghost' : 'unstyled'}
-    >
-      {children ?? labels.cancel}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        className={joinClasses(isStyled && styles.footerButton, className)}
+        data-loica-datepicker-cancel=""
+        onClick={closeAndRestoreFocus}
+        ref={ref}
+        style={style}
+        variant={isStyled ? 'ghost' : 'unstyled'}
+      >
+        {children ?? labels.cancel}
+      </Button>
+    </>
   )
 }
 
@@ -54,17 +58,20 @@ export function DatePickerApply({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <Button
-      className={joinClasses(isStyled && styles.footerButtonApply, className)}
-      colorScheme={colorScheme}
-      data-loica-datepicker-apply=""
-      onClick={onApply}
-      ref={ref}
-      style={style}
-      variant={isStyled ? 'solid' : 'unstyled'}
-    >
-      {children ?? labels.apply}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        className={joinClasses(isStyled && styles.footerButtonApply, className)}
+        colorScheme={colorScheme}
+        data-loica-datepicker-apply=""
+        onClick={onApply}
+        ref={ref}
+        style={style}
+        variant={isStyled ? 'solid' : 'unstyled'}
+      >
+        {children ?? labels.apply}
+      </Button>
+    </>
   )
 }
 
@@ -78,18 +85,21 @@ export function DatePickerFooter({
   const { variant } = useDatePickerContext('DatePickerFooter')
 
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.footerActions, className)}
-      data-loica-datepicker-footer=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? (
-        <>
-          <DatePickerCancel />
-          <DatePickerApply />
-        </>
-      )}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.footerActions, className)}
+        data-loica-datepicker-footer=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? (
+          <>
+            <DatePickerCancel />
+            <DatePickerApply />
+          </>
+        )}
+      </div>
+    </>
   )
 }

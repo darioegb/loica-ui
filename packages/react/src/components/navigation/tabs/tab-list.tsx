@@ -6,6 +6,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { TabIndexContext, useTabsContext } from './tabs-context'
 import styles from './tabs.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type TabListProps = Omit<ComponentProps, 'index'> &
   Pick<
@@ -19,19 +20,22 @@ export function TabList({ children, className, ref, ...rest }: TabListProps): Re
   const { alignment, isStyled, orientation, variant } = useTabsContext('TabList')
 
   return (
-    <div
-      aria-orientation={orientation}
-      className={joinClasses(isStyled && styles[variant], className)}
-      data-alignment={alignment}
-      data-orientation={orientation}
-      data-loica-tabs-list=""
-      ref={ref}
-      role="tablist"
-      {...rest}
-    >
-      {Children.map(Children.toArray(children), (child, i) => (
-        <TabIndexContext.Provider value={i}>{child}</TabIndexContext.Provider>
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-orientation={orientation}
+        className={joinClasses(isStyled && styles[variant], className)}
+        data-alignment={alignment}
+        data-orientation={orientation}
+        data-loica-tabs-list=""
+        ref={ref}
+        role="tablist"
+        {...rest}
+      >
+        {Children.map(Children.toArray(children), (child, i) => (
+          <TabIndexContext.Provider value={i}>{child}</TabIndexContext.Provider>
+        ))}
+      </div>
+    </>
   )
 }

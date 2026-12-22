@@ -3,6 +3,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme } from '../../../theme'
 import styles from './timeline.module.css'
 import { timelineColorVars } from './timeline-item'
+import { Styles } from '../../../overlay/styles'
 
 export type TimelineVariant = 'solid' | 'outline' | 'subtle' | 'unstyled'
 
@@ -44,13 +45,16 @@ export function Timeline({
 }: TimelineProps): ReactNode {
   const isStyled = variant !== 'unstyled'
   return (
-    <ol
-      className={joinClasses(isStyled && styles.timeline, isStyled && styles[variant], className)}
-      data-loica-timeline=""
-      ref={ref}
-      role={role}
-      style={timelineColorVars(colorScheme, style)}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <ol
+        className={joinClasses(isStyled && styles.timeline, isStyled && styles[variant], className)}
+        data-loica-timeline=""
+        ref={ref}
+        role={role}
+        style={timelineColorVars(colorScheme, style)}
+        {...rest}
+      />
+    </>
   )
 }

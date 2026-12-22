@@ -16,6 +16,7 @@ import { AlertDismiss } from './alert-dismiss'
 import { AlertIcon } from './alert-icon'
 import { AlertTitle } from './alert-title'
 import { hasPart } from '../../../overlay/has-part'
+import { Styles } from '../../../overlay/styles'
 
 export type AlertStatus = 'error' | 'info' | 'success' | 'warning'
 
@@ -113,39 +114,50 @@ export function Alert({
     [dismiss, icon, isStyled, status],
   )
 
-  if (dismissed) return null
+  if (dismissed)
+    return (
+      <>
+        <Styles of={tag} />
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <AlertContext.Provider value={context}>
-      <div
-        className={joinClasses(
-          isStyled && styles.alert,
-          isStyled && styles[size],
-          isStyled && tag[variant],
-          className,
-        )}
-        data-loica-alert=""
-        data-status={status}
-        ref={ref}
-        role={role ?? (status === 'error' ? 'alert' : 'status')}
-        style={tagColorVars('alert', status, style)}
-        {...rest}
-      >
-        {hasPart(children, ALERT_PARTS) ? (
-          children
-        ) : (
-          <>
-            <AlertIcon />
-            <AlertContent>
-              {title == null ? null : <AlertTitle>{title}</AlertTitle>}
-              {description == null ? null : <AlertDescription>{description}</AlertDescription>}
-              {children}
-            </AlertContent>
-            {action ? <AlertAction>{action}</AlertAction> : null}
-            {dismissible ? <AlertDismiss /> : null}
-          </>
-        )}
-      </div>
-    </AlertContext.Provider>
+    <>
+      <Styles of={tag} />
+      <Styles of={styles} />
+      <AlertContext.Provider value={context}>
+        <div
+          className={joinClasses(
+            isStyled && styles.alert,
+            isStyled && styles[size],
+            isStyled && tag[variant],
+            className,
+          )}
+          data-loica-alert=""
+          data-status={status}
+          ref={ref}
+          role={role ?? (status === 'error' ? 'alert' : 'status')}
+          style={tagColorVars('alert', status, style)}
+          {...rest}
+        >
+          {hasPart(children, ALERT_PARTS) ? (
+            children
+          ) : (
+            <>
+              <AlertIcon />
+              <AlertContent>
+                {title == null ? null : <AlertTitle>{title}</AlertTitle>}
+                {description == null ? null : <AlertDescription>{description}</AlertDescription>}
+                {children}
+              </AlertContent>
+              {action ? <AlertAction>{action}</AlertAction> : null}
+              {dismissible ? <AlertDismiss /> : null}
+            </>
+          )}
+        </div>
+      </AlertContext.Provider>
+    </>
   )
 }

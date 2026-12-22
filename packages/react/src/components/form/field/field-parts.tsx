@@ -8,6 +8,7 @@ import type { ComponentProps } from '../../../theme'
 import { Text } from '../../presentation/text'
 import { useFieldPartContext } from './field-context'
 import styles from './field.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type FieldRequiredIndicatorProps = Omit<ComponentProps, 'index'> &
   Pick<HTMLAttributes<HTMLSpanElement>, 'children' | 'id' | 'title'> &
@@ -22,15 +23,18 @@ export function FieldRequiredIndicator({
 }: FieldRequiredIndicatorProps): ReactNode {
   const { isStyled } = useFieldPartContext('FieldRequiredIndicator')
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.requiredIndicator, className)}
-      data-loica-field-required-indicator=""
-      ref={ref}
-      {...rest}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.requiredIndicator, className)}
+        data-loica-field-required-indicator=""
+        ref={ref}
+        {...rest}
+      >
+        {children}
+      </span>
+    </>
   )
 }
 
@@ -42,12 +46,15 @@ export type FieldOptionalTextProps = Omit<ComponentProps, 'index'> &
 export function FieldOptionalText({ className, ref, ...rest }: FieldOptionalTextProps): ReactNode {
   const { isStyled } = useFieldPartContext('FieldOptionalText')
   return (
-    <span
-      className={joinClasses(isStyled && styles.optionalText, className)}
-      data-loica-field-optional-text=""
-      ref={ref}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.optionalText, className)}
+        data-loica-field-optional-text=""
+        ref={ref}
+        {...rest}
+      />
+    </>
   )
 }
 
@@ -66,26 +73,29 @@ export function FieldLabel({ children, className, ref, ...rest }: FieldLabelProp
     useFieldPartContext('FieldLabel')
   const composed = hasPart(children, LABEL_PARTS)
   return (
-    <Text
-      as="label"
-      className={joinClasses(isStyled && styles.label, className)}
-      data-disabled={disabled ? '' : undefined}
-      data-loica-field-label=""
-      htmlFor={controlId}
-      id={labelId}
-      ref={ref}
-      variant={isStyled ? 'label' : 'unstyled'}
-      {...rest}
-    >
-      {children}
-      {!composed && required ? <FieldRequiredIndicator /> : null}
-      {!composed && !required && optionalText ? (
-        <>
-          {' '}
-          <FieldOptionalText>{optionalText}</FieldOptionalText>
-        </>
-      ) : null}
-    </Text>
+    <>
+      <Styles of={styles} />
+      <Text
+        as="label"
+        className={joinClasses(isStyled && styles.label, className)}
+        data-disabled={disabled ? '' : undefined}
+        data-loica-field-label=""
+        htmlFor={controlId}
+        id={labelId}
+        ref={ref}
+        variant={isStyled ? 'label' : 'unstyled'}
+        {...rest}
+      >
+        {children}
+        {!composed && required ? <FieldRequiredIndicator /> : null}
+        {!composed && !required && optionalText ? (
+          <>
+            {' '}
+            <FieldOptionalText>{optionalText}</FieldOptionalText>
+          </>
+        ) : null}
+      </Text>
+    </>
   )
 }
 
@@ -97,15 +107,18 @@ export type FieldHelperTextProps = Omit<ComponentProps, 'index'> &
 export function FieldHelperText({ className, ref, ...rest }: FieldHelperTextProps): ReactNode {
   const { helperId, isStyled } = useFieldPartContext('FieldHelperText')
   return (
-    <Text
-      className={joinClasses(isStyled && styles.helperText, className)}
-      data-loica-field-helper-text=""
-      id={helperId}
-      muted={isStyled}
-      ref={ref}
-      variant={isStyled ? 'body-sm' : 'unstyled'}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Text
+        className={joinClasses(isStyled && styles.helperText, className)}
+        data-loica-field-helper-text=""
+        id={helperId}
+        muted={isStyled}
+        ref={ref}
+        variant={isStyled ? 'body-sm' : 'unstyled'}
+        {...rest}
+      />
+    </>
   )
 }
 
@@ -116,17 +129,26 @@ export type FieldErrorTextProps = Omit<ComponentProps, 'index'> &
 /** The error message under the control. It renders only while the field is invalid, and is announced. */
 export function FieldErrorText({ className, ref, ...rest }: FieldErrorTextProps): ReactNode {
   const { errorId, invalid, isStyled } = useFieldPartContext('FieldErrorText')
-  if (!invalid) return null
+  if (!invalid)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
   return (
-    <Text
-      className={joinClasses(isStyled && styles.errorText, className)}
-      data-loica-field-error-text=""
-      id={errorId}
-      ref={ref}
-      role="alert"
-      variant={isStyled ? 'body-sm' : 'unstyled'}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Text
+        className={joinClasses(isStyled && styles.errorText, className)}
+        data-loica-field-error-text=""
+        id={errorId}
+        ref={ref}
+        role="alert"
+        variant={isStyled ? 'body-sm' : 'unstyled'}
+        {...rest}
+      />
+    </>
   )
 }
 

@@ -8,6 +8,7 @@ import { useFieldContext } from '../field/field-context'
 import type { RadioVariant } from './radio'
 import { RadioGroupContext } from './radio-group-context'
 import styles from './radio-group.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface RadioGroupOwnProps {
   /** Color scheme for the radios of the group, from the theme palette. */
@@ -131,29 +132,32 @@ export function RadioGroup({
   )
 
   return (
-    <RadioGroupContext.Provider value={context}>
-      <div
-        {...rest}
-        aria-disabled={disabled || undefined}
-        aria-labelledby={labelledBy}
-        aria-readonly={readOnly || undefined}
-        aria-required={required || undefined}
-        className={joinClasses(
-          variant !== 'unstyled' && styles.group,
-          variant !== 'unstyled' && styles[orientation],
-          className,
-        )}
-        data-disabled={disabled ? '' : undefined}
-        data-invalid={isInvalid ? '' : undefined}
-        data-orientation={orientation}
-        data-loica-radiogroup=""
-        data-readonly={readOnly ? '' : undefined}
-        ref={ref}
-        role="radiogroup"
-        style={style}
-      >
-        {children}
-      </div>
-    </RadioGroupContext.Provider>
+    <>
+      <Styles of={styles} />
+      <RadioGroupContext.Provider value={context}>
+        <div
+          {...rest}
+          aria-disabled={disabled || undefined}
+          aria-labelledby={labelledBy}
+          aria-readonly={readOnly || undefined}
+          aria-required={required || undefined}
+          className={joinClasses(
+            variant !== 'unstyled' && styles.group,
+            variant !== 'unstyled' && styles[orientation],
+            className,
+          )}
+          data-disabled={disabled ? '' : undefined}
+          data-invalid={isInvalid ? '' : undefined}
+          data-orientation={orientation}
+          data-loica-radiogroup=""
+          data-readonly={readOnly ? '' : undefined}
+          ref={ref}
+          role="radiogroup"
+          style={style}
+        >
+          {children}
+        </div>
+      </RadioGroupContext.Provider>
+    </>
   )
 }

@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useFileUploadContext, useFileUploadItemContext } from './fileupload-context'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type FileUploadSizeRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -23,13 +24,16 @@ export function FileUploadSize({
   const { file } = useFileUploadItemContext('FileUploadSize')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.fileSize, className)}
-      data-loica-fileupload-size=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? labels.fileSize(file.size)}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.fileSize, className)}
+        data-loica-fileupload-size=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? labels.fileSize(file.size)}
+      </span>
+    </>
   )
 }

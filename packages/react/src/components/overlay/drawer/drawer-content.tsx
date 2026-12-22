@@ -8,6 +8,7 @@ import { useModalContext } from '../modal/modal-context'
 import { DrawerBackdrop } from './drawer-backdrop'
 import { useDrawerContext } from './drawer-context'
 import styles from './drawer.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type DrawerContentProps = ModalContentProps & RefAttributes<HTMLDialogElement>
 
@@ -33,5 +34,10 @@ export function DrawerContent({ className, ref, ...rest }: DrawerContentProps): 
     />
   )
 
-  return inBackdrop ? panel : <DrawerBackdrop>{panel}</DrawerBackdrop>
+  return (
+    <>
+      <Styles of={styles} />
+      {inBackdrop ? panel : <DrawerBackdrop>{panel}</DrawerBackdrop>}
+    </>
+  )
 }

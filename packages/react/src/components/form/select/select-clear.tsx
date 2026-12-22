@@ -4,6 +4,7 @@ import type { ReactNode, RefAttributes } from 'react'
 import { OverlayClose, type OverlayCloseProps } from '../../../overlay/overlay-close'
 import { useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type SelectClearProps = OverlayCloseProps & RefAttributes<HTMLElement>
 
@@ -14,16 +15,25 @@ export type SelectClearProps = OverlayCloseProps & RefAttributes<HTMLElement>
  */
 export function SelectClear({ label, ref, ...props }: SelectClearProps): ReactNode {
   const context = useSelectContext('SelectClear')
-  if (!context.canClear || context.selected.length === 0) return null
+  if (!context.canClear || context.selected.length === 0)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <OverlayClose
-      {...props}
-      closeClassName={context.isStyled ? styles.clear : undefined}
-      data-loica-select-clear=""
-      label={label ?? context.labels.clear}
-      onClose={context.clear}
-      ref={ref}
-    />
+    <>
+      <Styles of={styles} />
+      <OverlayClose
+        {...props}
+        closeClassName={context.isStyled ? styles.clear : undefined}
+        data-loica-select-clear=""
+        label={label ?? context.labels.clear}
+        onClose={context.clear}
+        ref={ref}
+      />
+    </>
   )
 }

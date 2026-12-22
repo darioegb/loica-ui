@@ -11,6 +11,7 @@ import {
   useCarouselContext,
 } from './carousel-context'
 import styles from './carousel.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface CarouselDotsOwnProps {
   /**
@@ -68,23 +69,26 @@ export function CarouselDots({
       ))
 
   return (
-    <div
-      aria-label={ariaLabel ?? labels.dots}
-      aria-orientation={orientation}
-      className={joinClasses(
-        isStyled && styles.dots,
-        isStyled && appearance !== 'dots' && styles[appearance],
-        className,
-      )}
-      data-appearance={appearance}
-      data-orientation={orientation}
-      data-loica-carousel-dots=""
-      ref={ref}
-      role="tablist"
-      style={style}
-      {...rest}
-    >
-      {content}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-label={ariaLabel ?? labels.dots}
+        aria-orientation={orientation}
+        className={joinClasses(
+          isStyled && styles.dots,
+          isStyled && appearance !== 'dots' && styles[appearance],
+          className,
+        )}
+        data-appearance={appearance}
+        data-orientation={orientation}
+        data-loica-carousel-dots=""
+        ref={ref}
+        role="tablist"
+        style={style}
+        {...rest}
+      >
+        {content}
+      </div>
+    </>
   )
 }

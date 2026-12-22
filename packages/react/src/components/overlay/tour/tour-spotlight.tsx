@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import { useTourContext } from './tour-context'
 import styles from './tour.module.css'
 import type { TargetRect } from './use-target-rect'
+import { Styles } from '../../../overlay/styles'
 
 export type TourSpotlightProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
   RefAttributes<HTMLDivElement>
@@ -28,6 +29,7 @@ export function TourSpotlight({ className, ref, style, ...rest }: TourSpotlightP
 
   return (
     <>
+      <Styles of={styles} />
       <div
         className={joinClasses(isStyled && styles.blocker, isStyled && !rect && styles.dim)}
         data-loica-tour-blocker=""

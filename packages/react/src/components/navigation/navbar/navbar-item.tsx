@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { NavLink } from '../shared/nav-link'
 import { useNavbarContext } from './navbar-context'
 import styles from './navbar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface NavbarItemOwnProps {
   /**
@@ -45,13 +46,16 @@ export function NavbarItem({
   const { isStyled } = useNavbarContext('NavbarItem')
 
   return (
-    <NavLink
-      active={active}
-      className={joinClasses(isStyled && styles.item, className)}
-      dataAttribute="data-loica-navbar-item"
-      disabled={disabled}
-      ref={ref}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <NavLink
+        active={active}
+        className={joinClasses(isStyled && styles.item, className)}
+        dataAttribute="data-loica-navbar-item"
+        disabled={disabled}
+        ref={ref}
+        {...rest}
+      />
+    </>
   )
 }

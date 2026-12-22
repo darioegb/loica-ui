@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Size } from '../../../theme'
 import styles from './emptystate.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type EmptyStateTitleTag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
 
@@ -59,46 +60,49 @@ export function EmptyState({
   const Title: ElementType = titleAs
 
   return (
-    <div
-      className={joinClasses(
-        isStyled && styles.emptystate,
-        isStyled && styles[size],
-        isStyled && styles[variant],
-        className,
-      )}
-      data-loica-emptystate=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {icon ? (
-        <span
-          aria-hidden="true"
-          className={isStyled ? styles.icon : undefined}
-          data-loica-emptystate-icon=""
-        >
-          {icon}
-        </span>
-      ) : null}
-      {title ? (
-        <Title className={isStyled ? styles.title : undefined} data-loica-emptystate-title="">
-          {title}
-        </Title>
-      ) : null}
-      {description ? (
-        <p
-          className={isStyled ? styles.description : undefined}
-          data-loica-emptystate-description=""
-        >
-          {description}
-        </p>
-      ) : null}
-      {children}
-      {action ? (
-        <div className={isStyled ? styles.action : undefined} data-loica-emptystate-action="">
-          {action}
-        </div>
-      ) : null}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(
+          isStyled && styles.emptystate,
+          isStyled && styles[size],
+          isStyled && styles[variant],
+          className,
+        )}
+        data-loica-emptystate=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className={isStyled ? styles.icon : undefined}
+            data-loica-emptystate-icon=""
+          >
+            {icon}
+          </span>
+        ) : null}
+        {title ? (
+          <Title className={isStyled ? styles.title : undefined} data-loica-emptystate-title="">
+            {title}
+          </Title>
+        ) : null}
+        {description ? (
+          <p
+            className={isStyled ? styles.description : undefined}
+            data-loica-emptystate-description=""
+          >
+            {description}
+          </p>
+        ) : null}
+        {children}
+        {action ? (
+          <div className={isStyled ? styles.action : undefined} data-loica-emptystate-action="">
+            {action}
+          </div>
+        ) : null}
+      </div>
+    </>
   )
 }

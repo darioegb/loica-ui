@@ -10,6 +10,7 @@ import type { ComponentProps } from '../../../theme'
 import { CarouselSlideIndexContext, useCarouselContext } from './carousel-context'
 import styles from './carousel.module.css'
 import { slideOffset } from './slide-offset'
+import { Styles } from '../../../overlay/styles'
 
 type CarouselSlidesRootAttributes = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -119,22 +120,25 @@ export function CarouselSlides({
   }, [scroller])
 
   return (
-    <div
-      aria-live={playing ? 'off' : 'polite'}
-      className={joinClasses(isStyled && styles.slides, className)}
-      data-orientation={orientation}
-      data-loica-carousel-slides=""
-      id={id ?? `${baseId}-slides`}
-      onScroll={handleScroll}
-      ref={mergeRefs(ref, setScroller)}
-      style={style}
-      {...rest}
-    >
-      {Children.map(children, (child, position) => (
-        <CarouselSlideIndexContext.Provider value={position}>
-          {child}
-        </CarouselSlideIndexContext.Provider>
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-live={playing ? 'off' : 'polite'}
+        className={joinClasses(isStyled && styles.slides, className)}
+        data-orientation={orientation}
+        data-loica-carousel-slides=""
+        id={id ?? `${baseId}-slides`}
+        onScroll={handleScroll}
+        ref={mergeRefs(ref, setScroller)}
+        style={style}
+        {...rest}
+      >
+        {Children.map(children, (child, position) => (
+          <CarouselSlideIndexContext.Provider value={position}>
+            {child}
+          </CarouselSlideIndexContext.Provider>
+        ))}
+      </div>
+    </>
   )
 }

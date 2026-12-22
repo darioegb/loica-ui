@@ -11,6 +11,7 @@ import tag from '../shared/tag.module.css'
 import { useAvatarGroup } from './avatar-context'
 import { getInitials } from './avatar-initials'
 import styles from './avatar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type AvatarStatus = 'away' | 'busy' | 'offline' | 'online'
 
@@ -108,49 +109,53 @@ export function Avatar({
   const role = isNamed ? 'img' : undefined
 
   return (
-    <span
-      aria-hidden={isNamed ? undefined : true}
-      aria-label={label || undefined}
-      className={joinClasses(
-        isStyled && styles.avatar,
-        isStyled && styles[resolvedSize],
-        isStyled && tag[resolvedShape],
-        className,
-      )}
-      data-loica-avatar=""
-      data-status={status}
-      ref={ref}
-      role={role}
-      style={tagColorVars('avatar', resolvedScheme, style)}
-      {...rest}
-    >
-      {showImage ? (
-        <img
-          alt=""
-          className={isStyled ? styles.image : undefined}
-          data-loica-avatar-image=""
-          onError={() => {
-            setFailedSrc(src)
-          }}
-          src={src}
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className={joinClasses(isStyled && styles.fallback, isStyled && tag[resolvedVariant])}
-          data-loica-avatar-fallback=""
-        >
-          {fallback ?? (getInitials(name, locale) || <UserIcon />)}
-        </span>
-      )}
-      {status ? (
-        <span
-          aria-hidden="true"
-          className={isStyled ? styles.status : undefined}
-          data-loica-avatar-status-dot=""
-          data-status={status}
-        />
-      ) : null}
-    </span>
+    <>
+      <Styles of={tag} />
+      <Styles of={styles} />
+      <span
+        aria-hidden={isNamed ? undefined : true}
+        aria-label={label || undefined}
+        className={joinClasses(
+          isStyled && styles.avatar,
+          isStyled && styles[resolvedSize],
+          isStyled && tag[resolvedShape],
+          className,
+        )}
+        data-loica-avatar=""
+        data-status={status}
+        ref={ref}
+        role={role}
+        style={tagColorVars('avatar', resolvedScheme, style)}
+        {...rest}
+      >
+        {showImage ? (
+          <img
+            alt=""
+            className={isStyled ? styles.image : undefined}
+            data-loica-avatar-image=""
+            onError={() => {
+              setFailedSrc(src)
+            }}
+            src={src}
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={joinClasses(isStyled && styles.fallback, isStyled && tag[resolvedVariant])}
+            data-loica-avatar-fallback=""
+          >
+            {fallback ?? (getInitials(name, locale) || <UserIcon />)}
+          </span>
+        )}
+        {status ? (
+          <span
+            aria-hidden="true"
+            className={isStyled ? styles.status : undefined}
+            data-loica-avatar-status-dot=""
+            data-status={status}
+          />
+        ) : null}
+      </span>
+    </>
   )
 }

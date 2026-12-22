@@ -6,6 +6,7 @@ import { ChevronRightIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { useTreeContext, useTreeItemContext } from './tree-context'
 import styles from './tree.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type TreeItemChevronRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -27,15 +28,18 @@ export function TreeItemChevron({
   const { hasChildren } = useTreeItemContext('TreeItemChevron')
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.chevron, className)}
-      data-loica-tree-item-chevron=""
-      data-visible={hasChildren ? '' : undefined}
-      ref={ref}
-      style={style}
-    >
-      {hasChildren ? (children ?? <ChevronRightIcon />) : null}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.chevron, className)}
+        data-loica-tree-item-chevron=""
+        data-visible={hasChildren ? '' : undefined}
+        ref={ref}
+        style={style}
+      >
+        {hasChildren ? (children ?? <ChevronRightIcon />) : null}
+      </span>
+    </>
   )
 }

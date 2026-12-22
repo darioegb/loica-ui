@@ -11,6 +11,7 @@ import { cssColor } from './color-math'
 import { useColorPickerContext } from './colorpicker-context'
 import styles from './colorpicker.module.css'
 import { useDraft } from './use-draft'
+import { Styles } from '../../../overlay/styles'
 
 export type ColorPickerFieldAttributes = Pick<
   InputHTMLAttributes<HTMLInputElement>,
@@ -64,48 +65,57 @@ export function ColorPickerInput({
     else state.setFromText(text)
   })
   const setRef = useMemo(() => mergeRefs(setInput, inputRef, ref), [inputRef, ref, setInput])
-  if (isPanel) return null
+  if (isPanel)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <Input
-      {...rest}
-      {...draft}
-      autoComplete="off"
-      className={className}
-      colorScheme={colorScheme}
-      data-loica-colorpicker-field=""
-      disabled={disabled}
-      elementBefore={
-        <PickerTrigger
-          controls={panelId}
-          data-loica-colorpicker-trigger=""
-          disabled={blocked}
-          icon={
-            <span
-              className={joinClasses(isStyled && styles.preview)}
-              data-empty={state.hasColor ? undefined : ''}
-              data-loica-colorpicker-preview=""
-              style={
-                {
-                  '--colorpicker-current': state.hasColor ? cssColor(state.color) : 'transparent',
-                } as CSSProperties
-              }
-            />
-          }
-          label={labels.openColorPicker}
-          onClick={toggle}
-          open={open}
-          unstyled={!isStyled}
-        />
-      }
-      readOnly={readOnly}
-      ref={setRef}
-      shape={shape}
-      size={size}
-      spellCheck={false}
-      style={style}
-      type="text"
-      variant={variant}
-    />
+    <>
+      <Styles of={styles} />
+      <Input
+        {...rest}
+        {...draft}
+        autoComplete="off"
+        className={className}
+        colorScheme={colorScheme}
+        data-loica-colorpicker-field=""
+        disabled={disabled}
+        elementBefore={
+          <PickerTrigger
+            controls={panelId}
+            data-loica-colorpicker-trigger=""
+            disabled={blocked}
+            icon={
+              <span
+                className={joinClasses(isStyled && styles.preview)}
+                data-empty={state.hasColor ? undefined : ''}
+                data-loica-colorpicker-preview=""
+                style={
+                  {
+                    '--colorpicker-current': state.hasColor ? cssColor(state.color) : 'transparent',
+                  } as CSSProperties
+                }
+              />
+            }
+            label={labels.openColorPicker}
+            onClick={toggle}
+            open={open}
+            unstyled={!isStyled}
+          />
+        }
+        readOnly={readOnly}
+        ref={setRef}
+        shape={shape}
+        size={size}
+        spellCheck={false}
+        style={style}
+        type="text"
+        variant={variant}
+      />
+    </>
   )
 }

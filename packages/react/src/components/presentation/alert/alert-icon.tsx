@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useAlertContext } from './alert-context'
 import styles from './alert.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type AlertIconRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -19,17 +20,26 @@ export type AlertIconProps = Omit<ComponentProps, 'index'> &
 export function AlertIcon({ children, className, ref, style }: AlertIconProps): ReactNode {
   const { icon, isStyled } = useAlertContext('AlertIcon')
   const content = children ?? icon
-  if (!content) return null
+  if (!content)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.icon, className)}
-      data-loica-alert-icon=""
-      ref={ref}
-      style={style}
-    >
-      {content}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.icon, className)}
+        data-loica-alert-icon=""
+        ref={ref}
+        style={style}
+      >
+        {content}
+      </span>
+    </>
   )
 }

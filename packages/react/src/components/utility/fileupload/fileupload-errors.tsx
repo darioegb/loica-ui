@@ -8,6 +8,7 @@ import type { FileRejection } from './file-utils'
 import { useFileUploadContext } from './fileupload-context'
 import { FileUploadError } from './fileupload-error'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface FileUploadErrorsOwnProps {
   /**
@@ -35,7 +36,13 @@ export function FileUploadErrors({
   style,
 }: FileUploadErrorsProps): ReactNode {
   const { isStyled, rejections } = useFileUploadContext('FileUploadErrors')
-  if (rejections.length === 0) return null
+  if (rejections.length === 0)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const content =
     typeof children === 'function'
@@ -50,14 +57,17 @@ export function FileUploadErrors({
         )))
 
   return (
-    <ul
-      className={joinClasses(isStyled && styles.errors, className)}
-      data-loica-fileupload-errors=""
-      ref={ref}
-      role="alert"
-      style={style}
-    >
-      {content}
-    </ul>
+    <>
+      <Styles of={styles} />
+      <ul
+        className={joinClasses(isStyled && styles.errors, className)}
+        data-loica-fileupload-errors=""
+        ref={ref}
+        role="alert"
+        style={style}
+      >
+        {content}
+      </ul>
+    </>
   )
 }

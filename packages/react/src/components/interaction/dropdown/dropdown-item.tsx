@@ -17,6 +17,7 @@ import { DropdownItemIcon } from './dropdown-item-icon'
 import { DropdownItemLabel } from './dropdown-item-label'
 import { DropdownItemShortcut } from './dropdown-item-shortcut'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const ITEM_PARTS = [DropdownItemIcon, DropdownItemLabel, DropdownItemShortcut]
 
@@ -121,44 +122,50 @@ export function DropdownItem({
       event.currentTarget.click()
     }
     return (
-      <a
-        {...rest}
-        aria-disabled={disabled || undefined}
-        className={classes}
-        data-disabled={disabled ? '' : undefined}
-        data-loica-dropdown-item=""
-        href={disabled ? undefined : href}
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        onPointerMove={handlePointerMove}
-        ref={ref as Ref<HTMLAnchorElement>}
-        rel={rel}
-        role="menuitem"
-        style={style}
-        tabIndex={-1}
-        target={target}
-      >
-        {content}
-      </a>
+      <>
+        <Styles of={styles} />
+        <a
+          {...rest}
+          aria-disabled={disabled || undefined}
+          className={classes}
+          data-disabled={disabled ? '' : undefined}
+          data-loica-dropdown-item=""
+          href={disabled ? undefined : href}
+          onClick={handleClick}
+          onKeyDown={handleKeyDown}
+          onPointerMove={handlePointerMove}
+          ref={ref as Ref<HTMLAnchorElement>}
+          rel={rel}
+          role="menuitem"
+          style={style}
+          tabIndex={-1}
+          target={target}
+        >
+          {content}
+        </a>
+      </>
     )
   }
 
   return (
-    <button
-      {...rest}
-      className={classes}
-      data-disabled={disabled ? '' : undefined}
-      data-loica-dropdown-item=""
-      disabled={disabled}
-      onClick={handleClick}
-      onPointerMove={handlePointerMove}
-      ref={ref as Ref<HTMLButtonElement>}
-      role="menuitem"
-      style={style}
-      tabIndex={-1}
-      type="button"
-    >
-      {content}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        {...rest}
+        className={classes}
+        data-disabled={disabled ? '' : undefined}
+        data-loica-dropdown-item=""
+        disabled={disabled}
+        onClick={handleClick}
+        onPointerMove={handlePointerMove}
+        ref={ref as Ref<HTMLButtonElement>}
+        role="menuitem"
+        style={style}
+        tabIndex={-1}
+        type="button"
+      >
+        {content}
+      </button>
+    </>
   )
 }

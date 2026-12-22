@@ -17,6 +17,7 @@ import {
   type CarouselVariant,
 } from './carousel-context'
 import styles from './carousel.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface CarouselOwnProps {
   /**
@@ -207,34 +208,37 @@ export function Carousel({
   )
 
   return (
-    <CarouselContext.Provider value={context}>
-      <section
-        aria-roledescription={resolvedLabels.roleDescription}
-        className={joinClasses(
-          isStyled && styles.carousel,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          isStyled && styles[orientation],
-          isStyled && controls === 'inline' && styles.inline,
-          className,
-        )}
-        data-controls={controls}
-        data-orientation={orientation}
-        data-loica-carousel=""
-        id={baseId}
-        onBlur={() => setInteracting(false)}
-        onFocus={() => setInteracting(true)}
-        onMouseEnter={() => setInteracting(true)}
-        onMouseLeave={() => setInteracting(false)}
-        onTouchCancel={() => setTouching(false)}
-        onTouchEnd={() => setTouching(false)}
-        onTouchStart={() => setTouching(true)}
-        ref={ref}
-        style={carouselColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {children}
-      </section>
-    </CarouselContext.Provider>
+    <>
+      <Styles of={styles} />
+      <CarouselContext.Provider value={context}>
+        <section
+          aria-roledescription={resolvedLabels.roleDescription}
+          className={joinClasses(
+            isStyled && styles.carousel,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            isStyled && styles[orientation],
+            isStyled && controls === 'inline' && styles.inline,
+            className,
+          )}
+          data-controls={controls}
+          data-orientation={orientation}
+          data-loica-carousel=""
+          id={baseId}
+          onBlur={() => setInteracting(false)}
+          onFocus={() => setInteracting(true)}
+          onMouseEnter={() => setInteracting(true)}
+          onMouseLeave={() => setInteracting(false)}
+          onTouchCancel={() => setTouching(false)}
+          onTouchEnd={() => setTouching(false)}
+          onTouchStart={() => setTouching(true)}
+          ref={ref}
+          style={carouselColorVars(colorScheme, style)}
+          {...rest}
+        >
+          {children}
+        </section>
+      </CarouselContext.Provider>
+    </>
   )
 }

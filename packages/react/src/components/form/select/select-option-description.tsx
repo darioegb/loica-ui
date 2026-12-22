@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import { useSelectOptionContext } from './select-option-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectOptionDescriptionRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -32,11 +33,17 @@ export function SelectOptionDescription({
     return () => setDescribed(false)
   }, [content, setDescribed])
 
-  if (!content) return null
+  if (!content)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
     <>
-      {' '}
+      <Styles of={styles} />{' '}
       <span
         className={joinClasses(isStyled && styles.description, className)}
         data-loica-select-option-description=""

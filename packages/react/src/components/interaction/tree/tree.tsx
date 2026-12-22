@@ -12,6 +12,7 @@ import { visibleItems } from './tree-navigation'
 import styles from './tree.module.css'
 import { useTreeKeyboard } from './use-tree-keyboard'
 import { useTreeState } from './use-tree-state'
+import { Styles } from '../../../overlay/styles'
 
 export type { TreeSelection, TreeVariant } from './tree-context'
 
@@ -208,23 +209,26 @@ export function Tree({
   )
 
   return (
-    <TreeContext.Provider value={context}>
-      <div
-        aria-multiselectable={selection === 'multiple' ? true : undefined}
-        className={joinClasses(
-          isStyled && styles.tree,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-loica-tree=""
-        ref={mergeRefs(ref, root)}
-        role="tree"
-        style={treeColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {children}
-      </div>
-    </TreeContext.Provider>
+    <>
+      <Styles of={styles} />
+      <TreeContext.Provider value={context}>
+        <div
+          aria-multiselectable={selection === 'multiple' ? true : undefined}
+          className={joinClasses(
+            isStyled && styles.tree,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            className,
+          )}
+          data-loica-tree=""
+          ref={mergeRefs(ref, root)}
+          role="tree"
+          style={treeColorVars(colorScheme, style)}
+          {...rest}
+        >
+          {children}
+        </div>
+      </TreeContext.Provider>
+    </>
   )
 }

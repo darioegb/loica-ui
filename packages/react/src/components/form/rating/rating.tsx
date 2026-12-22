@@ -14,6 +14,7 @@ import { RatingItem } from './rating-item'
 import type { RatingLabels } from './rating-types'
 import styles from './rating.module.css'
 import { useRating } from './use-rating'
+import { Styles } from '../../../overlay/styles'
 
 export type { RatingLabels }
 
@@ -187,45 +188,48 @@ export function Rating({
   const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
 
   return (
-    <fieldset
-      {...rest}
-      aria-labelledby={labelledBy}
-      aria-required={(required && !readOnly) || undefined}
-      className={classes}
-      data-disabled={disabled ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
-      data-loica-rating=""
-      data-readonly={readOnly ? '' : undefined}
-      disabled={disabled}
-      onPointerLeave={readOnly ? undefined : () => setHover(undefined)}
-      ref={ref}
-      role={readOnly ? undefined : 'radiogroup'}
-      style={colorVars}
-    >
-      {readOnly ? (
-        <span data-loica-rating-value-text="" style={visuallyHidden}>
-          {text.readOnly(value, max)}
-        </span>
-      ) : null}
-      {positions.map((position) => (
-        <RatingItem
-          allowHalf={allowHalf}
-          clearable={clearable}
-          emptyIcon={resolvedEmptyIcon}
-          filledIcon={filledIcon}
-          isStyled={isStyled}
-          key={position}
-          labels={text}
-          max={max}
-          name={resolvedName}
-          position={position}
-          readOnly={readOnly}
-          setHover={setHover}
-          setValue={setValue}
-          shown={readOnly ? value : preview}
-          value={value}
-        />
-      ))}
-    </fieldset>
+    <>
+      <Styles of={styles} />
+      <fieldset
+        {...rest}
+        aria-labelledby={labelledBy}
+        aria-required={(required && !readOnly) || undefined}
+        className={classes}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={invalid ? '' : undefined}
+        data-loica-rating=""
+        data-readonly={readOnly ? '' : undefined}
+        disabled={disabled}
+        onPointerLeave={readOnly ? undefined : () => setHover(undefined)}
+        ref={ref}
+        role={readOnly ? undefined : 'radiogroup'}
+        style={colorVars}
+      >
+        {readOnly ? (
+          <span data-loica-rating-value-text="" style={visuallyHidden}>
+            {text.readOnly(value, max)}
+          </span>
+        ) : null}
+        {positions.map((position) => (
+          <RatingItem
+            allowHalf={allowHalf}
+            clearable={clearable}
+            emptyIcon={resolvedEmptyIcon}
+            filledIcon={filledIcon}
+            isStyled={isStyled}
+            key={position}
+            labels={text}
+            max={max}
+            name={resolvedName}
+            position={position}
+            readOnly={readOnly}
+            setHover={setHover}
+            setValue={setValue}
+            shown={readOnly ? value : preview}
+            value={value}
+          />
+        ))}
+      </fieldset>
+    </>
   )
 }

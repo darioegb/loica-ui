@@ -10,6 +10,7 @@ import { FileUploadProgress } from './fileupload-progress'
 import { FileUploadRemove } from './fileupload-remove'
 import { FileUploadSize } from './fileupload-size'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type FileUploadItemRootAttributes = Pick<HTMLAttributes<HTMLLIElement>, 'children'>
 
@@ -38,22 +39,25 @@ export function FileUploadItem({
   const context = useMemo(() => ({ file }), [file])
 
   return (
-    <FileUploadItemContext.Provider value={context}>
-      <li
-        className={joinClasses(isStyled && styles.item, className)}
-        data-loica-fileupload-item=""
-        ref={ref}
-        style={style}
-      >
-        {children ?? (
-          <>
-            <FileUploadName />
-            <FileUploadSize />
-            <FileUploadRemove />
-            <FileUploadProgress />
-          </>
-        )}
-      </li>
-    </FileUploadItemContext.Provider>
+    <>
+      <Styles of={styles} />
+      <FileUploadItemContext.Provider value={context}>
+        <li
+          className={joinClasses(isStyled && styles.item, className)}
+          data-loica-fileupload-item=""
+          ref={ref}
+          style={style}
+        >
+          {children ?? (
+            <>
+              <FileUploadName />
+              <FileUploadSize />
+              <FileUploadRemove />
+              <FileUploadProgress />
+            </>
+          )}
+        </li>
+      </FileUploadItemContext.Provider>
+    </>
   )
 }

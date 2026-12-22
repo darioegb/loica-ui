@@ -9,6 +9,7 @@ import type { ColorScheme, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { Loader } from '../../presentation/loader'
 import styles from './button.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface ButtonOwnProps {
   /**
@@ -217,30 +218,36 @@ export function Button({
 
   if (href !== undefined) {
     return (
-      <Anchor
-        {...common}
-        {...rest}
-        {...linkAttributes(href, disabled, inactive, onClick)}
-        ref={ref}
-        rel={rel}
-        target={target}
-      >
-        {body}
-      </Anchor>
+      <>
+        <Styles of={styles} />
+        <Anchor
+          {...common}
+          {...rest}
+          {...linkAttributes(href, disabled, inactive, onClick)}
+          ref={ref}
+          rel={rel}
+          target={target}
+        >
+          {body}
+        </Anchor>
+      </>
     )
   }
 
   return (
-    <button
-      {...common}
-      aria-disabled={loading && !disabled ? true : undefined}
-      disabled={disabled}
-      ref={ref}
-      type={type}
-      {...rest}
-      onClick={loading ? ignoreClick : onClick}
-    >
-      {body}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        {...common}
+        aria-disabled={loading && !disabled ? true : undefined}
+        disabled={disabled}
+        ref={ref}
+        type={type}
+        {...rest}
+        onClick={loading ? ignoreClick : onClick}
+      >
+        {body}
+      </button>
+    </>
   )
 }

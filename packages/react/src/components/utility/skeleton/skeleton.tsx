@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import styles from './skeleton.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type SkeletonShape = 'text' | 'rect' | 'circle'
 
@@ -65,40 +66,46 @@ export function Skeleton({
 
   if (count > 1) {
     return (
-      <div
-        aria-hidden="true"
-        className={joinClasses(
-          isStyled && styles.lines,
-          isStyled && styles[variant === 'wave' ? 'linesWave' : 'linesPulse'],
-          className,
-        )}
-        data-loica-skeleton-lines=""
-        data-shape={shape}
-        ref={ref}
-        style={box}
-        {...rest}
-      >
-        {[...new Array(count).keys()].map((line) => (
-          <span
-            className={styles.line}
-            data-loica-skeleton=""
-            data-loica-skeleton-line=""
-            key={line}
-          />
-        ))}
-      </div>
+      <>
+        <Styles of={styles} />
+        <div
+          aria-hidden="true"
+          className={joinClasses(
+            isStyled && styles.lines,
+            isStyled && styles[variant === 'wave' ? 'linesWave' : 'linesPulse'],
+            className,
+          )}
+          data-loica-skeleton-lines=""
+          data-shape={shape}
+          ref={ref}
+          style={box}
+          {...rest}
+        >
+          {[...new Array(count).keys()].map((line) => (
+            <span
+              className={styles.line}
+              data-loica-skeleton=""
+              data-loica-skeleton-line=""
+              key={line}
+            />
+          ))}
+        </div>
+      </>
     )
   }
 
   return (
-    <div
-      aria-hidden="true"
-      className={look(joinClasses(isStyled && styles[shape], className))}
-      data-loica-skeleton=""
-      data-shape={shape}
-      ref={ref}
-      style={box}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <div
+        aria-hidden="true"
+        className={look(joinClasses(isStyled && styles[shape], className))}
+        data-loica-skeleton=""
+        data-shape={shape}
+        ref={ref}
+        style={box}
+        {...rest}
+      />
+    </>
   )
 }

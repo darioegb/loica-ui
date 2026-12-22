@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { ModalBackdropProvider } from './modal-backdrop-context'
 import { useModalContext } from './modal-context'
 import styles from './modal.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ModalBackdropRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -28,20 +29,29 @@ export function ModalBackdrop({
 }: ModalBackdropProps): ReactNode {
   const { isStyled, open } = useModalContext('ModalBackdrop')
 
-  if (!open) return null
+  if (!open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <Portal>
-      <div
-        {...rest}
-        className={joinClasses(isStyled && styles.backdrop, className)}
-        data-open=""
-        data-loica-modal-backdrop=""
-        ref={ref}
-        style={style}
-      >
-        <ModalBackdropProvider value>{children}</ModalBackdropProvider>
-      </div>
-    </Portal>
+    <>
+      <Styles of={styles} />
+      <Portal>
+        <div
+          {...rest}
+          className={joinClasses(isStyled && styles.backdrop, className)}
+          data-open=""
+          data-loica-modal-backdrop=""
+          ref={ref}
+          style={style}
+        >
+          <ModalBackdropProvider value>{children}</ModalBackdropProvider>
+        </div>
+      </Portal>
+    </>
   )
 }

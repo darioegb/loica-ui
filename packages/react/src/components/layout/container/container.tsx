@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Containers, Spaces } from '../../../theme'
 import styles from './container.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type ContainerElement =
   'article' | 'aside' | 'div' | 'footer' | 'header' | 'main' | 'nav' | 'section'
@@ -62,13 +63,16 @@ export function Container({
 }: ContainerProps): ReactNode {
   const Element = as as ElementType
   return (
-    <Element
-      className={joinClasses(variant !== 'unstyled' && styles.container, className)}
-      data-gutter={gutter}
-      data-loica-container=""
-      data-size={size}
-      ref={ref}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Element
+        className={joinClasses(variant !== 'unstyled' && styles.container, className)}
+        data-gutter={gutter}
+        data-loica-container=""
+        data-size={size}
+        ref={ref}
+        {...rest}
+      />
+    </>
   )
 }

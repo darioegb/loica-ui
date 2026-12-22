@@ -8,6 +8,8 @@ import { mergeRefs } from '../../../overlay/trigger'
 import type { Shape, Size } from '../../../theme'
 import { inputFieldClasses, stateAttributes } from './input-styles'
 import type { InputVariant } from './input-types'
+import { Styles } from '../../../overlay/styles'
+import inputSheet from './input.module.css'
 
 export interface InputFieldOwnProps {
   /**
@@ -60,17 +62,20 @@ export function InputField({
   const mergedRef = useMemo(() => mergeRefs(ref, masked.ref), [ref, masked.ref])
 
   return (
-    <input
-      {...rest}
-      {...stateAttributes(disabled, invalid)}
-      className={inputFieldClasses({ className, disabled, invalid, shape, size, variant })}
-      data-loica-input-field=""
-      defaultValue={mask ? masked.defaultValue : defaultValue}
-      disabled={disabled}
-      onChange={masked.onChange}
-      readOnly={readOnly}
-      ref={mergedRef}
-      value={mask ? masked.value : value}
-    />
+    <>
+      <Styles of={inputSheet} />
+      <input
+        {...rest}
+        {...stateAttributes(disabled, invalid)}
+        className={inputFieldClasses({ className, disabled, invalid, shape, size, variant })}
+        data-loica-input-field=""
+        defaultValue={mask ? masked.defaultValue : defaultValue}
+        disabled={disabled}
+        onChange={masked.onChange}
+        readOnly={readOnly}
+        ref={mergedRef}
+        value={mask ? masked.value : value}
+      />
+    </>
   )
 }

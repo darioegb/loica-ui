@@ -13,6 +13,7 @@ import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { joinClasses } from '../../../overlay/class-names'
 import styles from './checkbox.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface CheckboxOwnProps {
   /**
@@ -112,27 +113,30 @@ export function Checkbox({
   }
 
   return (
-    <input
-      aria-readonly={readOnly || undefined}
-      className={joinClasses(
-        isStyled && styles.checkbox,
-        isStyled && styles[size],
-        isStyled && styles[variant],
-        isStyled && isInvalid && styles.invalid,
-        className,
-      )}
-      data-disabled={disabled ? '' : undefined}
-      data-indeterminate={indeterminate ? '' : undefined}
-      data-invalid={isInvalid ? '' : undefined}
-      data-loica-checkbox=""
-      data-readonly={readOnly ? '' : undefined}
-      disabled={disabled}
-      onChange={onChange ? ignoreWhenReadOnly : undefined}
-      onClick={preventWhenReadOnly}
-      ref={inputRef}
-      style={checkboxColorVars(isInvalid ? 'error' : colorScheme, style)}
-      type="checkbox"
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <input
+        aria-readonly={readOnly || undefined}
+        className={joinClasses(
+          isStyled && styles.checkbox,
+          isStyled && styles[size],
+          isStyled && styles[variant],
+          isStyled && isInvalid && styles.invalid,
+          className,
+        )}
+        data-disabled={disabled ? '' : undefined}
+        data-indeterminate={indeterminate ? '' : undefined}
+        data-invalid={isInvalid ? '' : undefined}
+        data-loica-checkbox=""
+        data-readonly={readOnly ? '' : undefined}
+        disabled={disabled}
+        onChange={onChange ? ignoreWhenReadOnly : undefined}
+        onClick={preventWhenReadOnly}
+        ref={inputRef}
+        style={checkboxColorVars(isInvalid ? 'error' : colorScheme, style)}
+        type="checkbox"
+        {...rest}
+      />
+    </>
   )
 }

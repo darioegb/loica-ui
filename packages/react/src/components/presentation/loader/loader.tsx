@@ -6,6 +6,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import styles from './loader.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface LoaderOwnProps {
   /**
@@ -53,25 +54,28 @@ export function Loader({
   const hasItems = variant === 'dots' || variant === 'bars'
 
   return (
-    <output
-      aria-label={text.label}
-      className={joinClasses(isStyled && styles[variant], isStyled && styles[size], className)}
-      data-loica-loader=""
-      ref={ref}
-      style={
-        colorScheme
-          ? ({ '--loader-color': schemeVar(colorScheme, 'text'), ...style } as CSSProperties)
-          : style
-      }
-      {...rest}
-    >
-      {hasItems ? (
-        <>
-          <span />
-          <span />
-          <span />
-        </>
-      ) : null}
-    </output>
+    <>
+      <Styles of={styles} />
+      <output
+        aria-label={text.label}
+        className={joinClasses(isStyled && styles[variant], isStyled && styles[size], className)}
+        data-loica-loader=""
+        ref={ref}
+        style={
+          colorScheme
+            ? ({ '--loader-color': schemeVar(colorScheme, 'text'), ...style } as CSSProperties)
+            : style
+        }
+        {...rest}
+      >
+        {hasItems ? (
+          <>
+            <span />
+            <span />
+            <span />
+          </>
+        ) : null}
+      </output>
+    </>
   )
 }

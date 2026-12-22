@@ -12,6 +12,7 @@ import { PaginatorList } from './paginator-list'
 import styles from './paginator.module.css'
 import { getPaginatorItems } from './paginator-range'
 import { usePaginatorFit } from './use-paginator-fit'
+import { Styles } from '../../../overlay/styles'
 
 export interface PaginatorChange {
   /** The page, starting at 1. */
@@ -274,25 +275,34 @@ export function Paginator({
     ],
   )
 
-  if (pages < 1) return null
+  if (pages < 1)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <PaginatorContext.Provider value={context}>
-      <nav
-        aria-label={ariaLabel ?? (labelledBy ? undefined : text.pagination)}
-        aria-labelledby={labelledBy}
-        className={joinClasses(
-          isStyled && styles.paginator,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-loica-paginator=""
-        ref={rootRef}
-        {...rest}
-      >
-        {children ?? <PaginatorList />}
-      </nav>
-    </PaginatorContext.Provider>
+    <>
+      <Styles of={styles} />
+      <PaginatorContext.Provider value={context}>
+        <nav
+          aria-label={ariaLabel ?? (labelledBy ? undefined : text.pagination)}
+          aria-labelledby={labelledBy}
+          className={joinClasses(
+            isStyled && styles.paginator,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            className,
+          )}
+          data-loica-paginator=""
+          ref={rootRef}
+          {...rest}
+        >
+          {children ?? <PaginatorList />}
+        </nav>
+      </PaginatorContext.Provider>
+    </>
   )
 }

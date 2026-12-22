@@ -1,7 +1,6 @@
 @layer theme, base, loica, components, utilities;
 
 @import 'tailwindcss';
-@import '@loica-ui/react/styles.css';
 
 @custom-variant dark (&:where([data-loica-color-mode='dark'], [data-loica-color-mode='dark'] *));
 

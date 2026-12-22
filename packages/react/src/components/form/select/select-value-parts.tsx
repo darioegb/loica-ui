@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { type SelectedOption, useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectValueTextRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -22,14 +23,17 @@ export function SelectValueText({
   const { isStyled } = useSelectContext('SelectValueText')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.valueText, className)}
-      data-loica-select-value-text=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.valueText, className)}
+        data-loica-select-value-text=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }
 
@@ -47,15 +51,18 @@ export function SelectValueIcon({
   const { isStyled } = useSelectContext('SelectValueIcon')
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.valueIcon, className)}
-      data-loica-select-value-icon=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.valueIcon, className)}
+        data-loica-select-value-icon=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }
 
@@ -82,18 +89,21 @@ export function SelectValueOption({
   const { isStyled } = useSelectContext('SelectValueOption')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.value, className)}
-      data-loica-select-value-option=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? (
-        <>
-          {option.icon ? <SelectValueIcon>{option.icon}</SelectValueIcon> : null}
-          <SelectValueText>{option.label}</SelectValueText>
-        </>
-      )}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.value, className)}
+        data-loica-select-value-option=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? (
+          <>
+            {option.icon ? <SelectValueIcon>{option.icon}</SelectValueIcon> : null}
+            <SelectValueText>{option.label}</SelectValueText>
+          </>
+        )}
+      </span>
+    </>
   )
 }

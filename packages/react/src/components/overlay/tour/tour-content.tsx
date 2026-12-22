@@ -4,6 +4,7 @@ import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useTourContext } from './tour-context'
 import styles from './tour.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type TourContentProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
   RefAttributes<HTMLDivElement>
@@ -14,17 +15,26 @@ export type TourContentProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> 
  */
 export function TourContent({ className, ref, ...rest }: TourContentProps): ReactNode {
   const { baseId, isStyled, step } = useTourContext('TourContent')
-  if (!step.content) return null
+  if (!step.content)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <div
-      {...rest}
-      className={joinClasses(isStyled && styles.content, className)}
-      data-loica-tour-content=""
-      id={`${baseId}-content`}
-      ref={ref}
-    >
-      {step.content}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        {...rest}
+        className={joinClasses(isStyled && styles.content, className)}
+        data-loica-tour-content=""
+        id={`${baseId}-content`}
+        ref={ref}
+      >
+        {step.content}
+      </div>
+    </>
   )
 }

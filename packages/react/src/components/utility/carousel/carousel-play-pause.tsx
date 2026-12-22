@@ -6,6 +6,7 @@ import { PauseIcon, PlayIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { useCarouselContext } from './carousel-context'
 import styles from './carousel.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type CarouselPlayPauseRootAttributes = Pick<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -32,21 +33,24 @@ export function CarouselPlayPause({
   const { isStyled, labels, playing, setPlaying } = useCarouselContext('CarouselPlayPause')
 
   return (
-    <button
-      aria-label={playing ? labels.pause : labels.play}
-      className={joinClasses(isStyled && styles.arrow, isStyled && styles.playPause, className)}
-      data-playing={playing ? '' : undefined}
-      data-loica-carousel-play-pause=""
-      onClick={(event) => {
-        onClick?.(event)
-        if (!event.defaultPrevented) setPlaying(!playing)
-      }}
-      ref={ref}
-      style={style}
-      type="button"
-      {...rest}
-    >
-      {children ?? (playing ? <PauseIcon /> : <PlayIcon />)}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-label={playing ? labels.pause : labels.play}
+        className={joinClasses(isStyled && styles.arrow, isStyled && styles.playPause, className)}
+        data-playing={playing ? '' : undefined}
+        data-loica-carousel-play-pause=""
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setPlaying(!playing)
+        }}
+        ref={ref}
+        style={style}
+        type="button"
+        {...rest}
+      >
+        {children ?? (playing ? <PauseIcon /> : <PlayIcon />)}
+      </button>
+    </>
   )
 }

@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import { useSelectTriggerContext } from './select-trigger-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectChevronRootAttributes = Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
 
@@ -20,20 +21,23 @@ export function SelectChevron({ children, className, ref, style }: SelectChevron
   const { toggle } = useSelectTriggerContext('SelectChevron')
 
   return (
-    <button
-      aria-hidden="true"
-      className={joinClasses(context.isStyled && styles.chevron, className)}
-      data-disabled={context.disabled ? '' : undefined}
-      data-loica-select-chevron=""
-      disabled={context.disabled}
-      onClick={toggle}
-      onMouseDown={(event) => event.preventDefault()}
-      ref={ref}
-      style={style}
-      tabIndex={-1}
-      type="button"
-    >
-      {children ?? <ChevronDownIcon />}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-hidden="true"
+        className={joinClasses(context.isStyled && styles.chevron, className)}
+        data-disabled={context.disabled ? '' : undefined}
+        data-loica-select-chevron=""
+        disabled={context.disabled}
+        onClick={toggle}
+        onMouseDown={(event) => event.preventDefault()}
+        ref={ref}
+        style={style}
+        tabIndex={-1}
+        type="button"
+      >
+        {children ?? <ChevronDownIcon />}
+      </button>
+    </>
   )
 }

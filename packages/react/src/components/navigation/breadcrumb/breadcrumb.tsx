@@ -10,6 +10,7 @@ import { schemeVar } from '../../../theme'
 import { BreadcrumbContext, type BreadcrumbVariant } from './breadcrumb-context'
 import { BreadcrumbList } from './breadcrumb-list'
 import styles from './breadcrumb.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface BreadcrumbLabels {
   breadcrumb: string
@@ -84,27 +85,30 @@ export function Breadcrumb({
   const context = useMemo(() => ({ isStyled, separator }), [isStyled, separator])
 
   return (
-    <BreadcrumbContext.Provider value={context}>
-      <nav
-        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : text.breadcrumb)}
-        aria-labelledby={ariaLabelledBy}
-        className={joinClasses(
-          isStyled && styles.breadcrumb,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-loica-breadcrumb=""
-        ref={ref}
-        style={breadcrumbColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {hasPart(children, [BreadcrumbList]) ? (
-          children
-        ) : (
-          <BreadcrumbList>{children}</BreadcrumbList>
-        )}
-      </nav>
-    </BreadcrumbContext.Provider>
+    <>
+      <Styles of={styles} />
+      <BreadcrumbContext.Provider value={context}>
+        <nav
+          aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : text.breadcrumb)}
+          aria-labelledby={ariaLabelledBy}
+          className={joinClasses(
+            isStyled && styles.breadcrumb,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            className,
+          )}
+          data-loica-breadcrumb=""
+          ref={ref}
+          style={breadcrumbColorVars(colorScheme, style)}
+          {...rest}
+        >
+          {hasPart(children, [BreadcrumbList]) ? (
+            children
+          ) : (
+            <BreadcrumbList>{children}</BreadcrumbList>
+          )}
+        </nav>
+      </BreadcrumbContext.Provider>
+    </>
   )
 }

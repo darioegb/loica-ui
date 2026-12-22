@@ -6,6 +6,7 @@ import { ChevronDownIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { useAccordionContext, useAccordionItemContext } from './accordion-context'
 import styles from './accordion.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type AccordionIconRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -28,16 +29,19 @@ export function AccordionIcon({
   const item = useAccordionItemContext('AccordionIcon')
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.icon, className)}
-      data-open={item.open ? '' : undefined}
-      data-loica-accordion-icon=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children ?? <ChevronDownIcon />}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.icon, className)}
+        data-open={item.open ? '' : undefined}
+        data-loica-accordion-icon=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children ?? <ChevronDownIcon />}
+      </span>
+    </>
   )
 }

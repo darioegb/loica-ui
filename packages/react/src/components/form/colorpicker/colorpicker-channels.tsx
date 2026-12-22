@@ -8,6 +8,7 @@ import { clamp, hslaToHsva, hsvaToHsla, hsvaToRgba, rgbaToHsva, type Hsva } from
 import { useColorPickerContext } from './colorpicker-context'
 import styles from './colorpicker.module.css'
 import { useDraft } from './use-draft'
+import { Styles } from '../../../overlay/styles'
 
 interface ChannelProps {
   blocked: boolean
@@ -96,32 +97,35 @@ export function ColorPickerChannels({
   const withHsl = (change: Partial<typeof hsla>): Hsva => hslaToHsva({ ...hsla, ...change })
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.channels, className)}
-      data-loica-colorpicker-channels=""
-      ref={ref}
-      style={style}
-    >
-      {format === 'hex' ? (
-        <Channel {...shared} caption={labels.hex} commit={setFromText} mode="text" value={text} />
-      ) : null}
-      {format === 'rgb'
-        ? [
-            channel(labels.red, rgba.r, 255, (r) => withRgb({ r })),
-            channel(labels.green, rgba.g, 255, (g) => withRgb({ g })),
-            channel(labels.blue, rgba.b, 255, (b) => withRgb({ b })),
-          ]
-        : null}
-      {format === 'hsl'
-        ? [
-            channel(labels.hue, hsla.h, 360, (h) => withHsl({ h })),
-            channel(labels.saturation, hsla.s * 100, 100, (s) => withHsl({ s: s / 100 })),
-            channel(labels.lightness, hsla.l * 100, 100, (l) => withHsl({ l: l / 100 })),
-          ]
-        : null}
-      {alpha
-        ? channel(labels.alpha, color.a * 100, 100, (value) => ({ ...color, a: value / 100 }))
-        : null}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.channels, className)}
+        data-loica-colorpicker-channels=""
+        ref={ref}
+        style={style}
+      >
+        {format === 'hex' ? (
+          <Channel {...shared} caption={labels.hex} commit={setFromText} mode="text" value={text} />
+        ) : null}
+        {format === 'rgb'
+          ? [
+              channel(labels.red, rgba.r, 255, (r) => withRgb({ r })),
+              channel(labels.green, rgba.g, 255, (g) => withRgb({ g })),
+              channel(labels.blue, rgba.b, 255, (b) => withRgb({ b })),
+            ]
+          : null}
+        {format === 'hsl'
+          ? [
+              channel(labels.hue, hsla.h, 360, (h) => withHsl({ h })),
+              channel(labels.saturation, hsla.s * 100, 100, (s) => withHsl({ s: s / 100 })),
+              channel(labels.lightness, hsla.l * 100, 100, (l) => withHsl({ l: l / 100 })),
+            ]
+          : null}
+        {alpha
+          ? channel(labels.alpha, color.a * 100, 100, (value) => ({ ...color, a: value / 100 }))
+          : null}
+      </div>
+    </>
   )
 }

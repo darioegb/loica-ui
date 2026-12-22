@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { Divider } from '../../presentation/divider'
 import { useDropdownContext } from './dropdown-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type DropdownSeparatorProps = Omit<ComponentProps, 'index'> & RefAttributes<HTMLHRElement>
 
@@ -13,13 +14,16 @@ export type DropdownSeparatorProps = Omit<ComponentProps, 'index'> & RefAttribut
 export function DropdownSeparator({ className, ref, style }: DropdownSeparatorProps): ReactNode {
   const { isStyled } = useDropdownContext('DropdownSeparator')
   return (
-    <Divider
-      className={joinClasses(isStyled && styles.separator, className)}
-      data-loica-dropdown-separator=""
-      ref={ref}
-      spacing={isStyled ? 'sm' : undefined}
-      style={style}
-      variant={isStyled ? 'solid' : 'unstyled'}
-    />
+    <>
+      <Styles of={styles} />
+      <Divider
+        className={joinClasses(isStyled && styles.separator, className)}
+        data-loica-dropdown-separator=""
+        ref={ref}
+        spacing={isStyled ? 'sm' : undefined}
+        style={style}
+        variant={isStyled ? 'solid' : 'unstyled'}
+      />
+    </>
   )
 }

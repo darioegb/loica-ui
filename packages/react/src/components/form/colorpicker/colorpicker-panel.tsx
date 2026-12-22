@@ -14,6 +14,7 @@ import { ColorPickerEyeDropper } from './colorpicker-eyedropper'
 import { ColorPickerHue } from './colorpicker-hue'
 import { ColorPickerSwatches } from './colorpicker-swatches'
 import styles from './colorpicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface ColorPickerPanelOwnProps {
   /** Accessible name of the panel. By default it is the `colorPicker.colorPicker` text of the `LocaleProvider`. */
@@ -44,7 +45,13 @@ export function ColorPickerPanel({
 }: ColorPickerPanelProps): ReactNode {
   const { isPanel, isStyled, labels, open, panelId, panelStyle, setPanel, shape, size, variant } =
     useColorPickerContext('ColorPickerPanel')
-  if (!isPanel && !open) return null
+  if (!isPanel && !open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const panel = (
     <div
@@ -83,5 +90,10 @@ export function ColorPickerPanel({
     </div>
   )
 
-  return isPanel ? panel : <Portal>{panel}</Portal>
+  return (
+    <>
+      <Styles of={styles} />
+      {isPanel ? panel : <Portal>{panel}</Portal>}
+    </>
+  )
 }

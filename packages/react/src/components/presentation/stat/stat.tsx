@@ -8,6 +8,7 @@ import { visuallyHidden } from '../../../overlay/visually-hidden'
 import type { ColorScheme, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import styles from './stat.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type StatTrend = 'down' | 'neutral' | 'up'
 
@@ -148,42 +149,45 @@ export function Stat({
   )
 
   return (
-    <dl
-      className={joinClasses(isStyled && styles.stat, className)}
-      data-loica-stat=""
-      data-size={size}
-      data-trend={trend}
-      ref={ref}
-      style={statColorVars(colorScheme, style)}
-      {...rest}
-    >
-      <dt data-loica-stat-label="">{label}</dt>
-      <dd data-loica-stat-value="">{text}</dd>
-      {change === undefined || change === null || change === false ? null : (
-        <dd data-loica-stat-change="">
-          {trend ? (
-            <svg
-              aria-hidden="true"
-              data-loica-stat-icon=""
-              fill="none"
-              height="1em"
-              viewBox="0 0 16 16"
-              width="1em"
-            >
-              <path
-                d={paths[trend]}
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-              />
-            </svg>
-          ) : null}
-          {trend ? <span style={visuallyHidden}>{labels[trend]}: </span> : null}
-          {change}
-        </dd>
-      )}
-      {helpText ? <dd data-loica-stat-help="">{helpText}</dd> : null}
-    </dl>
+    <>
+      <Styles of={styles} />
+      <dl
+        className={joinClasses(isStyled && styles.stat, className)}
+        data-loica-stat=""
+        data-size={size}
+        data-trend={trend}
+        ref={ref}
+        style={statColorVars(colorScheme, style)}
+        {...rest}
+      >
+        <dt data-loica-stat-label="">{label}</dt>
+        <dd data-loica-stat-value="">{text}</dd>
+        {change === undefined || change === null || change === false ? null : (
+          <dd data-loica-stat-change="">
+            {trend ? (
+              <svg
+                aria-hidden="true"
+                data-loica-stat-icon=""
+                fill="none"
+                height="1em"
+                viewBox="0 0 16 16"
+                width="1em"
+              >
+                <path
+                  d={paths[trend]}
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                />
+              </svg>
+            ) : null}
+            {trend ? <span style={visuallyHidden}>{labels[trend]}: </span> : null}
+            {change}
+          </dd>
+        )}
+        {helpText ? <dd data-loica-stat-help="">{helpText}</dd> : null}
+      </dl>
+    </>
   )
 }

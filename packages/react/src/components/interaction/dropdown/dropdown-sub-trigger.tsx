@@ -20,6 +20,7 @@ import { DropdownItemIcon } from './dropdown-item-icon'
 import { DropdownItemLabel } from './dropdown-item-label'
 import { useDropdownSubContext } from './dropdown-sub-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const ITEM_PARTS = [DropdownItemIcon, DropdownItemLabel]
 
@@ -106,37 +107,40 @@ export function DropdownSubTrigger({
   )
 
   return (
-    <button
-      {...rest}
-      aria-controls={open ? menuId : undefined}
-      aria-expanded={open}
-      aria-haspopup="menu"
-      className={joinClasses(isStyled && styles.item, className)}
-      data-disabled={disabled ? '' : undefined}
-      data-loica-dropdown-item=""
-      data-loica-dropdown-sub-trigger=""
-      data-open={open ? '' : undefined}
-      disabled={disabled}
-      id={triggerId}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerMove={handlePointerMove}
-      ref={mergeRefs<HTMLButtonElement>(setTrigger, ref)}
-      role="menuitem"
-      style={style}
-      tabIndex={-1}
-      type="button"
-    >
-      {content}
-      <span
-        aria-hidden="true"
-        className={isStyled ? styles.chevron : undefined}
-        data-loica-dropdown-chevron=""
+    <>
+      <Styles of={styles} />
+      <button
+        {...rest}
+        aria-controls={open ? menuId : undefined}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className={joinClasses(isStyled && styles.item, className)}
+        data-disabled={disabled ? '' : undefined}
+        data-loica-dropdown-item=""
+        data-loica-dropdown-sub-trigger=""
+        data-open={open ? '' : undefined}
+        disabled={disabled}
+        id={triggerId}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onPointerMove={handlePointerMove}
+        ref={mergeRefs<HTMLButtonElement>(setTrigger, ref)}
+        role="menuitem"
+        style={style}
+        tabIndex={-1}
+        type="button"
       >
-        <ChevronRightIcon />
-      </span>
-    </button>
+        {content}
+        <span
+          aria-hidden="true"
+          className={isStyled ? styles.chevron : undefined}
+          data-loica-dropdown-chevron=""
+        >
+          <ChevronRightIcon />
+        </span>
+      </button>
+    </>
   )
 }

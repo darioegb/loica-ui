@@ -14,6 +14,7 @@ import {
   type StepperVariant,
 } from './stepper-context'
 import styles from './stepper.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface StepperOwnProps {
   /**
@@ -97,24 +98,27 @@ export function Stepper({
   )
 
   return (
-    <StepperContext.Provider value={context}>
-      <ol
-        className={joinClasses(
-          isStyled && styles.stepper,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-orientation={orientation}
-        data-loica-stepper=""
-        ref={ref}
-        style={stepperColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {Children.map(children, (child, index) => (
-          <StepIndexContext.Provider value={index}>{child}</StepIndexContext.Provider>
-        ))}
-      </ol>
-    </StepperContext.Provider>
+    <>
+      <Styles of={styles} />
+      <StepperContext.Provider value={context}>
+        <ol
+          className={joinClasses(
+            isStyled && styles.stepper,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            className,
+          )}
+          data-orientation={orientation}
+          data-loica-stepper=""
+          ref={ref}
+          style={stepperColorVars(colorScheme, style)}
+          {...rest}
+        >
+          {Children.map(children, (child, index) => (
+            <StepIndexContext.Provider value={index}>{child}</StepIndexContext.Provider>
+          ))}
+        </ol>
+      </StepperContext.Provider>
+    </>
   )
 }

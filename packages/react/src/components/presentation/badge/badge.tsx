@@ -5,6 +5,7 @@ import type { ColorScheme, Shape, Size } from '../../../theme'
 import { tagColorVars } from '../shared/tag-vars'
 import tag from '../shared/tag.module.css'
 import styles from './badge.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface BadgeOwnProps {
   /**
@@ -79,22 +80,26 @@ export function Badge({
   )
 
   return (
-    <span
-      className={classes}
-      data-loica-badge=""
-      ref={ref}
-      role={resolvedRole}
-      style={tagColorVars('badge', colorScheme, style)}
-      {...rest}
-    >
-      {dot ? (
-        <span
-          aria-hidden="true"
-          className={isStyled ? styles.dot : undefined}
-          data-loica-badge-dot=""
-        />
-      ) : null}
-      {content}
-    </span>
+    <>
+      <Styles of={tag} />
+      <Styles of={styles} />
+      <span
+        className={classes}
+        data-loica-badge=""
+        ref={ref}
+        role={resolvedRole}
+        style={tagColorVars('badge', colorScheme, style)}
+        {...rest}
+      >
+        {dot ? (
+          <span
+            aria-hidden="true"
+            className={isStyled ? styles.dot : undefined}
+            data-loica-badge-dot=""
+          />
+        ) : null}
+        {content}
+      </span>
+    </>
   )
 }

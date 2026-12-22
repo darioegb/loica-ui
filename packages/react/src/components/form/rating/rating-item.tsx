@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { itemState } from './rating-types'
 import type { RatingLabels } from './rating-types'
 import styles from './rating.module.css'
+import { Styles } from '../../../overlay/styles'
 
 interface RatingItemProps {
   allowHalf: boolean
@@ -24,7 +25,15 @@ interface RatingItemProps {
 
 type RatingRadioProps = Pick<
   RatingItemProps,
-  'clearable' | 'isStyled' | 'labels' | 'max' | 'name' | 'position' | 'setHover' | 'setValue' | 'value'
+  | 'clearable'
+  | 'isStyled'
+  | 'labels'
+  | 'max'
+  | 'name'
+  | 'position'
+  | 'setHover'
+  | 'setValue'
+  | 'value'
 > & {
   half: 'end' | 'start' | undefined
   option: number
@@ -89,36 +98,39 @@ export function RatingItem({
   const options = allowHalf ? [position - 0.5, position] : [position]
 
   return (
-    <span
-      className={isStyled ? styles.item : undefined}
-      data-loica-rating-item=""
-      data-state={itemState(position, shown)}
-    >
+    <>
+      <Styles of={styles} />
       <span
-        aria-hidden="true"
-        className={isStyled ? styles.empty : undefined}
-        data-loica-rating-empty=""
+        className={isStyled ? styles.item : undefined}
+        data-loica-rating-item=""
+        data-state={itemState(position, shown)}
       >
-        {emptyIcon}
+        <span
+          aria-hidden="true"
+          className={isStyled ? styles.empty : undefined}
+          data-loica-rating-empty=""
+        >
+          {emptyIcon}
+        </span>
+        <span
+          aria-hidden="true"
+          className={isStyled ? styles.filled : undefined}
+          data-loica-rating-filled=""
+        >
+          {filledIcon}
+        </span>
+        {readOnly
+          ? null
+          : options.map((option) => (
+              <RatingRadio
+                {...radio}
+                half={halfOf(allowHalf, option, position)}
+                key={option}
+                option={option}
+                position={position}
+              />
+            ))}
       </span>
-      <span
-        aria-hidden="true"
-        className={isStyled ? styles.filled : undefined}
-        data-loica-rating-filled=""
-      >
-        {filledIcon}
-      </span>
-      {readOnly
-        ? null
-        : options.map((option) => (
-            <RatingRadio
-              {...radio}
-              half={halfOf(allowHalf, option, position)}
-              key={option}
-              option={option}
-              position={position}
-            />
-          ))}
-    </span>
+    </>
   )
 }

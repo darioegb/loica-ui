@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Size } from '../../../theme'
 import styles from './descriptionlist.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type DescriptionListLayout = 'inline' | 'stacked'
 
@@ -51,13 +52,16 @@ export function DescriptionList({
 }: DescriptionListProps): ReactNode {
   const isStyled = variant !== 'unstyled'
   return (
-    <dl
-      className={joinClasses(isStyled && styles.descriptionlist, className)}
-      data-layout={layout}
-      data-loica-descriptionlist=""
-      data-size={size}
-      ref={ref}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <dl
+        className={joinClasses(isStyled && styles.descriptionlist, className)}
+        data-layout={layout}
+        data-loica-descriptionlist=""
+        data-size={size}
+        ref={ref}
+        {...rest}
+      />
+    </>
   )
 }

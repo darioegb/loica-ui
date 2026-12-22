@@ -9,6 +9,7 @@ import { useFloatingPanel } from '../../../overlay/use-floating-panel'
 import { useIsomorphicLayoutEffect } from '../../../overlay/use-isomorphic-layout-effect'
 import { useTourContext } from './tour-context'
 import styles from './tour.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const centeredStyle: CSSProperties = {
   height: 'fit-content',
@@ -104,32 +105,35 @@ export function TourPanel({ children, className, ref, style, ...rest }: TourPane
   if (centered) layout = centeredStyle
 
   return (
-    <dialog
-      aria-describedby={step.content ? `${baseId}-content` : undefined}
-      aria-labelledby={`${baseId}-title`}
-      aria-modal={interactive ? undefined : true}
-      {...rest}
-      className={joinClasses(
-        isStyled && styles.panel,
-        isStyled && styles[size],
-        isStyled && styles[variant],
-        className,
-      )}
-      data-centered={centered ? '' : undefined}
-      data-docked={docked ? '' : undefined}
-      data-loica-dialog=""
-      data-loica-tour-panel=""
-      data-placement={centered || docked ? undefined : position.placement}
-      open
-      ref={mergeRefs<HTMLDialogElement>(setPanel, ref)}
-      style={{
-        ...layout,
-        opacity: centered || position.isPositioned ? undefined : 0,
-        ...style,
-      }}
-      tabIndex={-1}
-    >
-      {children}
-    </dialog>
+    <>
+      <Styles of={styles} />
+      <dialog
+        aria-describedby={step.content ? `${baseId}-content` : undefined}
+        aria-labelledby={`${baseId}-title`}
+        aria-modal={interactive ? undefined : true}
+        {...rest}
+        className={joinClasses(
+          isStyled && styles.panel,
+          isStyled && styles[size],
+          isStyled && styles[variant],
+          className,
+        )}
+        data-centered={centered ? '' : undefined}
+        data-docked={docked ? '' : undefined}
+        data-loica-dialog=""
+        data-loica-tour-panel=""
+        data-placement={centered || docked ? undefined : position.placement}
+        open
+        ref={mergeRefs<HTMLDialogElement>(setPanel, ref)}
+        style={{
+          ...layout,
+          opacity: centered || position.isPositioned ? undefined : 0,
+          ...style,
+        }}
+        tabIndex={-1}
+      >
+        {children}
+      </dialog>
+    </>
   )
 }

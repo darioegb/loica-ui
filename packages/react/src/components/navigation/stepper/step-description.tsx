@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useStepContext, useStepperContext } from './stepper-context'
 import styles from './stepper.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type StepDescriptionRootAttributes = Pick<
   HTMLAttributes<HTMLSpanElement>,
@@ -27,15 +28,18 @@ export function StepDescription({
   const { status } = useStepContext('StepDescription')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.description, className)}
-      data-loica-step-description=""
-      data-state={status}
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.description, className)}
+        data-loica-step-description=""
+        data-state={status}
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children}
+      </span>
+    </>
   )
 }

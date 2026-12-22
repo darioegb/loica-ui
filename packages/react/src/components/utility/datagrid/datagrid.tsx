@@ -39,6 +39,7 @@ import type { DataGridColumn, DataGridLabels, DataGridVariant } from './datagrid
 import { useEndReached, useViewport } from './datagrid-viewport'
 import type { TableSort } from '../table/table-state'
 import { nextSort, sortRows } from '../table/table-state'
+import { Styles } from '../../../overlay/styles'
 
 export interface DataGridOwnProps<Row> {
   /**
@@ -419,101 +420,104 @@ export function DataGrid<Row>({
   } as CSSProperties
 
   return (
-    // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- the cells are the tab stops of the grid
-    <div
-      aria-colcount={colCount}
-      aria-multiselectable={selectable ? true : undefined}
-      aria-rowcount={onEndReached ? -1 : sorted.length + 1}
-      className={joinClasses(
-        isStyled && styles.datagrid,
-        isStyled && styles[size],
-        isStyled && styles[variant],
-        className,
-      )}
-      data-loica-datagrid=""
-      onClick={handleClick}
-      onFocus={handleFocus}
-      onKeyDown={handleKeyDown}
-      onScroll={handleScroll}
-      ref={setRef}
-      role="grid"
-      style={gridStyle}
-      {...rest}
-    >
-      <div data-loica-datagrid-header="" role="rowgroup">
-        <div aria-rowindex={1} data-loica-datagrid-row="" role="row">
-          {selectable ? (
-            <DataGridSelectHead
-              active={activeRow === HEADER_ROW && activeCol === 0}
-              allSelected={allSelected}
-              indeterminate={selectedCount > 0 && !allSelected}
-              labels={labels}
-              lastStart={lastStart}
-              onToggleAll={toggleAll}
-              size={size}
-            />
-          ) : null}
-          {ordered.map((column, position) => {
-            const col = position + lead
-            return (
-              <DataGridColumnHead
-                active={activeRow === HEADER_ROW && activeCol === col}
-                col={col}
-                column={column}
-                edge={col === lastStart || col === firstEnd}
-                key={column.id}
-                labels={labels}
-                onResizeEnd={endResize}
-                onResizeMove={moveResize}
-                onResizeStart={startResize}
-                resizable={isResizable(column)}
-                sort={sort}
-              />
-            )
-          })}
-        </div>
-      </div>
+    <>
+      <Styles of={styles} />
+      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus -- the cells are the tab stops of the grid */}
       <div
-        data-loica-datagrid-body=""
-        role="rowgroup"
-        style={{ height: sorted.length > 0 ? sorted.length * rowHeight : undefined }}
+        aria-colcount={colCount}
+        aria-multiselectable={selectable ? true : undefined}
+        aria-rowcount={onEndReached ? -1 : sorted.length + 1}
+        className={joinClasses(
+          isStyled && styles.datagrid,
+          isStyled && styles[size],
+          isStyled && styles[variant],
+          className,
+        )}
+        data-loica-datagrid=""
+        onClick={handleClick}
+        onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
+        onScroll={handleScroll}
+        ref={setRef}
+        role="grid"
+        style={gridStyle}
+        {...rest}
       >
-        {sorted.length === 0 ? (
-          <div aria-rowindex={2} role="row">
-            <div
-              aria-colindex={1}
-              aria-colspan={colCount}
-              data-loica-datagrid-empty=""
-              role="gridcell"
-            >
-              {empty}
-            </div>
-          </div>
-        ) : (
-          indexes.map((index) => {
-            const row = sorted[index]
-            const id = getRowId(row)
-            return (
-              <DataGridRow
-                activeCol={index === activeRow ? activeCol : -1}
-                columns={ordered}
-                firstEnd={firstEnd}
-                id={id}
-                index={index}
-                key={id}
+        <div data-loica-datagrid-header="" role="rowgroup">
+          <div aria-rowindex={1} data-loica-datagrid-row="" role="row">
+            {selectable ? (
+              <DataGridSelectHead
+                active={activeRow === HEADER_ROW && activeCol === 0}
+                allSelected={allSelected}
+                indeterminate={selectedCount > 0 && !allSelected}
                 labels={labels}
                 lastStart={lastStart}
-                onToggle={toggleRow}
-                row={row}
-                rowHeight={rowHeight}
-                selectable={selectable}
-                selected={selectedSet.has(id)}
+                onToggleAll={toggleAll}
                 size={size}
               />
-            )
-          })
-        )}
+            ) : null}
+            {ordered.map((column, position) => {
+              const col = position + lead
+              return (
+                <DataGridColumnHead
+                  active={activeRow === HEADER_ROW && activeCol === col}
+                  col={col}
+                  column={column}
+                  edge={col === lastStart || col === firstEnd}
+                  key={column.id}
+                  labels={labels}
+                  onResizeEnd={endResize}
+                  onResizeMove={moveResize}
+                  onResizeStart={startResize}
+                  resizable={isResizable(column)}
+                  sort={sort}
+                />
+              )
+            })}
+          </div>
+        </div>
+        <div
+          data-loica-datagrid-body=""
+          role="rowgroup"
+          style={{ height: sorted.length > 0 ? sorted.length * rowHeight : undefined }}
+        >
+          {sorted.length === 0 ? (
+            <div aria-rowindex={2} role="row">
+              <div
+                aria-colindex={1}
+                aria-colspan={colCount}
+                data-loica-datagrid-empty=""
+                role="gridcell"
+              >
+                {empty}
+              </div>
+            </div>
+          ) : (
+            indexes.map((index) => {
+              const row = sorted[index]
+              const id = getRowId(row)
+              return (
+                <DataGridRow
+                  activeCol={index === activeRow ? activeCol : -1}
+                  columns={ordered}
+                  firstEnd={firstEnd}
+                  id={id}
+                  index={index}
+                  key={id}
+                  labels={labels}
+                  lastStart={lastStart}
+                  onToggle={toggleRow}
+                  row={row}
+                  rowHeight={rowHeight}
+                  selectable={selectable}
+                  selected={selectedSet.has(id)}
+                  size={size}
+                />
+              )
+            })
+          )}
+        </div>
       </div>
-    </div>
+    </>
   )
 }

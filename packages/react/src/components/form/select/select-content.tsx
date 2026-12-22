@@ -16,6 +16,7 @@ import { hasPart } from '../../../overlay/has-part'
 import { SelectSearch } from './select-search'
 import { SelectSearchInput } from './select-search-input'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const CONTENT_PARTS = [SelectEmpty, SelectList, SelectLoading, SelectSearch, SelectSearchInput]
 
@@ -74,35 +75,38 @@ export function SelectContent({
   const composed = hasPart(children, CONTENT_PARTS)
 
   return (
-    <Portal>
-      <SelectContentContext.Provider value={contentContext}>
-        <div
-          className={joinClasses(isStyled && styles.panel, className)}
-          data-placement={position.placement}
-          data-loica-select-content=""
-          hidden={!open}
-          ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
-          style={{
-            ...position.style,
-            minWidth: width,
-            opacity: position.isPositioned ? undefined : 0,
-            ...style,
-          }}
-        >
-          {composed ? (
-            children
-          ) : (
-            <>
-              <SelectSearch>
-                <SelectSearchInput />
-              </SelectSearch>
-              <SelectLoading />
-              <SelectList>{children}</SelectList>
-              <SelectEmpty />
-            </>
-          )}
-        </div>
-      </SelectContentContext.Provider>
-    </Portal>
+    <>
+      <Styles of={styles} />
+      <Portal>
+        <SelectContentContext.Provider value={contentContext}>
+          <div
+            className={joinClasses(isStyled && styles.panel, className)}
+            data-placement={position.placement}
+            data-loica-select-content=""
+            hidden={!open}
+            ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
+            style={{
+              ...position.style,
+              minWidth: width,
+              opacity: position.isPositioned ? undefined : 0,
+              ...style,
+            }}
+          >
+            {composed ? (
+              children
+            ) : (
+              <>
+                <SelectSearch>
+                  <SelectSearchInput />
+                </SelectSearch>
+                <SelectLoading />
+                <SelectList>{children}</SelectList>
+                <SelectEmpty />
+              </>
+            )}
+          </div>
+        </SelectContentContext.Provider>
+      </Portal>
+    </>
   )
 }

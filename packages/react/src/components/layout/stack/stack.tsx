@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Breakpoints, Spaces } from '../../../theme'
 import styles from './stack.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type StackElement =
   | 'article'
@@ -111,18 +112,21 @@ export function Stack({
 }: StackProps): ReactNode {
   const Element = as as ElementType
   return (
-    <Element
-      className={joinClasses(variant !== 'unstyled' && styles.stack, className)}
-      data-align={align}
-      data-direction={direction}
-      data-gap={gap}
-      data-justify={justify}
-      data-loica-stack=""
-      data-stack-below={stackBelow}
-      data-wrap={wrap ? '' : undefined}
-      ref={ref}
-      role={isList(as) ? 'list' : undefined}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Element
+        className={joinClasses(variant !== 'unstyled' && styles.stack, className)}
+        data-align={align}
+        data-direction={direction}
+        data-gap={gap}
+        data-justify={justify}
+        data-loica-stack=""
+        data-stack-below={stackBelow}
+        data-wrap={wrap ? '' : undefined}
+        ref={ref}
+        role={isList(as) ? 'list' : undefined}
+        {...rest}
+      />
+    </>
   )
 }

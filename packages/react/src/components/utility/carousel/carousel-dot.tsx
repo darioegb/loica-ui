@@ -7,6 +7,7 @@ import { logicalKey } from '../../../overlay/direction'
 import type { ComponentProps } from '../../../theme'
 import { CarouselDotIndexContext, getSlideId, useCarouselContext } from './carousel-context'
 import styles from './carousel.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type CarouselDotRootAttributes = Pick<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -70,26 +71,29 @@ export function CarouselDot({
   }
 
   return (
-    <button
-      aria-controls={getSlideId(baseId, position)}
-      aria-label={ariaLabel ?? labels.dot(position, count)}
-      aria-selected={active}
-      className={joinClasses(isStyled && styles.dot, className)}
-      data-active={active ? '' : undefined}
-      data-loica-carousel-dot=""
-      onClick={(event) => {
-        onClick?.(event)
-        if (!event.defaultPrevented) setIndex(position)
-      }}
-      onKeyDown={handleKeyDown}
-      ref={ref}
-      role="tab"
-      style={style}
-      tabIndex={active ? 0 : -1}
-      type="button"
-      {...rest}
-    >
-      {children}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-controls={getSlideId(baseId, position)}
+        aria-label={ariaLabel ?? labels.dot(position, count)}
+        aria-selected={active}
+        className={joinClasses(isStyled && styles.dot, className)}
+        data-active={active ? '' : undefined}
+        data-loica-carousel-dot=""
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setIndex(position)
+        }}
+        onKeyDown={handleKeyDown}
+        ref={ref}
+        role="tab"
+        style={style}
+        tabIndex={active ? 0 : -1}
+        type="button"
+        {...rest}
+      >
+        {children}
+      </button>
+    </>
   )
 }

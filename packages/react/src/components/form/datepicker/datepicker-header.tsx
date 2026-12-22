@@ -8,6 +8,7 @@ import { DatePickerIcon } from './datepicker-icons'
 import { useDatePickerPageContext } from './datepicker-page-context'
 import { useDatePickerContext } from './datepicker-context'
 import styles from './datepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PartProps = Omit<ComponentProps, 'index'>
 type ContainerAttributes = Pick<HTMLAttributes<HTMLElement>, 'children'>
@@ -41,14 +42,17 @@ export function DatePickerHeader({
   useDatePickerPageContext('DatePickerHeader')
 
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.calendarHeader, className)}
-      data-loica-datepicker-header=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? <DatePickerNav />}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.calendarHeader, className)}
+        data-loica-datepicker-header=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? <DatePickerNav />}
+      </div>
+    </>
   )
 }
 
@@ -58,26 +62,29 @@ export function DatePickerNav({ children, className, ref, style }: DatePickerNav
   useDatePickerPageContext('DatePickerNav')
 
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.monthYearSelectors, className)}
-      data-loica-datepicker-nav=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? (
-        <>
-          <DatePickerPrevious />
-          {picker === 'month' ? null : (
-            <>
-              <DatePickerMonthButton />
-              <DatePickerSeparator />
-            </>
-          )}
-          <DatePickerYearButton />
-          <DatePickerNext />
-        </>
-      )}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.monthYearSelectors, className)}
+        data-loica-datepicker-nav=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? (
+          <>
+            <DatePickerPrevious />
+            {picker === 'month' ? null : (
+              <>
+                <DatePickerMonthButton />
+                <DatePickerSeparator />
+              </>
+            )}
+            <DatePickerYearButton />
+            <DatePickerNext />
+          </>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -91,9 +98,12 @@ export function DatePickerSeparator({
   useDatePickerPageContext('DatePickerSeparator')
 
   return (
-    <strong className={className} data-loica-datepicker-separator="" ref={ref} style={style}>
-      {children ?? '/'}
-    </strong>
+    <>
+      <Styles of={styles} />
+      <strong className={className} data-loica-datepicker-separator="" ref={ref} style={style}>
+        {children ?? '/'}
+      </strong>
+    </>
   )
 }
 
@@ -116,17 +126,20 @@ export function DatePickerPrevious({
   const fallback = years ? labels.previousYears : unit
 
   return (
-    <Button
-      aria-label={ariaLabel ?? (isText(children) ? undefined : fallback)}
-      className={className}
-      data-loica-datepicker-previous=""
-      onClick={previous}
-      ref={ref}
-      style={style}
-      variant={variant === 'unstyled' ? 'unstyled' : 'icon'}
-    >
-      {children ?? <DatePickerIcon name={years ? 'previousYears' : 'previous'} />}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        aria-label={ariaLabel ?? (isText(children) ? undefined : fallback)}
+        className={className}
+        data-loica-datepicker-previous=""
+        onClick={previous}
+        ref={ref}
+        style={style}
+        variant={variant === 'unstyled' ? 'unstyled' : 'icon'}
+      >
+        {children ?? <DatePickerIcon name={years ? 'previousYears' : 'previous'} />}
+      </Button>
+    </>
   )
 }
 
@@ -149,17 +162,20 @@ export function DatePickerNext({
   const fallback = years ? labels.nextYears : unit
 
   return (
-    <Button
-      aria-label={ariaLabel ?? (isText(children) ? undefined : fallback)}
-      className={className}
-      data-loica-datepicker-next=""
-      onClick={next}
-      ref={ref}
-      style={style}
-      variant={variant === 'unstyled' ? 'unstyled' : 'icon'}
-    >
-      {children ?? <DatePickerIcon name={years ? 'nextYears' : 'next'} />}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        aria-label={ariaLabel ?? (isText(children) ? undefined : fallback)}
+        className={className}
+        data-loica-datepicker-next=""
+        onClick={next}
+        ref={ref}
+        style={style}
+        variant={variant === 'unstyled' ? 'unstyled' : 'icon'}
+      >
+        {children ?? <DatePickerIcon name={years ? 'nextYears' : 'next'} />}
+      </Button>
+    </>
   )
 }
 
@@ -175,21 +191,24 @@ export function DatePickerMonthButton({
   const { monthLabel, toggleView, view } = useDatePickerPageContext('DatePickerMonthButton')
 
   return (
-    <button
-      aria-expanded={view === 'month'}
-      aria-label={ariaLabel}
-      className={joinClasses(variant !== 'unstyled' && styles.monthSelector, className)}
-      data-active={view === 'month' ? '' : undefined}
-      data-loica-datepicker-month-button=""
-      onClick={() => {
-        toggleView('month')
-      }}
-      ref={ref}
-      style={style}
-      type="button"
-    >
-      {children ?? monthLabel}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-expanded={view === 'month'}
+        aria-label={ariaLabel}
+        className={joinClasses(variant !== 'unstyled' && styles.monthSelector, className)}
+        data-active={view === 'month' ? '' : undefined}
+        data-loica-datepicker-month-button=""
+        onClick={() => {
+          toggleView('month')
+        }}
+        ref={ref}
+        style={style}
+        type="button"
+      >
+        {children ?? monthLabel}
+      </button>
+    </>
   )
 }
 
@@ -205,20 +224,23 @@ export function DatePickerYearButton({
   const { toggleView, view, year } = useDatePickerPageContext('DatePickerYearButton')
 
   return (
-    <button
-      aria-expanded={view === 'year'}
-      aria-label={ariaLabel}
-      className={joinClasses(variant !== 'unstyled' && styles.yearSelector, className)}
-      data-active={view === 'year' ? '' : undefined}
-      data-loica-datepicker-year-button=""
-      onClick={() => {
-        toggleView('year')
-      }}
-      ref={ref}
-      style={style}
-      type="button"
-    >
-      {children ?? year}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-expanded={view === 'year'}
+        aria-label={ariaLabel}
+        className={joinClasses(variant !== 'unstyled' && styles.yearSelector, className)}
+        data-active={view === 'year' ? '' : undefined}
+        data-loica-datepicker-year-button=""
+        onClick={() => {
+          toggleView('year')
+        }}
+        ref={ref}
+        style={style}
+        type="button"
+      >
+        {children ?? year}
+      </button>
+    </>
   )
 }

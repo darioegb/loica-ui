@@ -13,6 +13,7 @@ import {
 import { useDatePickerContext } from './datepicker-context'
 import { useDatePickerPageContext } from './datepicker-page-context'
 import styles from './datepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PartProps = Omit<ComponentProps, 'index'>
 
@@ -69,26 +70,29 @@ export function DatePickerMonthOption({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <button
-      aria-pressed={month.selected}
-      className={joinClasses(
-        isStyled && month.selected && styles.selected,
-        isStyled && styles.month,
-        className,
-      )}
-      data-loica-datepicker-month-option=""
-      data-selected={month.selected ? '' : undefined}
-      disabled={month.disabled}
-      onClick={() => {
-        selectMonth(month.index)
-      }}
-      onKeyDown={moveBetweenOptions}
-      ref={ref}
-      style={style}
-      type="button"
-    >
-      {children ?? month.label}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-pressed={month.selected}
+        className={joinClasses(
+          isStyled && month.selected && styles.selected,
+          isStyled && styles.month,
+          className,
+        )}
+        data-loica-datepicker-month-option=""
+        data-selected={month.selected ? '' : undefined}
+        disabled={month.disabled}
+        onClick={() => {
+          selectMonth(month.index)
+        }}
+        onKeyDown={moveBetweenOptions}
+        ref={ref}
+        style={style}
+        type="button"
+      >
+        {children ?? month.label}
+      </button>
+    </>
   )
 }
 
@@ -102,16 +106,19 @@ export function DatePickerMonths({
   const { variant } = useDatePickerContext('DatePickerMonths')
   const { monthOptions } = useDatePickerPageContext('DatePickerMonths')
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.monthSelectorGrid, className)}
-      data-loica-datepicker-months=""
-      ref={ref}
-      style={style}
-    >
-      {renderItems(monthOptions, children, (month) => (
-        <DatePickerMonthOption key={month.label} month={month} />
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.monthSelectorGrid, className)}
+        data-loica-datepicker-months=""
+        ref={ref}
+        style={style}
+      >
+        {renderItems(monthOptions, children, (month) => (
+          <DatePickerMonthOption key={month.label} month={month} />
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -128,26 +135,29 @@ export function DatePickerYearOption({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <button
-      aria-pressed={year.selected}
-      className={joinClasses(
-        isStyled && year.selected && styles.selected,
-        isStyled && styles.year,
-        className,
-      )}
-      data-loica-datepicker-year-option=""
-      data-selected={year.selected ? '' : undefined}
-      disabled={year.disabled}
-      onClick={() => {
-        selectYear(year.value)
-      }}
-      onKeyDown={moveBetweenOptions}
-      ref={ref}
-      style={style}
-      type="button"
-    >
-      {children ?? year.value}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-pressed={year.selected}
+        className={joinClasses(
+          isStyled && year.selected && styles.selected,
+          isStyled && styles.year,
+          className,
+        )}
+        data-loica-datepicker-year-option=""
+        data-selected={year.selected ? '' : undefined}
+        disabled={year.disabled}
+        onClick={() => {
+          selectYear(year.value)
+        }}
+        onKeyDown={moveBetweenOptions}
+        ref={ref}
+        style={style}
+        type="button"
+      >
+        {children ?? year.value}
+      </button>
+    </>
   )
 }
 
@@ -161,15 +171,18 @@ export function DatePickerYears({
   const { variant } = useDatePickerContext('DatePickerYears')
   const { yearOptions } = useDatePickerPageContext('DatePickerYears')
   return (
-    <div
-      className={joinClasses(variant !== 'unstyled' && styles.yearSelectorGrid, className)}
-      data-loica-datepicker-years=""
-      ref={ref}
-      style={style}
-    >
-      {renderItems(yearOptions, children, (year) => (
-        <DatePickerYearOption key={year.value} year={year} />
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.yearSelectorGrid, className)}
+        data-loica-datepicker-years=""
+        ref={ref}
+        style={style}
+      >
+        {renderItems(yearOptions, children, (year) => (
+          <DatePickerYearOption key={year.value} year={year} />
+        ))}
+      </div>
+    </>
   )
 }

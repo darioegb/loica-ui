@@ -10,6 +10,7 @@ import {
   useAccordionItemContext,
 } from './accordion-context'
 import styles from './accordion.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface AccordionHeadingOwnProps {
   /**
@@ -44,20 +45,23 @@ export function AccordionHeading({
   const item = useAccordionItemContext('AccordionHeading')
 
   return (
-    <AccordionHeadingContext.Provider value>
-      {createElement(
-        `h${level}`,
-        {
-          className: joinClasses(isStyled && styles.heading, className),
-          'data-disabled': item.disabled ? '' : undefined,
-          'data-open': item.open ? '' : undefined,
-          'data-loica-accordion-heading': '',
-          ref,
-          style,
-          ...rest,
-        },
-        children,
-      )}
-    </AccordionHeadingContext.Provider>
+    <>
+      <Styles of={styles} />
+      <AccordionHeadingContext.Provider value>
+        {createElement(
+          `h${level}`,
+          {
+            className: joinClasses(isStyled && styles.heading, className),
+            'data-disabled': item.disabled ? '' : undefined,
+            'data-open': item.open ? '' : undefined,
+            'data-loica-accordion-heading': '',
+            ref,
+            style,
+            ...rest,
+          },
+          children,
+        )}
+      </AccordionHeadingContext.Provider>
+    </>
   )
 }

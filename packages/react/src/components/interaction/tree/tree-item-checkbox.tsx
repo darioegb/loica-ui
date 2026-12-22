@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import type { TreeCheckState } from './tree-checks'
 import { useTreeContext, useTreeItemContext } from './tree-context'
 import styles from './tree.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type TreeItemCheckboxRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -36,18 +37,27 @@ export function TreeItemCheckbox({
 }: TreeItemCheckboxProps): ReactNode {
   const { isStyled, selection } = useTreeContext('TreeItemCheckbox')
   const { checked } = useTreeItemContext('TreeItemCheckbox')
-  if (selection !== 'checkbox') return null
+  if (selection !== 'checkbox')
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.checkbox, className)}
-      data-loica-tree-item-checkbox=""
-      data-state={checkboxState(checked)}
-      ref={ref}
-      style={style}
-    >
-      {children ?? checkboxIcon(checked)}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.checkbox, className)}
+        data-loica-tree-item-checkbox=""
+        data-state={checkboxState(checked)}
+        ref={ref}
+        style={style}
+      >
+        {children ?? checkboxIcon(checked)}
+      </span>
+    </>
   )
 }

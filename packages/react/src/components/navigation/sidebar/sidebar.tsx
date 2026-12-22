@@ -18,6 +18,7 @@ import {
   useSidebarContext,
 } from './sidebar-context'
 import styles from './sidebar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface SidebarOwnProps {
   /**
@@ -120,28 +121,31 @@ export function Sidebar({
     : {}
 
   return (
-    <SidebarStyleContext.Provider value={styleContext}>
-      {backdrops.length > 0 ? backdrops : <SidebarBackdrop />}
-      <div
-        className={joinClasses(
-          isStyled && styles.sidebar,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-breakpoint={breakpoint}
-        data-collapsed={collapsed ? '' : undefined}
-        data-open={open ? '' : undefined}
-        data-loica-sidebar=""
-        data-side={side}
-        id={panelId}
-        ref={panelRef}
-        style={sidebarColorVars(colorScheme, style)}
-        {...modalProps}
-        {...rest}
-      >
-        {content}
-      </div>
-    </SidebarStyleContext.Provider>
+    <>
+      <Styles of={styles} />
+      <SidebarStyleContext.Provider value={styleContext}>
+        {backdrops.length > 0 ? backdrops : <SidebarBackdrop />}
+        <div
+          className={joinClasses(
+            isStyled && styles.sidebar,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            className,
+          )}
+          data-breakpoint={breakpoint}
+          data-collapsed={collapsed ? '' : undefined}
+          data-open={open ? '' : undefined}
+          data-loica-sidebar=""
+          data-side={side}
+          id={panelId}
+          ref={panelRef}
+          style={sidebarColorVars(colorScheme, style)}
+          {...modalProps}
+          {...rest}
+        >
+          {content}
+        </div>
+      </SidebarStyleContext.Provider>
+    </>
   )
 }

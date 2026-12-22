@@ -11,6 +11,7 @@ import {
   useStepperContext,
 } from './stepper-context'
 import styles from './stepper.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type StepRootAttributes = Pick<
   HTMLAttributes<HTMLLIElement>,
@@ -35,18 +36,21 @@ export function Step({ children, className, ref, style, ...rest }: StepProps): R
   const context = useMemo(() => ({ index, status }), [index, status])
 
   return (
-    <StepContext.Provider value={context}>
-      <li
-        aria-current={status === 'current' ? 'step' : undefined}
-        className={joinClasses(isStyled && styles.step, className)}
-        data-loica-step=""
-        data-state={status}
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </li>
-    </StepContext.Provider>
+    <>
+      <Styles of={styles} />
+      <StepContext.Provider value={context}>
+        <li
+          aria-current={status === 'current' ? 'step' : undefined}
+          className={joinClasses(isStyled && styles.step, className)}
+          data-loica-step=""
+          data-state={status}
+          ref={ref}
+          style={style}
+          {...rest}
+        >
+          {children}
+        </li>
+      </StepContext.Provider>
+    </>
   )
 }

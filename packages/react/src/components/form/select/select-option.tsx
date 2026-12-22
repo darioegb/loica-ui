@@ -14,6 +14,7 @@ import { SelectOptionText } from './select-option-text'
 import { matchesQuery } from './select-match'
 import { hasPart } from '../../../overlay/has-part'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const OPTION_PARTS = [
   SelectOptionBody,
@@ -138,40 +139,43 @@ export function SelectOption({
   }
 
   return (
-    <SelectOptionContext.Provider value={optionContext}>
-      <div
-        aria-disabled={disabled || undefined}
-        aria-labelledby={described ? `${textId} ${descriptionId}` : undefined}
-        aria-selected={selected}
-        className={joinClasses(isStyled && styles.option, className)}
-        data-active={context.activeId === id ? '' : undefined}
-        data-label={resolved}
-        data-loica-select-option=""
-        data-value={value}
-        hidden={!matches}
-        id={id}
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        onMouseDown={(event) => event.preventDefault()}
-        onPointerMove={handlePointerMove}
-        ref={ref}
-        role="option"
-        style={style}
-        tabIndex={-1}
-      >
-        {hasPart(children, OPTION_PARTS) ? (
-          children
-        ) : (
-          <>
-            <SelectOptionIcon />
-            <SelectOptionBody>
-              <SelectOptionText>{children ?? label}</SelectOptionText>
-              <SelectOptionDescription />
-            </SelectOptionBody>
-            <SelectOptionCheck />
-          </>
-        )}
-      </div>
-    </SelectOptionContext.Provider>
+    <>
+      <Styles of={styles} />
+      <SelectOptionContext.Provider value={optionContext}>
+        <div
+          aria-disabled={disabled || undefined}
+          aria-labelledby={described ? `${textId} ${descriptionId}` : undefined}
+          aria-selected={selected}
+          className={joinClasses(isStyled && styles.option, className)}
+          data-active={context.activeId === id ? '' : undefined}
+          data-label={resolved}
+          data-loica-select-option=""
+          data-value={value}
+          hidden={!matches}
+          id={id}
+          onClick={handleClick}
+          onKeyDown={handleKeyDown}
+          onMouseDown={(event) => event.preventDefault()}
+          onPointerMove={handlePointerMove}
+          ref={ref}
+          role="option"
+          style={style}
+          tabIndex={-1}
+        >
+          {hasPart(children, OPTION_PARTS) ? (
+            children
+          ) : (
+            <>
+              <SelectOptionIcon />
+              <SelectOptionBody>
+                <SelectOptionText>{children ?? label}</SelectOptionText>
+                <SelectOptionDescription />
+              </SelectOptionBody>
+              <SelectOptionCheck />
+            </>
+          )}
+        </div>
+      </SelectOptionContext.Provider>
+    </>
   )
 }

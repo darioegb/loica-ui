@@ -8,6 +8,7 @@ import { FileUploadIcon } from './fileupload-icon'
 import { FileUploadInput } from './fileupload-input'
 import { FileUploadPrompt } from './fileupload-prompt'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type FileUploadDropzoneRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -45,26 +46,29 @@ export function FileUploadDropzone({
   }
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.dropzone, className)}
-      data-disabled={disabled ? '' : undefined}
-      data-dragging={dragging ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
-      data-loica-fileupload-dropzone=""
-      onDragEnter={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-      ref={ref}
-      style={style}
-    >
-      {children ?? (
-        <>
-          <FileUploadInput />
-          <FileUploadIcon />
-          <FileUploadPrompt />
-        </>
-      )}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.dropzone, className)}
+        data-disabled={disabled ? '' : undefined}
+        data-dragging={dragging ? '' : undefined}
+        data-invalid={invalid ? '' : undefined}
+        data-loica-fileupload-dropzone=""
+        onDragEnter={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        ref={ref}
+        style={style}
+      >
+        {children ?? (
+          <>
+            <FileUploadInput />
+            <FileUploadIcon />
+            <FileUploadPrompt />
+          </>
+        )}
+      </div>
+    </>
   )
 }

@@ -18,6 +18,7 @@ import { FileUploadIcon } from './fileupload-icon'
 import { FileUploadPrompt } from './fileupload-prompt'
 import { useFileUploadState } from './use-fileupload-state'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type FileUploadVariant = 'bordered' | 'filled' | 'outline' | 'unstyled'
 
@@ -243,34 +244,37 @@ export function FileUpload({
   )
 
   return (
-    <FileUploadContext.Provider value={context}>
-      <div
-        className={joinClasses(
-          isStyled && styles.fileupload,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          isStyled && invalid && styles.invalid,
-          className,
-        )}
-        data-disabled={disabled ? '' : undefined}
-        data-dragging={dragging ? '' : undefined}
-        data-loica-fileupload=""
-        style={fileUploadColorVars(colorScheme, style)}
-      >
-        {hasPart(children, FILE_UPLOAD_PARTS) ? (
-          children
-        ) : (
-          <>
-            <FileUploadDropzone>
-              <FileUploadInput />
-              <FileUploadIcon />
-              <FileUploadPrompt>{children}</FileUploadPrompt>
-            </FileUploadDropzone>
-            <FileUploadList />
-            <FileUploadErrors />
-          </>
-        )}
-      </div>
-    </FileUploadContext.Provider>
+    <>
+      <Styles of={styles} />
+      <FileUploadContext.Provider value={context}>
+        <div
+          className={joinClasses(
+            isStyled && styles.fileupload,
+            isStyled && styles[variant],
+            isStyled && styles[size],
+            isStyled && invalid && styles.invalid,
+            className,
+          )}
+          data-disabled={disabled ? '' : undefined}
+          data-dragging={dragging ? '' : undefined}
+          data-loica-fileupload=""
+          style={fileUploadColorVars(colorScheme, style)}
+        >
+          {hasPart(children, FILE_UPLOAD_PARTS) ? (
+            children
+          ) : (
+            <>
+              <FileUploadDropzone>
+                <FileUploadInput />
+                <FileUploadIcon />
+                <FileUploadPrompt>{children}</FileUploadPrompt>
+              </FileUploadDropzone>
+              <FileUploadList />
+              <FileUploadErrors />
+            </>
+          )}
+        </div>
+      </FileUploadContext.Provider>
+    </>
   )
 }

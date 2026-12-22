@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import { matchesQuery } from './select-match'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectEmptyRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -24,14 +25,17 @@ export function SelectEmpty({ children, className, ref, style }: SelectEmptyProp
   const isEmpty = Boolean(query) && !hasMatches && !loading
 
   return (
-    <div
-      className={joinClasses(isStyled && isEmpty && styles.empty, className)}
-      data-loica-select-empty=""
-      ref={ref}
-      role="status"
-      style={style}
-    >
-      {isEmpty ? (children ?? labels.empty) : null}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && isEmpty && styles.empty, className)}
+        data-loica-select-empty=""
+        ref={ref}
+        role="status"
+        style={style}
+      >
+        {isEmpty ? (children ?? labels.empty) : null}
+      </div>
+    </>
   )
 }

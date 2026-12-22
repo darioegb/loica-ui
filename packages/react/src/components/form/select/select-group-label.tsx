@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import { useSelectGroupContext } from './select-group-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectGroupLabelRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -24,14 +25,17 @@ export function SelectGroupLabel({
   const { labelId } = useSelectGroupContext('SelectGroupLabel')
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.groupLabel, className)}
-      data-loica-select-group-label=""
-      id={labelId}
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.groupLabel, className)}
+        data-loica-select-group-label=""
+        id={labelId}
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </div>
+    </>
   )
 }

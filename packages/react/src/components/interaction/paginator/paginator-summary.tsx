@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { usePaginatorContext } from './paginator-context'
 import styles from './paginator.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PaginatorSummaryRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children' | 'id'>
 
@@ -29,14 +30,17 @@ export function PaginatorSummary({
   const to = Math.min(current * pageSize, total)
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.summary, className)}
-      data-loica-paginator-summary=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children ?? labels.summary(from, to, total)}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.summary, className)}
+        data-loica-paginator-summary=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children ?? labels.summary(from, to, total)}
+      </span>
+    </>
   )
 }

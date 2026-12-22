@@ -9,6 +9,7 @@ import { TreeItemCheckbox } from './tree-item-checkbox'
 import { TreeItemChevron } from './tree-item-chevron'
 import { TreeItemIcon } from './tree-item-icon'
 import styles from './tree.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface TreeItemLabelOwnProps {
   /** Icon shown before the text. It has no effect when the label is composed with parts. */
@@ -41,24 +42,27 @@ export function TreeItemLabel({
   const item = useTreeItemContext('TreeItemLabel')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.label, className)}
-      data-loica-tree-item-label=""
-      id={item.labelId}
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {hasPart(children, LABEL_PARTS) ? (
-        children
-      ) : (
-        <>
-          <TreeItemChevron />
-          <TreeItemCheckbox />
-          {icon ? <TreeItemIcon>{icon}</TreeItemIcon> : null}
-          {children}
-        </>
-      )}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.label, className)}
+        data-loica-tree-item-label=""
+        id={item.labelId}
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {hasPart(children, LABEL_PARTS) ? (
+          children
+        ) : (
+          <>
+            <TreeItemChevron />
+            <TreeItemCheckbox />
+            {icon ? <TreeItemIcon>{icon}</TreeItemIcon> : null}
+            {children}
+          </>
+        )}
+      </span>
+    </>
   )
 }

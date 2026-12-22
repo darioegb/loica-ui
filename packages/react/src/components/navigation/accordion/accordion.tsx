@@ -8,6 +8,7 @@ import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { AccordionContext, type AccordionVariant } from './accordion-context'
 import styles from './accordion.module.css'
+import { Styles } from '../../../overlay/styles'
 
 interface AccordionBaseProps {
   /**
@@ -147,16 +148,19 @@ export function Accordion({
   )
 
   return (
-    <AccordionContext.Provider value={context}>
-      <div
-        className={classes}
-        data-loica-accordion=""
-        ref={ref}
-        style={accordionColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {children}
-      </div>
-    </AccordionContext.Provider>
+    <>
+      <Styles of={styles} />
+      <AccordionContext.Provider value={context}>
+        <div
+          className={classes}
+          data-loica-accordion=""
+          ref={ref}
+          style={accordionColorVars(colorScheme, style)}
+          {...rest}
+        >
+          {children}
+        </div>
+      </AccordionContext.Provider>
+    </>
   )
 }

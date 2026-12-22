@@ -5,6 +5,7 @@ import { MinusIcon, PlusIcon } from '../../../overlay/icons'
 import styles from './numberinput.module.css'
 import { useHoldRepeat } from './use-hold-repeat'
 import type { NumberInputState } from './use-number-input'
+import { Styles } from '../../../overlay/styles'
 
 interface NumberInputStepperProps {
   direction: 1 | -1
@@ -31,18 +32,21 @@ export function NumberInputStepper({
   }, !isDisabled)
 
   return (
-    <button
-      aria-label={label}
-      className={isStyled ? styles.stepper : undefined}
-      data-disabled={isDisabled ? '' : undefined}
-      data-loica-numberinput-stepper={direction === 1 ? 'increment' : 'decrement'}
-      disabled={isDisabled}
-      onMouseDown={(event) => event.preventDefault()}
-      tabIndex={-1}
-      type="button"
-      {...hold}
-    >
-      {direction === 1 ? <PlusIcon /> : <MinusIcon />}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-label={label}
+        className={isStyled ? styles.stepper : undefined}
+        data-disabled={isDisabled ? '' : undefined}
+        data-loica-numberinput-stepper={direction === 1 ? 'increment' : 'decrement'}
+        disabled={isDisabled}
+        onMouseDown={(event) => event.preventDefault()}
+        tabIndex={-1}
+        type="button"
+        {...hold}
+      >
+        {direction === 1 ? <PlusIcon /> : <MinusIcon />}
+      </button>
+    </>
   )
 }

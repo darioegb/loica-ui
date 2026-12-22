@@ -7,6 +7,7 @@ import { ModalBackdrop } from '../modal'
 import { useModalContext } from '../modal/modal-context'
 import { useDrawerContext } from './drawer-context'
 import styles from './drawer.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type DrawerBackdropRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -24,15 +25,18 @@ export function DrawerBackdrop({ className, ref, ...rest }: DrawerBackdropProps)
   const { isStyled } = useModalContext('DrawerBackdrop')
 
   return (
-    <ModalBackdrop
-      {...rest}
-      className={joinClasses(
-        isStyled && styles.backdrop,
-        isStyled && styles[`${side}Backdrop`],
-        className,
-      )}
-      data-side={side}
-      ref={ref}
-    />
+    <>
+      <Styles of={styles} />
+      <ModalBackdrop
+        {...rest}
+        className={joinClasses(
+          isStyled && styles.backdrop,
+          isStyled && styles[`${side}Backdrop`],
+          className,
+        )}
+        data-side={side}
+        ref={ref}
+      />
+    </>
   )
 }

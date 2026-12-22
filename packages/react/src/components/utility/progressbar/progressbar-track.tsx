@@ -9,6 +9,7 @@ import { useProgressBarContext } from './progressbar-context'
 import type { ProgressBarTrackAttributes } from './progressbar-context'
 import { ProgressBarIndicator } from './progressbar-indicator'
 import styles from './progressbar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ProgressBarTrackRootAttributes = ProgressBarTrackAttributes &
   Pick<HTMLAttributes<HTMLDivElement>, 'children'>
@@ -33,26 +34,29 @@ export function ProgressBarTrack({
   const setRef = useMemo(() => mergeRefs(context.trackRef, ref), [context.trackRef, ref])
 
   return (
-    <div
-      {...trackProps}
-      {...own}
-      aria-valuemax={total}
-      aria-valuemin={0}
-      aria-valuenow={indeterminate ? undefined : current}
-      aria-valuetext={indeterminate ? undefined : valueText}
-      className={joinClasses(
-        isStyled && styles.progressbar,
-        isStyled && styles[size],
-        isStyled && styles[shape],
-        className,
-      )}
-      data-indeterminate={indeterminate ? '' : undefined}
-      data-loica-progressbar-track=""
-      ref={setRef}
-      role="progressbar"
-      style={style}
-    >
-      {children ?? <ProgressBarIndicator />}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        {...trackProps}
+        {...own}
+        aria-valuemax={total}
+        aria-valuemin={0}
+        aria-valuenow={indeterminate ? undefined : current}
+        aria-valuetext={indeterminate ? undefined : valueText}
+        className={joinClasses(
+          isStyled && styles.progressbar,
+          isStyled && styles[size],
+          isStyled && styles[shape],
+          className,
+        )}
+        data-indeterminate={indeterminate ? '' : undefined}
+        data-loica-progressbar-track=""
+        ref={setRef}
+        role="progressbar"
+        style={style}
+      >
+        {children ?? <ProgressBarIndicator />}
+      </div>
+    </>
   )
 }

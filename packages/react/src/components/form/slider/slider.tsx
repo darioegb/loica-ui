@@ -18,6 +18,7 @@ import {
 } from './slider-types'
 import styles from './slider.module.css'
 import { useTrackPress } from './use-track-press'
+import { Styles } from '../../../overlay/styles'
 
 export type { SliderLabels, SliderMark }
 
@@ -301,39 +302,42 @@ export function Slider({
     : {}
 
   return (
-    <Root
-      {...rest}
-      {...rootProps}
-      className={sliderClasses({
-        className,
-        disabled,
-        isInvalid,
-        isStyled,
-        orientation,
-        size,
-        variant,
-      })}
-      data-disabled={disabled ? '' : undefined}
-      data-orientation={orientation}
-      data-loica-slider=""
-      data-range={isRange ? '' : undefined}
-      data-required={required ? '' : undefined}
-      {...track}
-      style={rootStyle}
-    >
-      <div className={isStyled ? styles.body : undefined} data-loica-slider-body="">
-        {isStyled ? (
-          <>
-            <span className={styles.track} data-loica-slider-track="">
-              <span className={styles.range} data-loica-slider-range="" />
-            </span>
-            <SliderMarks state={state} />
-          </>
-        ) : null}
-        {values.map((_, index) => (
-          <SliderThumb index={index} key={index === 0 ? 'start' : 'end'} state={state} />
-        ))}
-      </div>
-    </Root>
+    <>
+      <Styles of={styles} />
+      <Root
+        {...rest}
+        {...rootProps}
+        className={sliderClasses({
+          className,
+          disabled,
+          isInvalid,
+          isStyled,
+          orientation,
+          size,
+          variant,
+        })}
+        data-disabled={disabled ? '' : undefined}
+        data-orientation={orientation}
+        data-loica-slider=""
+        data-range={isRange ? '' : undefined}
+        data-required={required ? '' : undefined}
+        {...track}
+        style={rootStyle}
+      >
+        <div className={isStyled ? styles.body : undefined} data-loica-slider-body="">
+          {isStyled ? (
+            <>
+              <span className={styles.track} data-loica-slider-track="">
+                <span className={styles.range} data-loica-slider-range="" />
+              </span>
+              <SliderMarks state={state} />
+            </>
+          ) : null}
+          {values.map((_, index) => (
+            <SliderThumb index={index} key={index === 0 ? 'start' : 'end'} state={state} />
+          ))}
+        </div>
+      </Root>
+    </>
   )
 }

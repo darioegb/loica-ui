@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSidebarStyle } from './sidebar-context'
 import styles from './sidebar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type SidebarItemLabelProps = Omit<ComponentProps, 'index'> &
   Pick<HTMLAttributes<HTMLSpanElement>, 'children'> &
@@ -22,13 +23,16 @@ export function SidebarItemLabel({
   const { isStyled } = useSidebarStyle('SidebarItemLabel')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.label, className)}
-      data-loica-sidebar-item-label=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.label, className)}
+        data-loica-sidebar-item-label=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }

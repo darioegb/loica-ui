@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectOptionBodyRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -22,13 +23,16 @@ export function SelectOptionBody({
   const { isStyled } = useSelectContext('SelectOptionBody')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.optionBody, className)}
-      data-loica-select-option-body=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.optionBody, className)}
+        data-loica-select-option-body=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </span>
+    </>
   )
 }

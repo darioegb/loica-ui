@@ -9,6 +9,7 @@ import { visuallyHidden } from '../../../overlay/visually-hidden'
 import type { ColorScheme, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import styles from './link.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type LinkVariant = 'hover' | 'underline' | 'unstyled'
 
@@ -108,29 +109,32 @@ export function Link({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <Anchor
-      {...rest}
-      aria-disabled={disabled || undefined}
-      className={joinClasses(
-        isStyled && styles.link,
-        isStyled && size && styles[size],
-        isStyled && styles[variant],
-        className,
-      )}
-      data-disabled={disabled ? '' : undefined}
-      data-external={external ? '' : undefined}
-      data-loica-link=""
-      href={disabled ? undefined : href}
-      onClick={disabled ? ignoreClick : onClick}
-      ref={ref}
-      rel={external ? joinClasses('noopener noreferrer', rel) : rel}
-      role={disabled ? 'link' : undefined}
-      style={linkColorVars(colorScheme, style)}
-      tabIndex={disabled ? -1 : undefined}
-      target={opensIn}
-    >
-      {children ?? label}
-      {external ? <span style={visuallyHidden}> ({text.external})</span> : null}
-    </Anchor>
+    <>
+      <Styles of={styles} />
+      <Anchor
+        {...rest}
+        aria-disabled={disabled || undefined}
+        className={joinClasses(
+          isStyled && styles.link,
+          isStyled && size && styles[size],
+          isStyled && styles[variant],
+          className,
+        )}
+        data-disabled={disabled ? '' : undefined}
+        data-external={external ? '' : undefined}
+        data-loica-link=""
+        href={disabled ? undefined : href}
+        onClick={disabled ? ignoreClick : onClick}
+        ref={ref}
+        rel={external ? joinClasses('noopener noreferrer', rel) : rel}
+        role={disabled ? 'link' : undefined}
+        style={linkColorVars(colorScheme, style)}
+        tabIndex={disabled ? -1 : undefined}
+        target={opensIn}
+      >
+        {children ?? label}
+        {external ? <span style={visuallyHidden}> ({text.external})</span> : null}
+      </Anchor>
+    </>
   )
 }

@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useBreadcrumbContext } from './breadcrumb-context'
 import styles from './breadcrumb.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type BreadcrumbSeparatorRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -26,15 +27,18 @@ export function BreadcrumbSeparator({
   const { isStyled, separator } = useBreadcrumbContext('BreadcrumbSeparator')
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.separator, className)}
-      data-loica-breadcrumb-separator=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children ?? separator}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.separator, className)}
+        data-loica-breadcrumb-separator=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children ?? separator}
+      </span>
+    </>
   )
 }

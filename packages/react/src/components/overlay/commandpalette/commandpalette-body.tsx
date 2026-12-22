@@ -5,16 +5,13 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { visuallyHidden } from '../../../overlay/visually-hidden'
 import { useResolvedLocale } from '../../../locale/locale-provider'
-import {
-  getEnabledOptions,
-  scrollOptionIntoView,
-  stepOption,
-} from '../../form/select/select-dom'
+import { getEnabledOptions, scrollOptionIntoView, stepOption } from '../../form/select/select-dom'
 import { useModalContext } from '../modal/modal-context'
 import { CommandPaletteContext } from './commandpalette-context'
 import { defaultFilter } from './commandpalette-filter'
 import type { CommandPaletteFilter, CommandPaletteLabels } from './commandpalette-types'
 import styles from './commandpalette.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const steps: Record<string, number> = {
   ArrowDown: 1,
@@ -70,9 +67,7 @@ export function CommandPaletteBody({
   const matches = useCallback(
     (value: string, keywords: readonly string[]): boolean => {
       if (filter === false) return true
-      return filter
-        ? filter(value, query, keywords)
-        : defaultFilter(value, query, keywords, locale)
+      return filter ? filter(value, query, keywords) : defaultFilter(value, query, keywords, locale)
     },
     [filter, locale, query],
   )
@@ -107,47 +102,50 @@ export function CommandPaletteBody({
   const announcement = describeResults(count, labels)
 
   return (
-    <CommandPaletteContext.Provider value={context}>
-      <div className={joinClasses(isStyled && styles.search)} data-loica-commandpalette-search="">
-        <input
-          aria-activedescendant={activeId}
-          aria-autocomplete="list"
-          aria-controls={listboxId}
-          aria-expanded="true"
-          aria-label={placeholder ?? labels.placeholder}
-          autoComplete="off"
-          className={joinClasses(isStyled && styles.input)}
-          data-loica-commandpalette-input=""
-          onChange={(event: ChangeEvent<HTMLInputElement>) => {
-            if (queryProp === undefined) setInternalQuery(event.target.value)
-            onQueryChange?.(event.target.value)
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder ?? labels.placeholder}
-          role="combobox"
-          spellCheck={false}
-          type="text"
-          value={query}
-        />
-      </div>
-      <div
-        aria-label={labels.label}
-        className={joinClasses(isStyled && styles.list)}
-        data-loica-commandpalette-list=""
-        id={listboxId}
-        ref={setListbox}
-        role="listbox"
-      >
-        {children}
-      </div>
-      {count === 0 ? (
-        <div className={joinClasses(isStyled && styles.empty)} data-loica-commandpalette-empty="">
-          {labels.empty}
+    <>
+      <Styles of={styles} />
+      <CommandPaletteContext.Provider value={context}>
+        <div className={joinClasses(isStyled && styles.search)} data-loica-commandpalette-search="">
+          <input
+            aria-activedescendant={activeId}
+            aria-autocomplete="list"
+            aria-controls={listboxId}
+            aria-expanded="true"
+            aria-label={placeholder ?? labels.placeholder}
+            autoComplete="off"
+            className={joinClasses(isStyled && styles.input)}
+            data-loica-commandpalette-input=""
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              if (queryProp === undefined) setInternalQuery(event.target.value)
+              onQueryChange?.(event.target.value)
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder ?? labels.placeholder}
+            role="combobox"
+            spellCheck={false}
+            type="text"
+            value={query}
+          />
         </div>
-      ) : null}
-      <div aria-live="polite" role="status" style={visuallyHidden}>
-        {announcement}
-      </div>
-    </CommandPaletteContext.Provider>
+        <div
+          aria-label={labels.label}
+          className={joinClasses(isStyled && styles.list)}
+          data-loica-commandpalette-list=""
+          id={listboxId}
+          ref={setListbox}
+          role="listbox"
+        >
+          {children}
+        </div>
+        {count === 0 ? (
+          <div className={joinClasses(isStyled && styles.empty)} data-loica-commandpalette-empty="">
+            {labels.empty}
+          </div>
+        ) : null}
+        <div aria-live="polite" role="status" style={visuallyHidden}>
+          {announcement}
+        </div>
+      </CommandPaletteContext.Provider>
+    </>
   )
 }

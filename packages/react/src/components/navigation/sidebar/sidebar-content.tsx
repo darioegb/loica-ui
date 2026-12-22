@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSidebarStyle } from './sidebar-context'
 import styles from './sidebar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SidebarContentRootAttributes = Pick<
   HTMLAttributes<HTMLElement>,
@@ -26,14 +27,17 @@ export function SidebarContent({
   const { isStyled } = useSidebarStyle('SidebarContent')
 
   return (
-    <nav
-      className={joinClasses(isStyled && styles.content, className)}
-      data-loica-sidebar-content=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children}
-    </nav>
+    <>
+      <Styles of={styles} />
+      <nav
+        className={joinClasses(isStyled && styles.content, className)}
+        data-loica-sidebar-content=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children}
+      </nav>
+    </>
   )
 }

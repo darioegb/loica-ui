@@ -17,6 +17,7 @@ import {
 import { Toast } from './toast'
 import { ToastRegionContext } from './toast-region-context'
 import styles from './toast.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type ToastPosition =
   | 'top-start'
@@ -95,7 +96,8 @@ const textLength = (...nodes: ReactNode[]): number =>
 function defaultDuration(base: number, options: ToastOptions): number {
   if (options.action) return 0
   if (!Number.isFinite(base) || base <= 0) return base
-  const reading = READING_BASE + READING_PER_CHARACTER * textLength(options.title, options.description)
+  const reading =
+    READING_BASE + READING_PER_CHARACTER * textLength(options.title, options.description)
   return Math.max(base, reading)
 }
 
@@ -177,10 +179,7 @@ export function ToastProvider({
     [remove, show],
   )
 
-  const region = useMemo(
-    () => ({ dismiss: remove, icons, isStyled }),
-    [remove, icons, isStyled],
-  )
+  const region = useMemo(() => ({ dismiss: remove, icons, isStyled }), [remove, icons, isStyled])
 
   const regionClasses = joinClasses(
     isStyled && styles.region,
@@ -190,24 +189,27 @@ export function ToastProvider({
   )
 
   return (
-    <ToastContext.Provider value={api}>
-      {children}
-      <Portal>
-        <ToastRegionContext.Provider value={region}>
-          <section
-            aria-label={text.region}
-            aria-live="polite"
-            className={regionClasses}
-            data-loica-toast-region=""
-          >
-            {toasts.map((toast) => (
-              <Fragment key={`${toast.id}-${toast.revision}`}>
-                {render ? render(toast) : <Toast toast={toast} />}
-              </Fragment>
-            ))}
-          </section>
-        </ToastRegionContext.Provider>
-      </Portal>
-    </ToastContext.Provider>
+    <>
+      <Styles of={styles} />
+      <ToastContext.Provider value={api}>
+        {children}
+        <Portal>
+          <ToastRegionContext.Provider value={region}>
+            <section
+              aria-label={text.region}
+              aria-live="polite"
+              className={regionClasses}
+              data-loica-toast-region=""
+            >
+              {toasts.map((toast) => (
+                <Fragment key={`${toast.id}-${toast.revision}`}>
+                  {render ? render(toast) : <Toast toast={toast} />}
+                </Fragment>
+              ))}
+            </section>
+          </ToastRegionContext.Provider>
+        </Portal>
+      </ToastContext.Provider>
+    </>
   )
 }

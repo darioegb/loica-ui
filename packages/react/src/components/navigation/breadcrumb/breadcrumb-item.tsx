@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { useBreadcrumbContext } from './breadcrumb-context'
 import { BreadcrumbSeparator } from './breadcrumb-separator'
 import styles from './breadcrumb.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface BreadcrumbItemOwnProps {
   /** Replaces the separator of the breadcrumb for this item. `null` removes it. */
@@ -37,15 +38,18 @@ export function BreadcrumbItem({
   const { isStyled } = useBreadcrumbContext('BreadcrumbItem')
 
   return (
-    <li
-      className={joinClasses(isStyled && styles.item, className)}
-      data-loica-breadcrumb-item=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children}
-      {separator === null ? null : <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>}
-    </li>
+    <>
+      <Styles of={styles} />
+      <li
+        className={joinClasses(isStyled && styles.item, className)}
+        data-loica-breadcrumb-item=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children}
+        {separator === null ? null : <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>}
+      </li>
+    </>
   )
 }

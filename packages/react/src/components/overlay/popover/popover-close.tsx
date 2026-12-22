@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { OverlayClose, type OverlayCloseProps } from '../../../overlay/overlay-close'
 import { usePopoverContext } from './popover-context'
 import styles from './popover.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type PopoverCloseProps = OverlayCloseProps
 
@@ -15,10 +16,13 @@ export function PopoverClose(props: PopoverCloseProps): ReactElement {
   const { isStyled, setOpen } = usePopoverContext('PopoverClose')
 
   return (
-    <OverlayClose
-      {...props}
-      closeClassName={isStyled ? styles.close : undefined}
-      onClose={() => setOpen(false)}
-    />
+    <>
+      <Styles of={styles} />
+      <OverlayClose
+        {...props}
+        closeClassName={isStyled ? styles.close : undefined}
+        onClose={() => setOpen(false)}
+      />
+    </>
   )
 }

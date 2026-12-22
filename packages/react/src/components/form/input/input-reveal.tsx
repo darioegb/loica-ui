@@ -4,6 +4,7 @@ import type { HTMLInputTypeAttribute, ReactNode } from 'react'
 import { useCallback, useState } from 'react'
 import { EyeIcon, EyeOffIcon } from '../../../overlay/icons'
 import styles from './input.module.css'
+import { Styles } from '../../../overlay/styles'
 
 interface InputRevealButtonProps {
   disabled: boolean
@@ -21,19 +22,22 @@ export function InputRevealButton({
   revealed,
 }: Readonly<InputRevealButtonProps>): ReactNode {
   return (
-    <button
-      aria-label={label}
-      aria-pressed={revealed}
-      className={isStyled ? styles.reveal : undefined}
-      data-disabled={disabled ? '' : undefined}
-      data-loica-input-reveal=""
-      data-revealed={revealed ? '' : undefined}
-      disabled={disabled}
-      onClick={onToggle}
-      type="button"
-    >
-      {revealed ? <EyeOffIcon /> : <EyeIcon />}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-label={label}
+        aria-pressed={revealed}
+        className={isStyled ? styles.reveal : undefined}
+        data-disabled={disabled ? '' : undefined}
+        data-loica-input-reveal=""
+        data-revealed={revealed ? '' : undefined}
+        disabled={disabled}
+        onClick={onToggle}
+        type="button"
+      >
+        {revealed ? <EyeOffIcon /> : <EyeIcon />}
+      </button>
+    </>
   )
 }
 

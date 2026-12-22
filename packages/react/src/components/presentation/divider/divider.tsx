@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ReactNode, Ref, RefAttributes } from 'react
 import { joinClasses } from '../../../overlay/class-names'
 import type { Size } from '../../../theme'
 import styles from './divider.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type DividerAlign = 'center' | 'end' | 'start'
 
@@ -78,30 +79,36 @@ export function Divider({
 
   if (hasLabel) {
     return (
-      <div
-        className={classes}
-        data-align={align}
-        data-loica-divider=""
-        ref={ref as Ref<HTMLDivElement>}
-        style={style}
-        {...rest}
-      >
-        <span className={isStyled ? styles.label : undefined} data-loica-divider-label="">
-          {children}
-        </span>
-      </div>
+      <>
+        <Styles of={styles} />
+        <div
+          className={classes}
+          data-align={align}
+          data-loica-divider=""
+          ref={ref as Ref<HTMLDivElement>}
+          style={style}
+          {...rest}
+        >
+          <span className={isStyled ? styles.label : undefined} data-loica-divider-label="">
+            {children}
+          </span>
+        </div>
+      </>
     )
   }
 
   return (
-    <hr
-      aria-orientation={isVertical ? 'vertical' : undefined}
-      className={classes}
-      data-loica-divider=""
-      ref={ref as Ref<HTMLHRElement>}
-      role={decorative ? 'none' : undefined}
-      style={style}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <hr
+        aria-orientation={isVertical ? 'vertical' : undefined}
+        className={classes}
+        data-loica-divider=""
+        ref={ref as Ref<HTMLHRElement>}
+        role={decorative ? 'none' : undefined}
+        style={style}
+        {...rest}
+      />
+    </>
   )
 }

@@ -11,6 +11,7 @@ import { TimePickerMinutes } from './timepicker-minutes'
 import { TimePickerPeriod } from './timepicker-period'
 import { useTimePickerContext } from './timepicker-context'
 import styles from './timepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface TimePickerPanelOwnProps {
   /** Accessible name of the panel. By default it is the `timePicker.timePicker` text of the `LocaleProvider`. */
@@ -45,7 +46,13 @@ export function TimePickerPanel({
   const { isPanel, labels, open, panelId, panelStyle, setPanel, shape, size, variant } =
     useTimePickerContext('TimePickerPanel')
 
-  if (!isPanel && !open) return null
+  if (!isPanel && !open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const panel = (
     <div
@@ -76,5 +83,10 @@ export function TimePickerPanel({
     </div>
   )
 
-  return isPanel ? panel : <Portal>{panel}</Portal>
+  return (
+    <>
+      <Styles of={styles} />
+      {isPanel ? panel : <Portal>{panel}</Portal>}
+    </>
+  )
 }

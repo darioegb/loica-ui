@@ -4,6 +4,7 @@ import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 import { useModalContext } from './modal-context'
 import styles from './modal.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ModalFooterRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -17,8 +18,11 @@ export function ModalFooter({ children, className = '', ref, style }: ModalFoote
   const classes = [isStyled && styles.footer, className].filter(Boolean).join(' ')
 
   return (
-    <div className={classes} ref={ref} style={style}>
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div className={classes} ref={ref} style={style}>
+        {children}
+      </div>
+    </>
   )
 }

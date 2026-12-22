@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSidebarContext, useSidebarStyle } from './sidebar-context'
 import styles from './sidebar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SidebarBackdropRootAttributes = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -31,19 +32,22 @@ export function SidebarBackdrop({
   const { isStyled } = useSidebarStyle('SidebarBackdrop')
 
   return (
-    <div
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.backdrop, className)}
-      data-breakpoint={breakpoint}
-      data-open={open ? '' : undefined}
-      data-loica-sidebar-backdrop=""
-      onClick={(event) => {
-        onClick?.(event)
-        if (!event.defaultPrevented) setOpen(false)
-      }}
-      ref={ref}
-      style={style}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <div
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.backdrop, className)}
+        data-breakpoint={breakpoint}
+        data-open={open ? '' : undefined}
+        data-loica-sidebar-backdrop=""
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setOpen(false)
+        }}
+        ref={ref}
+        style={style}
+        {...rest}
+      />
+    </>
   )
 }

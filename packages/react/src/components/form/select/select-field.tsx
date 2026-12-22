@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectFieldRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -17,13 +18,16 @@ export function SelectField({ children, className, ref, style }: SelectFieldProp
   const { isStyled } = useSelectContext('SelectField')
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.field, className)}
-      data-loica-select-field=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.field, className)}
+        data-loica-select-field=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </div>
+    </>
   )
 }

@@ -14,6 +14,7 @@ import type {
   CommandPaletteVariant,
 } from './commandpalette-types'
 import styles from './commandpalette.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type { CommandPaletteFilter, CommandPaletteLabels, CommandPaletteVariant }
 
@@ -163,35 +164,38 @@ export function CommandPalette({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <Modal
-      closeOnEscape={closeOnEscape}
-      closeOnOutside={closeOnOutside}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-      open={open}
-      size={size}
-      variant={variant}
-    >
-      <ModalBackdrop className={backdropClassName}>
-        <ModalContent
-          {...rest}
-          aria-label={rest['aria-label'] ?? labels.label}
-          className={joinClasses(isStyled && styles.palette, className)}
-          data-loica-commandpalette=""
-          ref={ref}
-        >
-          <CommandPaletteBody
-            closeOnSelect={closeOnSelect}
-            filter={filter}
-            labels={labels}
-            onQueryChange={onQueryChange}
-            placeholder={placeholder}
-            query={query}
+    <>
+      <Styles of={styles} />
+      <Modal
+        closeOnEscape={closeOnEscape}
+        closeOnOutside={closeOnOutside}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange}
+        open={open}
+        size={size}
+        variant={variant}
+      >
+        <ModalBackdrop className={backdropClassName}>
+          <ModalContent
+            {...rest}
+            aria-label={rest['aria-label'] ?? labels.label}
+            className={joinClasses(isStyled && styles.palette, className)}
+            data-loica-commandpalette=""
+            ref={ref}
           >
-            {children}
-          </CommandPaletteBody>
-        </ModalContent>
-      </ModalBackdrop>
-    </Modal>
+            <CommandPaletteBody
+              closeOnSelect={closeOnSelect}
+              filter={filter}
+              labels={labels}
+              onQueryChange={onQueryChange}
+              placeholder={placeholder}
+              query={query}
+            >
+              {children}
+            </CommandPaletteBody>
+          </ModalContent>
+        </ModalBackdrop>
+      </Modal>
+    </>
   )
 }

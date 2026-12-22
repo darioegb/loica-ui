@@ -10,6 +10,7 @@ import { ModalBackdrop } from './modal-backdrop'
 import { useInModalBackdrop } from './modal-backdrop-context'
 import { useModalContext } from './modal-context'
 import styles from './modal.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ModalContentRootAttributes = Pick<
   HTMLAttributes<HTMLDialogElement>,
@@ -51,7 +52,13 @@ export function ModalContent({
     returnFocus: context.trigger,
   })
 
-  if (!open) return null
+  if (!open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const classes = joinClasses(
     isStyled && styles.content,
@@ -76,5 +83,10 @@ export function ModalContent({
     </dialog>
   )
 
-  return inBackdrop ? dialog : <ModalBackdrop>{dialog}</ModalBackdrop>
+  return (
+    <>
+      <Styles of={styles} />
+      {inBackdrop ? dialog : <ModalBackdrop>{dialog}</ModalBackdrop>}
+    </>
+  )
 }

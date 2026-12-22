@@ -9,6 +9,7 @@ import styles from './table.module.css'
 import { TableContext } from './table-context'
 import { TableElement } from './table-element'
 import { TableLoading } from './table-loading'
+import { Styles } from '../../../overlay/styles'
 
 export type TableVariant = 'plain' | 'bordered' | 'striped' | 'unstyled'
 
@@ -136,26 +137,29 @@ export function Table({
   )
 
   return (
-    <TableContext.Provider value={context}>
-      <section
-        aria-label={scrollable ? ariaLabel : undefined}
-        aria-labelledby={scrollable ? ariaLabelledBy : undefined}
-        className={joinClasses(isStyled && styles.container, className)}
-        data-loica-table=""
-        data-scrollable={scrollable ? '' : undefined}
-        ref={setContainer}
-        style={containerStyle}
-        {...(scrollable && { tabIndex: 0 })}
-      >
-        {hasPart(children, TABLE_PARTS) ? (
-          children
-        ) : (
-          <>
-            <TableLoading />
-            <TableElement {...rest}>{children}</TableElement>
-          </>
-        )}
-      </section>
-    </TableContext.Provider>
+    <>
+      <Styles of={styles} />
+      <TableContext.Provider value={context}>
+        <section
+          aria-label={scrollable ? ariaLabel : undefined}
+          aria-labelledby={scrollable ? ariaLabelledBy : undefined}
+          className={joinClasses(isStyled && styles.container, className)}
+          data-loica-table=""
+          data-scrollable={scrollable ? '' : undefined}
+          ref={setContainer}
+          style={containerStyle}
+          {...(scrollable && { tabIndex: 0 })}
+        >
+          {hasPart(children, TABLE_PARTS) ? (
+            children
+          ) : (
+            <>
+              <TableLoading />
+              <TableElement {...rest}>{children}</TableElement>
+            </>
+          )}
+        </section>
+      </TableContext.Provider>
+    </>
   )
 }

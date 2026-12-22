@@ -6,6 +6,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useBreadcrumbContext } from './breadcrumb-context'
 import styles from './breadcrumb.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface BreadcrumbLinkOwnProps {
   /**
@@ -66,24 +67,30 @@ export function BreadcrumbLink({
 
   if (href === undefined) {
     return (
-      <span {...common} ref={ref}>
-        {children}
-      </span>
+      <>
+        <Styles of={styles} />
+        <span {...common} ref={ref}>
+          {children}
+        </span>
+      </>
     )
   }
 
   return (
-    <Element
-      {...common}
-      href={href}
-      hrefLang={hrefLang}
-      onClick={onClick}
-      ref={ref as Ref<HTMLAnchorElement>}
-      referrerPolicy={referrerPolicy}
-      rel={rel}
-      target={target}
-    >
-      {children}
-    </Element>
+    <>
+      <Styles of={styles} />
+      <Element
+        {...common}
+        href={href}
+        hrefLang={hrefLang}
+        onClick={onClick}
+        ref={ref as Ref<HTMLAnchorElement>}
+        referrerPolicy={referrerPolicy}
+        rel={rel}
+        target={target}
+      >
+        {children}
+      </Element>
+    </>
   )
 }

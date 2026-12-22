@@ -10,6 +10,7 @@ import { TourContext, type TourContextProps } from './tour-context'
 import type { TourTarget } from './tour-types'
 import styles from './tour.module.css'
 import { useTargetRect } from './use-target-rect'
+import { Styles } from '../../../overlay/styles'
 
 const resolveTarget = (target: TourTarget | null | undefined): HTMLElement | null => {
   if (!target) return null
@@ -130,18 +131,21 @@ export function TourSession({
   )
 
   return (
-    <Portal>
-      <TourContext.Provider value={context}>
-        <div
-          {...rest}
-          className={joinClasses(isStyled && styles.tour, className)}
-          data-loica-tour=""
-          ref={ref}
-          style={{ '--tour-solid': schemeVar(colorScheme, 'solid'), ...style } as CSSProperties}
-        >
-          {children}
-        </div>
-      </TourContext.Provider>
-    </Portal>
+    <>
+      <Styles of={styles} />
+      <Portal>
+        <TourContext.Provider value={context}>
+          <div
+            {...rest}
+            className={joinClasses(isStyled && styles.tour, className)}
+            data-loica-tour=""
+            ref={ref}
+            style={{ '--tour-solid': schemeVar(colorScheme, 'solid'), ...style } as CSSProperties}
+          >
+            {children}
+          </div>
+        </TourContext.Provider>
+      </Portal>
+    </>
   )
 }

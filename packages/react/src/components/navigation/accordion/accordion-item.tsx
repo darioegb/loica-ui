@@ -6,6 +6,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { AccordionItemContext, useAccordionContext } from './accordion-context'
 import styles from './accordion.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface AccordionItemOwnProps {
   /**
@@ -58,18 +59,21 @@ export function AccordionItem({
   )
 
   return (
-    <AccordionItemContext.Provider value={context}>
-      <div
-        className={joinClasses(accordion.isStyled && styles.item, className)}
-        data-disabled={isDisabled ? '' : undefined}
-        data-open={open ? '' : undefined}
-        data-loica-accordion-item=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </div>
-    </AccordionItemContext.Provider>
+    <>
+      <Styles of={styles} />
+      <AccordionItemContext.Provider value={context}>
+        <div
+          className={joinClasses(accordion.isStyled && styles.item, className)}
+          data-disabled={isDisabled ? '' : undefined}
+          data-open={open ? '' : undefined}
+          data-loica-accordion-item=""
+          ref={ref}
+          style={style}
+          {...rest}
+        >
+          {children}
+        </div>
+      </AccordionItemContext.Provider>
+    </>
   )
 }

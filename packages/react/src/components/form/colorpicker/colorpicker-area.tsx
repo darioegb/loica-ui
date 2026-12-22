@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { clamp, cssColor } from './color-math'
 import { useColorPickerContext } from './colorpicker-context'
 import styles from './colorpicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type ColorPickerAreaProps = Omit<ComponentProps, 'index'> & RefAttributes<HTMLDivElement>
 
@@ -67,37 +68,40 @@ export function ColorPickerArea({ className, ref, style }: ColorPickerAreaProps)
   }
 
   return (
-    <div
-      aria-disabled={blocked || undefined}
-      aria-label={labels.area}
-      aria-valuemax={100}
-      aria-valuemin={0}
-      aria-valuenow={saturation}
-      aria-valuetext={labels.areaValue(saturation, brightness)}
-      className={joinClasses(isStyled && styles.area, className)}
-      data-loica-colorpicker-area=""
-      onKeyDown={handleKeyDown}
-      onLostPointerCapture={handlePointerEnd}
-      onPointerCancel={handlePointerEnd}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      ref={ref}
-      role="slider"
-      style={
-        {
-          '--colorpicker-current': cssColor({ ...color, a: 1 }),
-          '--colorpicker-hue': `hsl(${color.h} 100% 50%)`,
-          ...style,
-        } as CSSProperties
-      }
-      tabIndex={blocked ? -1 : 0}
-    >
-      <span
-        className={joinClasses(isStyled && styles.areaThumb)}
-        data-loica-colorpicker-thumb=""
-        style={{ left: `${color.s * 100}%`, top: `${(1 - color.v) * 100}%` }}
-      />
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-disabled={blocked || undefined}
+        aria-label={labels.area}
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={saturation}
+        aria-valuetext={labels.areaValue(saturation, brightness)}
+        className={joinClasses(isStyled && styles.area, className)}
+        data-loica-colorpicker-area=""
+        onKeyDown={handleKeyDown}
+        onLostPointerCapture={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        ref={ref}
+        role="slider"
+        style={
+          {
+            '--colorpicker-current': cssColor({ ...color, a: 1 }),
+            '--colorpicker-hue': `hsl(${color.h} 100% 50%)`,
+            ...style,
+          } as CSSProperties
+        }
+        tabIndex={blocked ? -1 : 0}
+      >
+        <span
+          className={joinClasses(isStyled && styles.areaThumb)}
+          data-loica-colorpicker-thumb=""
+          style={{ left: `${color.s * 100}%`, top: `${(1 - color.v) * 100}%` }}
+        />
+      </div>
+    </>
   )
 }

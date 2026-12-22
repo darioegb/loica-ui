@@ -14,6 +14,7 @@ import { AccordionHeading } from './accordion-heading'
 import { AccordionIcon } from './accordion-icon'
 import { AccordionTitle } from './accordion-title'
 import styles from './accordion.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const TRIGGER_PARTS = [AccordionTitle, AccordionIcon]
 
@@ -110,5 +111,10 @@ export function AccordionTrigger({
     </button>
   )
 
-  return insideHeading ? button : <AccordionHeading level={headingLevel}>{button}</AccordionHeading>
+  return (
+    <>
+      <Styles of={styles} />
+      {insideHeading ? button : <AccordionHeading level={headingLevel}>{button}</AccordionHeading>}
+    </>
+  )
 }

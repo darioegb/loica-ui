@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { Loader } from '../../presentation/loader'
 import { useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface SelectLoadingOwnProps {
   /**
@@ -35,23 +36,32 @@ export function SelectLoading({
   style,
 }: SelectLoadingProps): ReactNode {
   const { isStyled, loading } = useSelectContext('SelectLoading')
-  if (!loading) return null
+  if (!loading)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.loading, className)}
-      data-loica-select-loading=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? (
-        <Loader
-          colorScheme="primary"
-          label={label}
-          size="sm"
-          variant={isStyled ? 'spinner' : 'unstyled'}
-        />
-      )}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.loading, className)}
+        data-loica-select-loading=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? (
+          <Loader
+            colorScheme="primary"
+            label={label}
+            size="sm"
+            variant={isStyled ? 'spinner' : 'unstyled'}
+          />
+        )}
+      </div>
+    </>
   )
 }

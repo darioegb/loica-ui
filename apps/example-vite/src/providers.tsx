@@ -65,6 +65,7 @@ export function Providers({
     <PreferencesContext.Provider value={value}>
       <ThemeProvider
         defaultColorMode={colorMode}
+        layers="reset, base, loica, components, utilities"
         style={{ minHeight: "100vh" }}
         theme={theme}
       >

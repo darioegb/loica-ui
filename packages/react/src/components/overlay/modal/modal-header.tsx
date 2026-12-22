@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { Heading, type HeadingLevel } from '../../presentation/heading'
 import { useModalContext } from './modal-context'
 import styles from './modal.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface ModalHeaderOwnProps {
   /**
@@ -30,15 +31,18 @@ export function ModalHeader({ as = 'h2', className, ref, ...rest }: ModalHeaderP
   const { isStyled, titleId } = useModalContext('ModalHeader')
 
   return (
-    <Heading
-      className={joinClasses(isStyled && styles.header, className)}
-      data-loica-modal-header=""
-      id={titleId}
-      level={Number(as.slice(1)) as HeadingLevel}
-      ref={ref}
-      size={5}
-      variant={isStyled ? 'default' : 'unstyled'}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Heading
+        className={joinClasses(isStyled && styles.header, className)}
+        data-loica-modal-header=""
+        id={titleId}
+        level={Number(as.slice(1)) as HeadingLevel}
+        ref={ref}
+        size={5}
+        variant={isStyled ? 'default' : 'unstyled'}
+        {...rest}
+      />
+    </>
   )
 }

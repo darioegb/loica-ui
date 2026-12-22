@@ -10,6 +10,7 @@ import { useRichTextEditorContext } from './richtexteditor-context'
 import { resolveTool } from './richtexteditor-tools'
 import type { RichTextEditorToolProps } from './richtexteditor-types'
 import styles from './richtexteditor.module.css'
+import { Styles } from '../../../overlay/styles'
 
 /**
  * A button of the toolbar. With a `name` it is one of the tools of the editor, with its icon, its text and its pressed
@@ -39,58 +40,64 @@ export function RichTextEditorTool({
 
   if (tool?.menu) {
     return (
-      <Dropdown size={size} variant="outline">
-        <DropdownTrigger>
-          <Button
-            ref={ref}
-            {...rest}
-            {...shared}
-            aria-label={`${tool.label}: ${tool.menu.current}`}
-            className={joinClasses(isStyled && styles.menuTrigger, className)}
-            disabled={isDisabled}
-            iconRight={<ChevronDownIcon />}
-            label={tool.menu.current}
-            onClick={(event) => {
-              controller?.captureSelection()
-              onClick?.(event)
-            }}
-          />
-        </DropdownTrigger>
-        <DropdownMenu aria-label={tool.label}>
-          {tool.menu.items.map((item) => (
-            <DropdownItem
-              key={item.key}
-              aria-current={item.active || undefined}
-              icon={item.active ? <CheckIcon /> : <span aria-hidden="true" />}
-              onSelect={item.run}
-            >
-              {item.label}
-            </DropdownItem>
-          ))}
-        </DropdownMenu>
-      </Dropdown>
+      <>
+        <Styles of={styles} />
+        <Dropdown size={size} variant="outline">
+          <DropdownTrigger>
+            <Button
+              ref={ref}
+              {...rest}
+              {...shared}
+              aria-label={`${tool.label}: ${tool.menu.current}`}
+              className={joinClasses(isStyled && styles.menuTrigger, className)}
+              disabled={isDisabled}
+              iconRight={<ChevronDownIcon />}
+              label={tool.menu.current}
+              onClick={(event) => {
+                controller?.captureSelection()
+                onClick?.(event)
+              }}
+            />
+          </DropdownTrigger>
+          <DropdownMenu aria-label={tool.label}>
+            {tool.menu.items.map((item) => (
+              <DropdownItem
+                key={item.key}
+                aria-current={item.active || undefined}
+                icon={item.active ? <CheckIcon /> : <span aria-hidden="true" />}
+                onSelect={item.run}
+              >
+                {item.label}
+              </DropdownItem>
+            ))}
+          </DropdownMenu>
+        </Dropdown>
+      </>
     )
   }
 
   return (
-    <Button
-      ref={ref}
-      {...(tool
-        ? {
-            'aria-label': tool.label,
-            'aria-pressed': tool.pressed,
-            iconLeft: tool.icon,
-            title: tool.label,
-          }
-        : {})}
-      {...rest}
-      {...shared}
-      className={className}
-      disabled={isDisabled}
-      onClick={(event) => {
-        tool?.run?.()
-        onClick?.(event)
-      }}
-    />
+    <>
+      <Styles of={styles} />
+      <Button
+        ref={ref}
+        {...(tool
+          ? {
+              'aria-label': tool.label,
+              'aria-pressed': tool.pressed,
+              iconLeft: tool.icon,
+              title: tool.label,
+            }
+          : {})}
+        {...rest}
+        {...shared}
+        className={className}
+        disabled={isDisabled}
+        onClick={(event) => {
+          tool?.run?.()
+          onClick?.(event)
+        }}
+      />
+    </>
   )
 }

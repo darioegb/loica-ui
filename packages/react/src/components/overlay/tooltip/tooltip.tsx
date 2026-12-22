@@ -15,6 +15,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import { cloneWithProps, mergeRefs } from '../../../overlay/trigger'
 import type { ComponentProps, Size } from '../../../theme'
 import styles from './tooltip.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface TooltipOwnProps {
   /**
@@ -210,6 +211,7 @@ export function Tooltip({
 
   return (
     <>
+      <Styles of={styles} />
       {anchorElement}
       {open ? (
         <Portal>

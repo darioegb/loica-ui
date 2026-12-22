@@ -8,6 +8,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSelectContentContext } from './select-content-context'
 import { useSelectContext } from './select-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectListRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'children'>
 
@@ -30,19 +31,22 @@ export function SelectList({
   const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(setListbox, ref), [ref, setListbox])
 
   return (
-    <div
-      aria-label={explicitLabel ?? labelling.label}
-      aria-labelledby={explicitLabel ? undefined : labelling.labelledBy}
-      aria-busy={context.loading || undefined}
-      aria-multiselectable={context.multiple || undefined}
-      className={joinClasses(context.isStyled && styles.list, className)}
-      data-loica-select-list=""
-      id={context.listboxId}
-      ref={mergedRef}
-      role="listbox"
-      style={style}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-label={explicitLabel ?? labelling.label}
+        aria-labelledby={explicitLabel ? undefined : labelling.labelledBy}
+        aria-busy={context.loading || undefined}
+        aria-multiselectable={context.multiple || undefined}
+        className={joinClasses(context.isStyled && styles.list, className)}
+        data-loica-select-list=""
+        id={context.listboxId}
+        ref={mergedRef}
+        role="listbox"
+        style={style}
+      >
+        {children}
+      </div>
+    </>
   )
 }

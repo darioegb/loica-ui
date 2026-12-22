@@ -4,6 +4,7 @@ import type { ColorScheme, Size } from '../../../theme'
 import { tagColorVars } from '../shared/tag-vars'
 import tag from '../shared/tag.module.css'
 import styles from './kbd.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type KbdVariant = 'outline' | 'subtle' | 'unstyled'
 
@@ -59,19 +60,23 @@ export function Kbd({
 }: KbdProps): ReactNode {
   const isStyled = variant !== 'unstyled'
   return (
-    <kbd
-      className={joinClasses(
-        isStyled && styles.kbd,
-        isStyled && size && styles[size],
-        isStyled && tag[variant],
-        className,
-      )}
-      data-loica-kbd=""
-      ref={ref}
-      style={tagColorVars('kbd', colorScheme, style)}
-      {...rest}
-    >
-      {children ?? label}
-    </kbd>
+    <>
+      <Styles of={tag} />
+      <Styles of={styles} />
+      <kbd
+        className={joinClasses(
+          isStyled && styles.kbd,
+          isStyled && size && styles[size],
+          isStyled && tag[variant],
+          className,
+        )}
+        data-loica-kbd=""
+        ref={ref}
+        style={tagColorVars('kbd', colorScheme, style)}
+        {...rest}
+      >
+        {children ?? label}
+      </kbd>
+    </>
   )
 }

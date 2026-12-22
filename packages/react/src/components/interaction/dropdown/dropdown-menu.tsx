@@ -11,6 +11,7 @@ import { useDropdownContext } from './dropdown-context'
 import { focusItem, getItems, useMenuKeyDown } from './dropdown-keyboard'
 import { DropdownLevelContext, type DropdownLevel } from './dropdown-level-context'
 import styles from './dropdown.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type DropdownMenuRootAttributes = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -72,7 +73,13 @@ export function DropdownMenu({
     else if (initialItem.current === 'last') focusItem(items[items.length - 1])
   }, [initialItem, open, panel])
 
-  if (!open) return null
+  if (!open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const classes = joinClasses(
     isStyled && styles.menu,
@@ -82,23 +89,28 @@ export function DropdownMenu({
   )
 
   return (
-    <Portal>
-      <div
-        aria-labelledby={rest['aria-label'] ? undefined : (rest['aria-labelledby'] ?? trigger?.id)}
-        {...rest}
-        className={classes}
-        data-open=""
-        data-placement={position.placement}
-        data-loica-dropdown-menu=""
-        id={menuId}
-        onKeyDown={handleKeyDown}
-        ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
-        role="menu"
-        style={{ ...position.style, opacity: position.isPositioned ? undefined : 0, ...style }}
-        tabIndex={-1}
-      >
-        <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
-      </div>
-    </Portal>
+    <>
+      <Styles of={styles} />
+      <Portal>
+        <div
+          aria-labelledby={
+            rest['aria-label'] ? undefined : (rest['aria-labelledby'] ?? trigger?.id)
+          }
+          {...rest}
+          className={classes}
+          data-open=""
+          data-placement={position.placement}
+          data-loica-dropdown-menu=""
+          id={menuId}
+          onKeyDown={handleKeyDown}
+          ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
+          role="menu"
+          style={{ ...position.style, opacity: position.isPositioned ? undefined : 0, ...style }}
+          tabIndex={-1}
+        >
+          <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
+        </div>
+      </Portal>
+    </>
   )
 }

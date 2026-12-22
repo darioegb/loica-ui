@@ -6,6 +6,7 @@ import { UploadIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { useFileUploadContext } from './fileupload-context'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type FileUploadIconRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -26,14 +27,17 @@ export function FileUploadIcon({
   const { isStyled } = useFileUploadContext('FileUploadIcon')
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.icon, className)}
-      data-loica-fileupload-icon=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? <UploadIcon />}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.icon, className)}
+        data-loica-fileupload-icon=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? <UploadIcon />}
+      </span>
+    </>
   )
 }

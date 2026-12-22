@@ -7,6 +7,7 @@ import { mergeRefs } from '../../../overlay/trigger'
 import type { ComponentProps } from '../../../theme'
 import { CarouselSlideIndexContext, getSlideId, useCarouselContext } from './carousel-context'
 import styles from './carousel.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type CarouselSlideRootAttributes = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -38,20 +39,23 @@ export function CarouselSlide({
   }, [active, element])
 
   return (
-    <div
-      aria-label={ariaLabel ?? labels.slide(position, count)}
-      aria-roledescription={labels.slideRoleDescription}
-      className={joinClasses(isStyled && styles.slide, className)}
-      data-active={active ? '' : undefined}
-      data-loica-carousel-slide=""
-      id={getSlideId(baseId, position)}
-      ref={mergeRefs(ref, setElement)}
-      role="tabpanel"
-      style={style}
-      tabIndex={active ? 0 : -1}
-      {...rest}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-label={ariaLabel ?? labels.slide(position, count)}
+        aria-roledescription={labels.slideRoleDescription}
+        className={joinClasses(isStyled && styles.slide, className)}
+        data-active={active ? '' : undefined}
+        data-loica-carousel-slide=""
+        id={getSlideId(baseId, position)}
+        ref={mergeRefs(ref, setElement)}
+        role="tabpanel"
+        style={style}
+        tabIndex={active ? 0 : -1}
+        {...rest}
+      >
+        {children}
+      </div>
+    </>
   )
 }

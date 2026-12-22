@@ -12,6 +12,7 @@ import { ThemeRootContext } from './theme-root'
 import { getCssVarOverrides, getDefaultCssVars } from './default-css-vars'
 import { preHydrationCss } from './pre-hydration-css'
 import { themeToCssVars } from './theme-to-css-vars'
+import { DEFAULT_LAYERS, LayerOrder } from '../overlay/styles'
 
 export { useTheme } from './theme-context'
 export type { ColorMode, ColorModeSetting, ThemeContextValue } from './theme-context'
@@ -24,6 +25,8 @@ export interface ThemeProviderProps {
   /** Theme document.body and set data-loica-color-mode on <html> for full-page theming. Default true; set false for nested providers. */
   applyToBody?: boolean
   className?: string
+  /** The order of the cascade layers of the page, which has to name `loica`. */
+  layers?: string
   style?: CSSProperties
 }
 
@@ -34,6 +37,7 @@ export function ThemeProvider({
   defaultColorMode = 'light',
   applyToBody = true,
   className = '',
+  layers = DEFAULT_LAYERS,
   style,
 }: Readonly<ThemeProviderProps>): ReactNode {
   const lightTheme = useMemo(() => deepMerge<Theme>(defaultTheme, (theme ?? {}) as Theme), [theme])
@@ -100,6 +104,7 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={value}>
+      <LayerOrder layers={layers} />
       <div
         className={`loica-root ${className}`.trim()}
         data-loica-color-mode={colorMode}

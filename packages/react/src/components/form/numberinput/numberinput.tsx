@@ -11,6 +11,7 @@ import { DEFAULT_LABELS } from './numberinput-labels'
 import { NumberInputStepper } from './numberinput-stepper'
 import styles from './numberinput.module.css'
 import { useNumberInput } from './use-number-input'
+import { Styles } from '../../../overlay/styles'
 
 export type { NumberInputLabels } from './numberinput-labels'
 
@@ -194,54 +195,57 @@ export function NumberInput({
   } as CSSProperties
 
   return (
-    <div
-      className={controlClasses(className, disabled, invalid, shape, size, variant)}
-      data-disabled={disabled ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
-      data-loica-numberinput-control=""
-      style={colorVars}
-    >
-      {steppers ? (
-        <NumberInputStepper
-          direction={-1}
+    <>
+      <Styles of={styles} />
+      <div
+        className={controlClasses(className, disabled, invalid, shape, size, variant)}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={invalid ? '' : undefined}
+        data-loica-numberinput-control=""
+        style={colorVars}
+      >
+        {steppers ? (
+          <NumberInputStepper
+            direction={-1}
+            disabled={disabled}
+            inputRef={inputRef}
+            isStyled={isStyled}
+            label={text.decrement}
+            number={number}
+          />
+        ) : null}
+        <NumberInputField
+          {...rest}
           disabled={disabled}
           inputRef={inputRef}
+          invalid={invalid}
           isStyled={isStyled}
-          label={text.decrement}
+          max={max}
+          min={min}
           number={number}
+          precision={precision}
+          readOnly={readOnly}
+          ref={ref}
         />
-      ) : null}
-      <NumberInputField
-        {...rest}
-        disabled={disabled}
-        inputRef={inputRef}
-        invalid={invalid}
-        isStyled={isStyled}
-        max={max}
-        min={min}
-        number={number}
-        precision={precision}
-        readOnly={readOnly}
-        ref={ref}
-      />
-      {steppers ? (
-        <NumberInputStepper
-          direction={1}
-          disabled={disabled}
-          inputRef={inputRef}
-          isStyled={isStyled}
-          label={text.increment}
-          number={number}
-        />
-      ) : null}
-      {name ? (
-        <input
-          data-loica-numberinput-hidden=""
-          name={name}
-          type="hidden"
-          value={number.value ?? ''}
-        />
-      ) : null}
-    </div>
+        {steppers ? (
+          <NumberInputStepper
+            direction={1}
+            disabled={disabled}
+            inputRef={inputRef}
+            isStyled={isStyled}
+            label={text.increment}
+            number={number}
+          />
+        ) : null}
+        {name ? (
+          <input
+            data-loica-numberinput-hidden=""
+            name={name}
+            type="hidden"
+            value={number.value ?? ''}
+          />
+        ) : null}
+      </div>
+    </>
   )
 }

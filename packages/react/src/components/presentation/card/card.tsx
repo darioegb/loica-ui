@@ -6,6 +6,7 @@ import { CardBody } from './card-body'
 import { CardFooter } from './card-footer'
 import { CardHeader } from './card-header'
 import styles from './card.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface CardOwnProps {
   /**
@@ -91,8 +92,11 @@ export function Card({
   )
 
   return (
-    <div className={classes} data-loica-card="" ref={ref} style={style} {...rest}>
-      {cardContent(children, title, description)}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div className={classes} data-loica-card="" ref={ref} style={style} {...rest}>
+        {cardContent(children, title, description)}
+      </div>
+    </>
   )
 }

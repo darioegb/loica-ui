@@ -12,6 +12,7 @@ import { DatePickerPages } from './datepicker-pages'
 import { useDatePickerContext } from './datepicker-context'
 import type { DatePickerVariant } from './datepicker-types'
 import styles from './datepicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type DatePickerCalendarProps = Omit<ComponentProps, 'index'> &
   Pick<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'children'> &
@@ -69,7 +70,13 @@ export function DatePickerCalendar({
   } = useDatePickerContext('DatePickerCalendar')
   const setRef = useMemo(() => mergeRefs(setPanel, ref), [ref, setPanel])
 
-  if (!isPanel && !state.modalOpen) return null
+  if (!isPanel && !state.modalOpen)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const floatingStyle: CSSProperties | undefined = isPanel
     ? undefined
@@ -102,5 +109,10 @@ export function DatePickerCalendar({
     </div>
   )
 
-  return isPanel ? calendar : <Portal>{calendar}</Portal>
+  return (
+    <>
+      <Styles of={styles} />
+      {isPanel ? calendar : <Portal>{calendar}</Portal>}
+    </>
+  )
 }

@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useToastItem } from './toast-item-context'
 import styles from './toast.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ToastActionButtonRootAttributes = Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
 
@@ -20,18 +21,27 @@ export function ToastActionButton({
   style,
 }: ToastActionButtonProps): ReactNode {
   const { isStyled, onAction, toast } = useToastItem('ToastActionButton')
-  if (!toast.action) return null
+  if (!toast.action)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <button
-      className={joinClasses(isStyled && styles.action, className)}
-      data-loica-toast-action=""
-      onClick={onAction}
-      ref={ref}
-      style={style}
-      type="button"
-    >
-      {children ?? toast.action.label}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        className={joinClasses(isStyled && styles.action, className)}
+        data-loica-toast-action=""
+        onClick={onAction}
+        ref={ref}
+        style={style}
+        type="button"
+      >
+        {children ?? toast.action.label}
+      </button>
+    </>
   )
 }

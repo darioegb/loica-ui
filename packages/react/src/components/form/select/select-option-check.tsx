@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSelectContext } from './select-context'
 import { useSelectOptionContext } from './select-option-context'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type SelectOptionCheckRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -25,17 +26,26 @@ export function SelectOptionCheck({
 }: SelectOptionCheckProps): ReactNode {
   const { isStyled } = useSelectContext('SelectOptionCheck')
   const { selected } = useSelectOptionContext('SelectOptionCheck')
-  if (!selected) return null
+  if (!selected)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <span
-      aria-hidden="true"
-      className={joinClasses(isStyled && styles.check, className)}
-      data-loica-select-option-check=""
-      ref={ref}
-      style={style}
-    >
-      {children ?? <CheckIcon />}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden="true"
+        className={joinClasses(isStyled && styles.check, className)}
+        data-loica-select-option-check=""
+        ref={ref}
+        style={style}
+      >
+        {children ?? <CheckIcon />}
+      </span>
+    </>
   )
 }

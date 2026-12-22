@@ -5,6 +5,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useToastItem } from './toast-item-context'
 import styles from './toast.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ToastBodyRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
@@ -17,13 +18,16 @@ export function ToastBody({ children, className, ref, style }: ToastBodyProps): 
   const { isStyled } = useToastItem('ToastBody')
 
   return (
-    <div
-      className={joinClasses(isStyled && styles.content, className)}
-      data-loica-toast-body=""
-      ref={ref}
-      style={style}
-    >
-      {children}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        className={joinClasses(isStyled && styles.content, className)}
+        data-loica-toast-body=""
+        ref={ref}
+        style={style}
+      >
+        {children}
+      </div>
+    </>
   )
 }

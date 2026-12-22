@@ -4,6 +4,7 @@ import { Heading } from '../../presentation/heading/heading'
 import type { HeadingLevel } from '../../presentation/heading/heading'
 import { Text } from '../../presentation/text/text'
 import styles from './pageheader.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type PageHeaderTitleTag = `h${HeadingLevel}`
 
@@ -67,28 +68,35 @@ export function PageHeader({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <header
-      className={joinClasses(isStyled && styles.pageheader, className)}
-      data-loica-pageheader=""
-      ref={ref}
-      {...rest}
-    >
-      <div data-loica-pageheader-text="">
-        <Heading
-          data-loica-pageheader-title=""
-          level={Number(titleAs.slice(1)) as HeadingLevel}
-          size={3}
-          variant={variant}
-        >
-          {title}
-        </Heading>
-        {description ? (
-          <Text data-loica-pageheader-description="" muted variant={isStyled ? 'body' : 'unstyled'}>
-            {description}
-          </Text>
-        ) : null}
-      </div>
-      {actions ? <div data-loica-pageheader-actions="">{actions}</div> : null}
-    </header>
+    <>
+      <Styles of={styles} />
+      <header
+        className={joinClasses(isStyled && styles.pageheader, className)}
+        data-loica-pageheader=""
+        ref={ref}
+        {...rest}
+      >
+        <div data-loica-pageheader-text="">
+          <Heading
+            data-loica-pageheader-title=""
+            level={Number(titleAs.slice(1)) as HeadingLevel}
+            size={3}
+            variant={variant}
+          >
+            {title}
+          </Heading>
+          {description ? (
+            <Text
+              data-loica-pageheader-description=""
+              muted
+              variant={isStyled ? 'body' : 'unstyled'}
+            >
+              {description}
+            </Text>
+          ) : null}
+        </div>
+        {actions ? <div data-loica-pageheader-actions="">{actions}</div> : null}
+      </header>
+    </>
   )
 }

@@ -8,6 +8,7 @@ import { Collapse, CollapseBody, CollapseClip } from '../../utility/collapse'
 import { useAccordionContext, useAccordionItemContext } from './accordion-context'
 import { AccordionBody } from './accordion-body'
 import styles from './accordion.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type AccordionContentRootAttributes = Pick<HTMLAttributes<HTMLElement>, 'children' | 'title'>
 
@@ -31,23 +32,26 @@ export function AccordionContent({
   const composed = hasPart(children, [AccordionBody])
 
   return (
-    <Collapse
-      aria-labelledby={item.triggerId}
-      as="section"
-      className={className}
-      data-loica-accordion-content=""
-      id={item.contentId}
-      open={item.open}
-      ref={ref}
-      style={style}
-      variant="unstyled"
-      {...rest}
-    >
-      {composed ? (
-        <CollapseClip>{children}</CollapseClip>
-      ) : (
-        <CollapseBody className={joinClasses(isStyled && styles.body)}>{children}</CollapseBody>
-      )}
-    </Collapse>
+    <>
+      <Styles of={styles} />
+      <Collapse
+        aria-labelledby={item.triggerId}
+        as="section"
+        className={className}
+        data-loica-accordion-content=""
+        id={item.contentId}
+        open={item.open}
+        ref={ref}
+        style={style}
+        variant="unstyled"
+        {...rest}
+      >
+        {composed ? (
+          <CollapseClip>{children}</CollapseClip>
+        ) : (
+          <CollapseBody className={joinClasses(isStyled && styles.body)}>{children}</CollapseBody>
+        )}
+      </Collapse>
+    </>
   )
 }

@@ -6,6 +6,7 @@ import { mergeRefs } from '../../../overlay/trigger'
 import type { ComponentProps } from '../../../theme'
 import { useModalContext } from './modal-context'
 import styles from './modal.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type ModalBodyRootAttributes = Pick<HTMLAttributes<HTMLElement>, 'children'>
 
@@ -33,14 +34,17 @@ export function ModalBody({ children, className = '', ref, style }: ModalBodyPro
   const scrollableProps = scrolls ? { 'aria-labelledby': titleId, tabIndex: 0 } : undefined
 
   return (
-    <section
-      {...scrollableProps}
-      className={classes}
-      id={bodyId}
-      ref={mergeRefs<HTMLElement>(element, ref)}
-      style={style}
-    >
-      {children}
-    </section>
+    <>
+      <Styles of={styles} />
+      <section
+        {...scrollableProps}
+        className={classes}
+        id={bodyId}
+        ref={mergeRefs<HTMLElement>(element, ref)}
+        style={style}
+      >
+        {children}
+      </section>
+    </>
   )
 }

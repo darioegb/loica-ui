@@ -15,6 +15,7 @@ import { useSidebarStyle } from './sidebar-context'
 import { SidebarItemIcon } from './sidebar-item-icon'
 import { SidebarItemLabel } from './sidebar-item-label'
 import styles from './sidebar.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface SidebarItemOwnProps {
   /**
@@ -64,22 +65,25 @@ export function SidebarItem({
   const { isStyled } = useSidebarStyle('SidebarItem')
 
   return (
-    <NavLink
-      active={active}
-      className={joinClasses(isStyled && styles.item, className)}
-      dataAttribute="data-loica-sidebar-item"
-      disabled={disabled}
-      ref={ref}
-      {...rest}
-    >
-      {hasPart(children, ITEM_PARTS) ? (
-        children
-      ) : (
-        <>
-          {icon ? <SidebarItemIcon>{icon}</SidebarItemIcon> : null}
-          <SidebarItemLabel>{children}</SidebarItemLabel>
-        </>
-      )}
-    </NavLink>
+    <>
+      <Styles of={styles} />
+      <NavLink
+        active={active}
+        className={joinClasses(isStyled && styles.item, className)}
+        dataAttribute="data-loica-sidebar-item"
+        disabled={disabled}
+        ref={ref}
+        {...rest}
+      >
+        {hasPart(children, ITEM_PARTS) ? (
+          children
+        ) : (
+          <>
+            {icon ? <SidebarItemIcon>{icon}</SidebarItemIcon> : null}
+            <SidebarItemLabel>{children}</SidebarItemLabel>
+          </>
+        )}
+      </NavLink>
+    </>
   )
 }

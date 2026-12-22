@@ -6,6 +6,7 @@ import type { ComponentProps } from '../../../theme'
 import { formatColor, parseColor } from './color-math'
 import { useColorPickerContext } from './colorpicker-context'
 import styles from './colorpicker.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type ColorPickerSwatchesProps = Omit<ComponentProps, 'index'> & RefAttributes<HTMLDivElement>
 
@@ -26,30 +27,39 @@ export function ColorPickerSwatches({
     const parsed = parseColor(swatch)
     return parsed ? [{ color: parsed, swatch }] : []
   })
-  if (known.length === 0) return null
+  if (known.length === 0)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <div
-      aria-label={labels.swatches}
-      className={joinClasses(isStyled && styles.swatches, className)}
-      data-loica-colorpicker-swatches=""
-      ref={ref}
-      role="group"
-      style={style}
-    >
-      {known.map(({ color, swatch }) => (
-        <button
-          aria-label={swatch}
-          aria-pressed={formatColor(color, format, alpha) === state.text}
-          className={isStyled ? styles.swatch : undefined}
-          data-loica-colorpicker-swatch=""
-          disabled={blocked}
-          key={swatch}
-          onClick={() => state.setColor(color)}
-          style={{ '--colorpicker-swatch': swatch } as CSSProperties}
-          type="button"
-        />
-      ))}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-label={labels.swatches}
+        className={joinClasses(isStyled && styles.swatches, className)}
+        data-loica-colorpicker-swatches=""
+        ref={ref}
+        role="group"
+        style={style}
+      >
+        {known.map(({ color, swatch }) => (
+          <button
+            aria-label={swatch}
+            aria-pressed={formatColor(color, format, alpha) === state.text}
+            className={isStyled ? styles.swatch : undefined}
+            data-loica-colorpicker-swatch=""
+            disabled={blocked}
+            key={swatch}
+            onClick={() => state.setColor(color)}
+            style={{ '--colorpicker-swatch': swatch } as CSSProperties}
+            type="button"
+          />
+        ))}
+      </div>
+    </>
   )
 }

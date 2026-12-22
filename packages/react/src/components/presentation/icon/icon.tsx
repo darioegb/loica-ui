@@ -3,6 +3,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import styles from './icon.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type IconVariant = 'default' | 'unstyled'
 
@@ -58,18 +59,21 @@ export function Icon({
   const isStyled = variant !== 'unstyled'
 
   return (
-    <span
-      aria-hidden={label ? undefined : true}
-      className={joinClasses(isStyled && styles.icon, isStyled && styles[size], className)}
-      data-loica-icon=""
-      ref={ref}
-      style={iconColorVars(colorScheme, style)}
-      {...rest}
-    >
-      <span aria-hidden="true" data-loica-icon-glyph="">
-        {children}
+    <>
+      <Styles of={styles} />
+      <span
+        aria-hidden={label ? undefined : true}
+        className={joinClasses(isStyled && styles.icon, isStyled && styles[size], className)}
+        data-loica-icon=""
+        ref={ref}
+        style={iconColorVars(colorScheme, style)}
+        {...rest}
+      >
+        <span aria-hidden="true" data-loica-icon-glyph="">
+          {children}
+        </span>
+        {label ? <span data-loica-icon-label="">{label}</span> : null}
       </span>
-      {label ? <span data-loica-icon-label="">{label}</span> : null}
-    </span>
+    </>
   )
 }

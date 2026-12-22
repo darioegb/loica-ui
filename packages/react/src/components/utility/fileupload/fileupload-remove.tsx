@@ -4,6 +4,7 @@ import type { ReactNode, RefAttributes } from 'react'
 import { OverlayClose, type OverlayCloseProps } from '../../../overlay/overlay-close'
 import { useFileUploadContext, useFileUploadItemContext } from './fileupload-context'
 import styles from './fileupload.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type FileUploadRemoveProps = OverlayCloseProps & RefAttributes<HTMLElement>
 
@@ -15,16 +16,25 @@ export type FileUploadRemoveProps = OverlayCloseProps & RefAttributes<HTMLElemen
 export function FileUploadRemove({ label, ref, ...props }: FileUploadRemoveProps): ReactNode {
   const { inactive, isStyled, labels, remove } = useFileUploadContext('FileUploadRemove')
   const { file } = useFileUploadItemContext('FileUploadRemove')
-  if (inactive) return null
+  if (inactive)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   return (
-    <OverlayClose
-      {...props}
-      closeClassName={isStyled ? styles.remove : undefined}
-      data-loica-fileupload-remove=""
-      label={label ?? labels.remove(file)}
-      onClose={() => remove(file)}
-      ref={ref}
-    />
+    <>
+      <Styles of={styles} />
+      <OverlayClose
+        {...props}
+        closeClassName={isStyled ? styles.remove : undefined}
+        data-loica-fileupload-remove=""
+        label={label ?? labels.remove(file)}
+        onClose={() => remove(file)}
+        ref={ref}
+      />
+    </>
   )
 }

@@ -9,6 +9,7 @@ import { SelectGroupContext } from './select-group-context'
 import { SelectGroupLabel } from './select-group-label'
 import { hasPart } from '../../../overlay/has-part'
 import styles from './select.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface SelectGroupOwnProps {
   /** The options of the group, and optionally a `SelectGroupLabel`. */
@@ -37,24 +38,27 @@ export function SelectGroup({
   const groupContext = useMemo(() => ({ labelId }), [labelId])
 
   return (
-    <SelectGroupContext.Provider value={groupContext}>
-      <div
-        aria-labelledby={labelId}
-        className={joinClasses(isStyled && styles.group, className)}
-        data-loica-select-group=""
-        ref={ref}
-        role="group"
-        style={style}
-      >
-        {hasPart(children, [SelectGroupLabel]) ? (
-          children
-        ) : (
-          <>
-            <SelectGroupLabel>{label}</SelectGroupLabel>
-            {children}
-          </>
-        )}
-      </div>
-    </SelectGroupContext.Provider>
+    <>
+      <Styles of={styles} />
+      <SelectGroupContext.Provider value={groupContext}>
+        <div
+          aria-labelledby={labelId}
+          className={joinClasses(isStyled && styles.group, className)}
+          data-loica-select-group=""
+          ref={ref}
+          role="group"
+          style={style}
+        >
+          {hasPart(children, [SelectGroupLabel]) ? (
+            children
+          ) : (
+            <>
+              <SelectGroupLabel>{label}</SelectGroupLabel>
+              {children}
+            </>
+          )}
+        </div>
+      </SelectGroupContext.Provider>
+    </>
   )
 }

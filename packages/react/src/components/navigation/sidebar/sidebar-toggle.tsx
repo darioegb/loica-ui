@@ -10,6 +10,7 @@ import type { ComponentProps } from '../../../theme'
 import { useSidebarContext } from './sidebar-context'
 import styles from './sidebar.module.css'
 import { useLabels } from '../../../locale/locale-provider'
+import { Styles } from '../../../overlay/styles'
 
 export interface SidebarToggleOwnProps {
   /** Replaces the icon of the button. */
@@ -60,24 +61,27 @@ export function SidebarToggle({
   const expanded = isMobile ? open : !collapsed
 
   return (
-    <button
-      aria-controls={panelId}
-      aria-expanded={mounted ? expanded : undefined}
-      aria-label={text.label}
-      className={joinClasses(variant !== 'unstyled' && styles.toggle, className)}
-      data-loica-sidebar-toggle=""
-      onClick={(event) => {
-        onClick?.(event)
-        if (event.defaultPrevented) return
-        if (isMobile) setOpen(!open)
-        else setCollapsed(!collapsed)
-      }}
-      ref={toggleRef}
-      style={style}
-      type="button"
-      {...rest}
-    >
-      {children ?? icon ?? <MenuIcon />}
-    </button>
+    <>
+      <Styles of={styles} />
+      <button
+        aria-controls={panelId}
+        aria-expanded={mounted ? expanded : undefined}
+        aria-label={text.label}
+        className={joinClasses(variant !== 'unstyled' && styles.toggle, className)}
+        data-loica-sidebar-toggle=""
+        onClick={(event) => {
+          onClick?.(event)
+          if (event.defaultPrevented) return
+          if (isMobile) setOpen(!open)
+          else setCollapsed(!collapsed)
+        }}
+        ref={toggleRef}
+        style={style}
+        type="button"
+        {...rest}
+      >
+        {children ?? icon ?? <MenuIcon />}
+      </button>
+    </>
   )
 }

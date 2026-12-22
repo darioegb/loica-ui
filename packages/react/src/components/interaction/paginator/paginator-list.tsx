@@ -11,6 +11,7 @@ import { PaginatorNext } from './paginator-next'
 import { PaginatorPages } from './paginator-pages'
 import { PaginatorPrevious } from './paginator-previous'
 import styles from './paginator.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PaginatorListRootAttributes = Pick<HTMLAttributes<HTMLUListElement>, 'children' | 'id'>
 
@@ -32,34 +33,37 @@ export function PaginatorList({
   const { isStyled, showEdges } = usePaginatorContext('PaginatorList')
 
   return (
-    <ul
-      className={joinClasses(isStyled && styles.list, className)}
-      data-loica-paginator-list=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {children ?? (
-        <>
-          {showEdges ? (
+    <>
+      <Styles of={styles} />
+      <ul
+        className={joinClasses(isStyled && styles.list, className)}
+        data-loica-paginator-list=""
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {children ?? (
+          <>
+            {showEdges ? (
+              <PaginatorItem>
+                <PaginatorFirst />
+              </PaginatorItem>
+            ) : null}
             <PaginatorItem>
-              <PaginatorFirst />
+              <PaginatorPrevious />
             </PaginatorItem>
-          ) : null}
-          <PaginatorItem>
-            <PaginatorPrevious />
-          </PaginatorItem>
-          <PaginatorPages />
-          <PaginatorItem>
-            <PaginatorNext />
-          </PaginatorItem>
-          {showEdges ? (
+            <PaginatorPages />
             <PaginatorItem>
-              <PaginatorLast />
+              <PaginatorNext />
             </PaginatorItem>
-          ) : null}
-        </>
-      )}
-    </ul>
+            {showEdges ? (
+              <PaginatorItem>
+                <PaginatorLast />
+              </PaginatorItem>
+            ) : null}
+          </>
+        )}
+      </ul>
+    </>
   )
 }

@@ -3,6 +3,7 @@ import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import type { FontWeightName } from '../shared/font-weight'
 import styles from './heading.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
@@ -90,21 +91,24 @@ export function Heading({
   const inherits = resolvedSize === 'inherit'
   const isStyled = variant !== 'unstyled'
   return (
-    <Element
-      className={joinClasses(
-        isStyled && styles.heading,
-        isStyled && sizeClass[inherits ? level : resolvedSize],
-        isStyled && inherits && styles.sizeInherit,
-        isStyled && weight && weightClass[weight],
-        truncate && styles.truncate,
-        className,
-      )}
-      data-loica-heading=""
-      data-size={resolvedSize}
-      data-truncate={truncate ? '' : undefined}
-      data-weight={weight}
-      ref={ref}
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <Element
+        className={joinClasses(
+          isStyled && styles.heading,
+          isStyled && sizeClass[inherits ? level : resolvedSize],
+          isStyled && inherits && styles.sizeInherit,
+          isStyled && weight && weightClass[weight],
+          truncate && styles.truncate,
+          className,
+        )}
+        data-loica-heading=""
+        data-size={resolvedSize}
+        data-truncate={truncate ? '' : undefined}
+        data-weight={weight}
+        ref={ref}
+        {...rest}
+      />
+    </>
   )
 }

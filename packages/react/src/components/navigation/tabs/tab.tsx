@@ -7,6 +7,7 @@ import { Button } from '../../interaction/button'
 import type { ComponentProps } from '../../../theme'
 import styles from './tabs.module.css'
 import { getPanelId, getTabId, useTabIndex, useTabsContext } from './tabs-context'
+import { Styles } from '../../../overlay/styles'
 
 export interface TabOwnProps {
   /** The text of the tab. */
@@ -69,26 +70,29 @@ export function Tab({
   }
 
   return (
-    <Button
-      aria-controls={isActive ? getPanelId(baseId, index) : undefined}
-      aria-selected={isActive}
-      className={joinClasses(isStyled && styles.tab, isStyled && styles[size], className)}
-      data-active={isActive ? '' : undefined}
-      data-loica-tabs-tab=""
-      disabled={disabled}
-      iconLeft={extraContentLeft}
-      iconRight={extraContentRight}
-      id={getTabId(baseId, index)}
-      onClick={() => select(index)}
-      onKeyDown={handleKeyDown}
-      ref={ref}
-      role="tab"
-      tabIndex={isActive ? 0 : -1}
-      variant="unstyled"
-      {...rest}
-    >
-      {label}
-      {children}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        aria-controls={isActive ? getPanelId(baseId, index) : undefined}
+        aria-selected={isActive}
+        className={joinClasses(isStyled && styles.tab, isStyled && styles[size], className)}
+        data-active={isActive ? '' : undefined}
+        data-loica-tabs-tab=""
+        disabled={disabled}
+        iconLeft={extraContentLeft}
+        iconRight={extraContentRight}
+        id={getTabId(baseId, index)}
+        onClick={() => select(index)}
+        onKeyDown={handleKeyDown}
+        ref={ref}
+        role="tab"
+        tabIndex={isActive ? 0 : -1}
+        variant="unstyled"
+        {...rest}
+      >
+        {label}
+        {children}
+      </Button>
+    </>
   )
 }

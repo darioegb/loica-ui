@@ -6,6 +6,7 @@ import { schemeVar } from '../../../theme'
 import { CollapseBody } from './collapse-body'
 import { CollapseClip } from './collapse-clip'
 import styles from './collapse.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type CollapseVariant = 'accent' | 'filled' | 'outline' | 'unstyled'
 
@@ -87,20 +88,23 @@ export function Collapse({
   )
 
   return (
-    <Root
-      className={joinClasses(
-        isStyled && styles.collapse,
-        isStyled && styles[variant],
-        isStyled && styles[size],
-        className,
-      )}
-      data-open={open ? '' : undefined}
-      data-loica-collapse=""
-      ref={ref as Ref<HTMLDivElement>}
-      style={collapseColorVars(colorScheme, style)}
-      {...rest}
-    >
-      {content}
-    </Root>
+    <>
+      <Styles of={styles} />
+      <Root
+        className={joinClasses(
+          isStyled && styles.collapse,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-open={open ? '' : undefined}
+        data-loica-collapse=""
+        ref={ref as Ref<HTMLDivElement>}
+        style={collapseColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {content}
+      </Root>
+    </>
   )
 }

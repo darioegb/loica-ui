@@ -38,7 +38,7 @@ export function Providers({
 
   return (
     <PreferencesContext.Provider value={value}>
-      <ThemeProvider defaultColorMode={colorMode} style={{ minHeight: '100vh' }} theme={theme}>
+      <ThemeProvider defaultColorMode={colorMode} layers="theme, base, loica, components, utilities" style={{ minHeight: '100vh' }} theme={theme}>
         <LoicaLocale>
           <LinkProvider component={NextLink}>
             <ConfirmProvider>

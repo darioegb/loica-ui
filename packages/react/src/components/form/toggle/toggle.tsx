@@ -12,6 +12,7 @@ import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { joinClasses } from '../../../overlay/class-names'
 import styles from './toggle.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface ToggleOwnProps {
   /**
@@ -95,27 +96,30 @@ export function Toggle({
   }
 
   return (
-    <input
-      aria-readonly={readOnly || undefined}
-      className={joinClasses(
-        isStyled && styles.toggle,
-        isStyled && styles[size],
-        isStyled && styles[variant],
-        isStyled && isInvalid && styles.invalid,
-        className,
-      )}
-      data-disabled={disabled ? '' : undefined}
-      data-invalid={isInvalid ? '' : undefined}
-      data-loica-toggle=""
-      data-readonly={readOnly ? '' : undefined}
-      disabled={disabled}
-      onChange={onChange ? ignoreWhenReadOnly : undefined}
-      onClick={preventWhenReadOnly}
-      ref={ref}
-      role="switch"
-      style={toggleColorVars(isInvalid ? 'error' : colorScheme, style)}
-      type="checkbox"
-      {...rest}
-    />
+    <>
+      <Styles of={styles} />
+      <input
+        aria-readonly={readOnly || undefined}
+        className={joinClasses(
+          isStyled && styles.toggle,
+          isStyled && styles[size],
+          isStyled && styles[variant],
+          isStyled && isInvalid && styles.invalid,
+          className,
+        )}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={isInvalid ? '' : undefined}
+        data-loica-toggle=""
+        data-readonly={readOnly ? '' : undefined}
+        disabled={disabled}
+        onChange={onChange ? ignoreWhenReadOnly : undefined}
+        onClick={preventWhenReadOnly}
+        ref={ref}
+        role="switch"
+        style={toggleColorVars(isInvalid ? 'error' : colorScheme, style)}
+        type="checkbox"
+        {...rest}
+      />
+    </>
   )
 }

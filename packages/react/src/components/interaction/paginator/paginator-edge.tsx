@@ -15,6 +15,7 @@ import { Button } from '../button'
 import { type PaginatorContextValue, usePaginatorContext } from './paginator-context'
 import { opensElsewhere } from './paginator-link'
 import styles from './paginator.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PaginatorEdgeRootAttributes = Pick<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -90,27 +91,30 @@ export function PaginatorEdge({
   }, [atEnd])
 
   return (
-    <Button
-      aria-label={ariaLabel ?? paginator.labels[edge]}
-      className={joinClasses(paginator.isStyled && styles.edge, className)}
-      colorScheme="secondary"
-      disabled={paginator.disabled || disabled || atEnd}
-      href={paginator.getHref?.(target(paginator))}
-      onClick={(event) => {
-        onClick?.(event)
-        if (event.defaultPrevented) return
-        if (paginator.getHref && opensElsewhere(event)) return
-        activated.current = true
-        paginator.go(target(paginator))
-      }}
-      ref={mergeRefs(ref, button)}
-      shape={paginator.shape}
-      size={paginator.size}
-      style={style}
-      variant={paginator.variants.other}
-      {...rest}
-    >
-      {children ?? icon}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        aria-label={ariaLabel ?? paginator.labels[edge]}
+        className={joinClasses(paginator.isStyled && styles.edge, className)}
+        colorScheme="secondary"
+        disabled={paginator.disabled || disabled || atEnd}
+        href={paginator.getHref?.(target(paginator))}
+        onClick={(event) => {
+          onClick?.(event)
+          if (event.defaultPrevented) return
+          if (paginator.getHref && opensElsewhere(event)) return
+          activated.current = true
+          paginator.go(target(paginator))
+        }}
+        ref={mergeRefs(ref, button)}
+        shape={paginator.shape}
+        size={paginator.size}
+        style={style}
+        variant={paginator.variants.other}
+        {...rest}
+      >
+        {children ?? icon}
+      </Button>
+    </>
   )
 }

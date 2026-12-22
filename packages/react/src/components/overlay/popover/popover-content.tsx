@@ -7,6 +7,7 @@ import { useFloatingPanel } from '../../../overlay/use-floating-panel'
 import { mergeRefs } from '../../../overlay/trigger'
 import { usePopoverContext } from './popover-context'
 import styles from './popover.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PopoverContentRootAttributes = Pick<
   HTMLAttributes<HTMLDialogElement>,
@@ -42,7 +43,13 @@ export function PopoverContent({
   })
   useFocusTrap(panel, { active: open, isTopmost, returnFocus: trigger, trap: false })
 
-  if (!open) return null
+  if (!open)
+    return (
+      <>
+        <Styles of={styles} />
+        {null}
+      </>
+    )
 
   const classes = [
     isStyled && styles.content,
@@ -54,19 +61,22 @@ export function PopoverContent({
     .join(' ')
 
   return (
-    <Portal>
-      <dialog
-        {...rest}
-        className={classes}
-        data-placement={position.placement}
-        data-loica-dialog=""
-        id={contentId}
-        open
-        ref={mergeRefs<HTMLDialogElement>(setPanel, ref)}
-        style={{ ...position.style, opacity: position.isPositioned ? undefined : 0, ...style }}
-      >
-        {children}
-      </dialog>
-    </Portal>
+    <>
+      <Styles of={styles} />
+      <Portal>
+        <dialog
+          {...rest}
+          className={classes}
+          data-placement={position.placement}
+          data-loica-dialog=""
+          id={contentId}
+          open
+          ref={mergeRefs<HTMLDialogElement>(setPanel, ref)}
+          style={{ ...position.style, opacity: position.isPositioned ? undefined : 0, ...style }}
+        >
+          {children}
+        </dialog>
+      </Portal>
+    </>
   )
 }

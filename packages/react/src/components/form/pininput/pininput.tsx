@@ -12,6 +12,7 @@ import { PinInputCell } from './pininput-cell'
 import type { PinInputType } from './pin-utils'
 import styles from './pininput.module.css'
 import { usePinInput } from './use-pin-input'
+import { Styles } from '../../../overlay/styles'
 
 export interface PinInputLabels {
   input: (index: number, length: number) => string
@@ -185,42 +186,45 @@ export function PinInput({
   }, [cells, fieldLabel, tabbable])
 
   return (
-    <fieldset
-      aria-describedby={describedBy}
-      aria-invalid={invalid || undefined}
-      aria-label={ariaLabel}
-      aria-labelledby={labelledBy}
-      className={classes}
-      data-disabled={disabled ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
-      data-loica-pininput=""
-      data-readonly={readOnly ? '' : undefined}
-      disabled={disabled}
-      id={id}
-      ref={ref}
-      style={colorVars}
-      {...rest}
-    >
-      {[...new Array(length).keys()].map((index) => (
-        <PinInputCell
-          autoComplete={autoComplete}
-          disabled={disabled}
-          index={index}
-          invalid={invalid}
-          isStyled={isStyled}
-          key={index}
-          label={text.input(index + 1, length)}
-          mask={mask}
-          pin={pin}
-          placeholder={placeholder}
-          readOnly={readOnly}
-          required={required}
-          type={type}
-        />
-      ))}
-      {name ? (
-        <input data-loica-pininput-hidden="" name={name} type="hidden" value={pin.value} />
-      ) : null}
-    </fieldset>
+    <>
+      <Styles of={styles} />
+      <fieldset
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        className={classes}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={invalid ? '' : undefined}
+        data-loica-pininput=""
+        data-readonly={readOnly ? '' : undefined}
+        disabled={disabled}
+        id={id}
+        ref={ref}
+        style={colorVars}
+        {...rest}
+      >
+        {[...new Array(length).keys()].map((index) => (
+          <PinInputCell
+            autoComplete={autoComplete}
+            disabled={disabled}
+            index={index}
+            invalid={invalid}
+            isStyled={isStyled}
+            key={index}
+            label={text.input(index + 1, length)}
+            mask={mask}
+            pin={pin}
+            placeholder={placeholder}
+            readOnly={readOnly}
+            required={required}
+            type={type}
+          />
+        ))}
+        {name ? (
+          <input data-loica-pininput-hidden="" name={name} type="hidden" value={pin.value} />
+        ) : null}
+      </fieldset>
+    </>
   )
 }

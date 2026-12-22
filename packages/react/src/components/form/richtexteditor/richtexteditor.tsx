@@ -20,6 +20,7 @@ import {
 import { RichTextEditorToolbar } from './richtexteditor-toolbar'
 import type { RichTextEditorProps } from './richtexteditor-types'
 import styles from './richtexteditor.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export type {
   RichTextEditorContentOwnProps,
@@ -159,33 +160,36 @@ export function RichTextEditor({
   } as CSSProperties
 
   return (
-    <RichTextEditorContext.Provider value={context}>
-      <RichTextEditorContentDefaultsContext.Provider
-        value={{ props: { ...rest, placeholder }, ref }}
-      >
-        <div
-          className={joinClasses(
-            isStyled && styles.base,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            isStyled && invalid && styles.invalid,
-            isStyled && disabled && styles.disabled,
-            className,
-          )}
-          data-disabled={disabled ? '' : undefined}
-          data-invalid={invalid ? '' : undefined}
-          data-loica-richtexteditor=""
-          data-readonly={readOnly ? '' : undefined}
-          style={vars}
+    <>
+      <Styles of={styles} />
+      <RichTextEditorContext.Provider value={context}>
+        <RichTextEditorContentDefaultsContext.Provider
+          value={{ props: { ...rest, placeholder }, ref }}
         >
-          {children ?? (
-            <>
-              {toolbar ? <RichTextEditorToolbar /> : null}
-              <RichTextEditorContent />
-            </>
-          )}
-        </div>
-      </RichTextEditorContentDefaultsContext.Provider>
-    </RichTextEditorContext.Provider>
+          <div
+            className={joinClasses(
+              isStyled && styles.base,
+              isStyled && styles[variant],
+              isStyled && styles[size],
+              isStyled && invalid && styles.invalid,
+              isStyled && disabled && styles.disabled,
+              className,
+            )}
+            data-disabled={disabled ? '' : undefined}
+            data-invalid={invalid ? '' : undefined}
+            data-loica-richtexteditor=""
+            data-readonly={readOnly ? '' : undefined}
+            style={vars}
+          >
+            {children ?? (
+              <>
+                {toolbar ? <RichTextEditorToolbar /> : null}
+                <RichTextEditorContent />
+              </>
+            )}
+          </div>
+        </RichTextEditorContentDefaultsContext.Provider>
+      </RichTextEditorContext.Provider>
+    </>
   )
 }

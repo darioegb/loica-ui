@@ -8,6 +8,7 @@ import { lazyLoadContent } from '../../../utils/lazy'
 import type { ComponentProps } from '../../../theme'
 import styles from './tabs.module.css'
 import { getPanelId, getTabId, useTabIndex, useTabsContext } from './tabs-context'
+import { Styles } from '../../../overlay/styles'
 
 export interface TabPanelOwnProps {
   /**
@@ -38,23 +39,26 @@ export function TabPanel({
   const tabContent = lazy ? lazyLoadContent(children) : children
 
   return (
-    <div
-      aria-labelledby={getTabId(baseId, index)}
-      className={joinClasses(isStyled && styles.panel, className)}
-      data-loica-tabs-panel=""
-      id={getPanelId(baseId, index)}
-      ref={ref}
-      role="tabpanel"
-      tabIndex={0}
-      {...rest}
-    >
-      {lazy ? (
-        <Suspense fallback={<Loader colorScheme={colorScheme} />}>
-          {createElement(tabContent as LazyExoticComponent<() => ReactNode>)}
-        </Suspense>
-      ) : (
-        (tabContent as ReactNode)
-      )}
-    </div>
+    <>
+      <Styles of={styles} />
+      <div
+        aria-labelledby={getTabId(baseId, index)}
+        className={joinClasses(isStyled && styles.panel, className)}
+        data-loica-tabs-panel=""
+        id={getPanelId(baseId, index)}
+        ref={ref}
+        role="tabpanel"
+        tabIndex={0}
+        {...rest}
+      >
+        {lazy ? (
+          <Suspense fallback={<Loader colorScheme={colorScheme} />}>
+            {createElement(tabContent as LazyExoticComponent<() => ReactNode>)}
+          </Suspense>
+        ) : (
+          (tabContent as ReactNode)
+        )}
+      </div>
+    </>
   )
 }

@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, CSSProperties, ReactNode, RefAttributes } fr
 import { joinClasses } from '../../../overlay/class-names'
 import { Button } from '../../interaction/button'
 import styles from './picker-trigger.module.css'
+import { Styles } from '../../../overlay/styles'
 
 export interface PickerTriggerOwnProps {
   className?: string
@@ -35,22 +36,25 @@ export function PickerTrigger({
   ...rest
 }: Readonly<PickerTriggerProps>): ReactNode {
   return (
-    <Button
-      aria-controls={open ? controls : undefined}
-      aria-expanded={open}
-      aria-haspopup="dialog"
-      aria-label={label}
-      className={joinClasses(!unstyled && styles.trigger, className)}
-      data-open={open ? '' : undefined}
-      disabled={disabled}
-      onClick={onClick}
-      ref={ref}
-      shape="pill"
-      style={style}
-      variant={unstyled ? 'unstyled' : 'icon'}
-      {...rest}
-    >
-      {icon}
-    </Button>
+    <>
+      <Styles of={styles} />
+      <Button
+        aria-controls={open ? controls : undefined}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={label}
+        className={joinClasses(!unstyled && styles.trigger, className)}
+        data-open={open ? '' : undefined}
+        disabled={disabled}
+        onClick={onClick}
+        ref={ref}
+        shape="pill"
+        style={style}
+        variant={unstyled ? 'unstyled' : 'icon'}
+        {...rest}
+      >
+        {icon}
+      </Button>
+    </>
   )
 }

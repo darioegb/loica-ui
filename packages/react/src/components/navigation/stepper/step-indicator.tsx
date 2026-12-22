@@ -8,6 +8,7 @@ import { StepIndicatorContent } from './step-indicator-content'
 import { StepIndicatorLabel } from './step-indicator-label'
 import { useStepContext, useStepperContext } from './stepper-context'
 import styles from './stepper.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type StepIndicatorRootAttributes = Pick<HTMLAttributes<HTMLSpanElement>, 'children'>
 
@@ -34,22 +35,25 @@ export function StepIndicator({
   const { status } = useStepContext('StepIndicator')
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.indicator, className)}
-      data-loica-step-indicator=""
-      data-state={status}
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      {hasPart(children, INDICATOR_PARTS) ? (
-        children
-      ) : (
-        <>
-          <StepIndicatorContent>{children}</StepIndicatorContent>
-          <StepIndicatorLabel />
-        </>
-      )}
-    </span>
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.indicator, className)}
+        data-loica-step-indicator=""
+        data-state={status}
+        ref={ref}
+        style={style}
+        {...rest}
+      >
+        {hasPart(children, INDICATOR_PARTS) ? (
+          children
+        ) : (
+          <>
+            <StepIndicatorContent>{children}</StepIndicatorContent>
+            <StepIndicatorLabel />
+          </>
+        )}
+      </span>
+    </>
   )
 }

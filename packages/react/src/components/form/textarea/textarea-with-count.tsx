@@ -9,6 +9,7 @@ import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { isTextareaInvalid, textareaColorVars, textareaFieldClasses } from './textarea-styles'
 import type { TextareaLabels, TextareaProps } from './textarea-types'
 import styles from './textarea.module.css'
+import { Styles } from '../../../overlay/styles'
 
 const createDefaultLabels = (locale: string): TextareaLabels => {
   const number = createCountFormatter(locale)
@@ -70,41 +71,44 @@ export function TextareaWithCount({
   }
 
   return (
-    <div
-      {...state}
-      className={className}
-      data-loica-textarea-group=""
-      style={textareaColorVars(invalid ? 'error' : colorScheme, style)}
-    >
-      <textarea
-        {...rest}
+    <>
+      <Styles of={styles} />
+      <div
         {...state}
-        aria-describedby={describedBy}
-        className={textareaFieldClasses({
-          disabled: Boolean(disabled),
-          invalid,
-          resize,
-          shape,
-          size,
-          variant,
-        })}
-        data-loica-textarea-field=""
-        disabled={disabled}
-        onChange={handleChange}
-        ref={ref}
-      />
-      <span
-        {...state}
-        className={joinClasses(isStyled && styles.count)}
-        data-limit={remaining !== undefined && remaining <= 0 ? '' : undefined}
-        data-loica-textarea-count=""
-        id={countId}
+        className={className}
+        data-loica-textarea-group=""
+        style={textareaColorVars(invalid ? 'error' : colorScheme, style)}
       >
-        {text.count(count, rest.maxLength)}
-      </span>
-      <output data-loica-textarea-status="" style={visuallyHidden}>
-        {announcement}
-      </output>
-    </div>
+        <textarea
+          {...rest}
+          {...state}
+          aria-describedby={describedBy}
+          className={textareaFieldClasses({
+            disabled: Boolean(disabled),
+            invalid,
+            resize,
+            shape,
+            size,
+            variant,
+          })}
+          data-loica-textarea-field=""
+          disabled={disabled}
+          onChange={handleChange}
+          ref={ref}
+        />
+        <span
+          {...state}
+          className={joinClasses(isStyled && styles.count)}
+          data-limit={remaining !== undefined && remaining <= 0 ? '' : undefined}
+          data-loica-textarea-count=""
+          id={countId}
+        >
+          {text.count(count, rest.maxLength)}
+        </span>
+        <output data-loica-textarea-status="" style={visuallyHidden}>
+          {announcement}
+        </output>
+      </div>
+    </>
   )
 }

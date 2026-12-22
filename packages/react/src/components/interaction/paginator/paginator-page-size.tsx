@@ -7,6 +7,7 @@ import type { ComponentProps } from '../../../theme'
 import { Select, SelectContent, SelectOption, SelectTrigger } from '../../form/select'
 import { usePaginatorContext } from './paginator-context'
 import styles from './paginator.module.css'
+import { Styles } from '../../../overlay/styles'
 
 type PaginatorPageSizeRootAttributes = Pick<
   HTMLAttributes<HTMLSpanElement>,
@@ -52,36 +53,39 @@ export function PaginatorPageSize({
   )
 
   return (
-    <span
-      className={joinClasses(isStyled && styles.pageSize, className)}
-      data-disabled={disabled ? '' : undefined}
-      data-loica-paginator-page-size=""
-      ref={ref}
-      style={style}
-      {...rest}
-    >
-      <Select
-        colorScheme={colorScheme}
-        disabled={disabled}
-        onValueChange={(value) => setPageSize(Number(value))}
-        shape={shape}
-        size={size}
-        value={String(pageSize)}
-        variant={isStyled ? 'outline' : 'unstyled'}
+    <>
+      <Styles of={styles} />
+      <span
+        className={joinClasses(isStyled && styles.pageSize, className)}
+        data-disabled={disabled ? '' : undefined}
+        data-loica-paginator-page-size=""
+        ref={ref}
+        style={style}
+        {...rest}
       >
-        {children ?? (
-          <>
-            <SelectTrigger aria-label={ariaLabel ?? labels.pageSize} />
-            <SelectContent>
-              {sizes.map((option) => (
-                <SelectOption key={option} value={String(option)}>
-                  {option}
-                </SelectOption>
-              ))}
-            </SelectContent>
-          </>
-        )}
-      </Select>
-    </span>
+        <Select
+          colorScheme={colorScheme}
+          disabled={disabled}
+          onValueChange={(value) => setPageSize(Number(value))}
+          shape={shape}
+          size={size}
+          value={String(pageSize)}
+          variant={isStyled ? 'outline' : 'unstyled'}
+        >
+          {children ?? (
+            <>
+              <SelectTrigger aria-label={ariaLabel ?? labels.pageSize} />
+              <SelectContent>
+                {sizes.map((option) => (
+                  <SelectOption key={option} value={String(option)}>
+                    {option}
+                  </SelectOption>
+                ))}
+              </SelectContent>
+            </>
+          )}
+        </Select>
+      </span>
+    </>
   )
 }
