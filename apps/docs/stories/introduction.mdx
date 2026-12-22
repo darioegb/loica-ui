@@ -67,7 +67,9 @@ import '@loica-ui/react/css/input.css'
 
 The files of the parts are the ones of the component (`css/modal.css` styles `ModalContent`, `ModalHeader`...). The
 imports between the sheets are plain CSS `@import`. `tokens.css` is not one of them, so a bundler that does not
-remove the repeated imports does not copy the tokens in every sheet. Do not mix them with `styles.css`: it already has
+remove the repeated imports does not copy the tokens in every sheet. The order of your imports does not matter: each
+sheet lives in a sublayer of `loica` as deep as its imports, so a component's rules win over those of the components it
+renders even if a bundler repeats one of them later. Do not mix them with `styles.css`: it already has
 everything.
 
 A component whose stylesheet is missing renders without styles and with no error from the browser, so in development

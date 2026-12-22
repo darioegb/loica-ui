@@ -9,6 +9,8 @@ export interface CssUnit {
   css: string
   /** The other units the components of this one render, so their CSS has to come with it. */
   imports: string[]
+  /** `0` for a unit that imports none, one more than the deepest unit it imports otherwise. */
+  depth: number
 }
 
 /**
@@ -110,7 +112,22 @@ export async function buildCssUnits(srcDir: string): Promise<Record<string, CssU
     imports.delete(name)
     if (unit.css.length === 0 && imports.size === 0) continue
     const css = (await Promise.all(unit.css.sort().map(compileModule))).join('')
-    result[name] = { css, imports: [...imports].sort() }
+    result[name] = { css, imports: [...imports].sort(), depth: 0 }
   }
+  const depths = new Map<string, number>()
+  const depthOf = (name: string): number => {
+    const known = depths.get(name)
+    if (known !== undefined) return known
+    const depth = Math.max(-1, ...(result[name]?.imports ?? []).map(depthOf)) + 1
+    depths.set(name, depth)
+    return depth
+  }
+  for (const [name, unit] of Object.entries(result)) unit.depth = depthOf(name)
   return result
+}
+
+/** The statement that fixes the order of the sublayers of `loica` that hold the CSS of each unit, from depth 0 up. */
+export function unitLayerOrder(units: Record<string, CssUnit>): string {
+  const deepest = Math.max(...Object.values(units).map((unit) => unit.depth))
+  return `@layer ${Array.from({ length: deepest + 1 }, (_, depth) => `loica.d${depth}`).join(',')};`
 }
