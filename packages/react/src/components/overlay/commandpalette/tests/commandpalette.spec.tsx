@@ -289,7 +289,18 @@ describe('CommandPalette component', () => {
     expect(input()).toHaveValue('')
   })
 
-  it('reports the query and can be controlled', async () => {
+  it('reports the search and can be controlled', async () => {
+    const onSearchChange = vi.fn()
+    const { rerender } = render(<Palette onSearchChange={onSearchChange} />)
+    await userEvent.type(input(), 'p')
+    expect(onSearchChange).toHaveBeenCalledWith('p')
+
+    rerender(<Palette onSearchChange={onSearchChange} search="dash" />)
+    expect(input()).toHaveValue('dash')
+    expect(visible()).toEqual(['DashboardGD'])
+  })
+
+  it('still takes the deprecated query and onQueryChange', async () => {
     const onQueryChange = vi.fn()
     const { rerender } = render(<Palette onQueryChange={onQueryChange} />)
     await userEvent.type(input(), 'p')
@@ -297,11 +308,22 @@ describe('CommandPalette component', () => {
 
     rerender(<Palette onQueryChange={onQueryChange} query="dash" />)
     expect(input()).toHaveValue('dash')
-    expect(visible()).toEqual(['DashboardGD'])
+  })
+
+  it('prefers search and onSearchChange when the deprecated names are set too', async () => {
+    const onQueryChange = vi.fn()
+    const onSearchChange = vi.fn()
+    const { rerender } = render(<Palette onQueryChange={onQueryChange} onSearchChange={onSearchChange} />)
+    await userEvent.type(input(), 'p')
+    expect(onSearchChange).toHaveBeenCalledWith('p')
+    expect(onQueryChange).not.toHaveBeenCalled()
+
+    rerender(<Palette query="zzz" search="dash" />)
+    expect(input()).toHaveValue('dash')
   })
 
   it('shows every item with filter false, for results that the app filters', () => {
-    render(<Palette filter={false} query="zzz" />)
+    render(<Palette filter={false} search="zzz" />)
     expect(visible()).toHaveLength(4)
   })
 

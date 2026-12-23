@@ -33,9 +33,9 @@ interface CommandPaletteBodyProps {
   closeOnSelect: boolean
   filter: CommandPaletteFilter | false | undefined
   labels: CommandPaletteLabels
-  onQueryChange: ((query: string) => void) | undefined
+  onSearchChange: ((search: string) => void) | undefined
   placeholder: string | undefined
-  query: string | undefined
+  search: string | undefined
 }
 
 export function CommandPaletteBody({
@@ -43,9 +43,9 @@ export function CommandPaletteBody({
   closeOnSelect,
   filter,
   labels,
-  onQueryChange,
+  onSearchChange,
   placeholder,
-  query: queryProp,
+  search: searchProp,
 }: Readonly<CommandPaletteBodyProps>): ReactNode {
   const { isStyled, setOpen } = useModalContext('CommandPalette')
   const locale = useResolvedLocale()
@@ -54,7 +54,7 @@ export function CommandPaletteBody({
   const [activeId, setActiveId] = useState<string | undefined>(undefined)
   const [listbox, setListbox] = useState<HTMLDivElement | null>(null)
   const [count, setCount] = useState<number | undefined>(undefined)
-  const query = queryProp ?? internalQuery
+  const query = searchProp ?? internalQuery
   const lastQuery = useRef(query)
 
   useEffect(() => {
@@ -119,8 +119,8 @@ export function CommandPaletteBody({
           className={joinClasses(isStyled && styles.input)}
           data-loica-commandpalette-input=""
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
-            if (queryProp === undefined) setInternalQuery(event.target.value)
-            onQueryChange?.(event.target.value)
+            if (searchProp === undefined) setInternalQuery(event.target.value)
+            onSearchChange?.(event.target.value)
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder ?? labels.placeholder}
