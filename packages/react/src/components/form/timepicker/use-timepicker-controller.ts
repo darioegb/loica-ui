@@ -8,6 +8,7 @@ import { useLabels } from '../../../locale/locale-provider'
 import { useControllableState } from '../../../overlay/use-controllable-state'
 import { useFloatingPanel } from '../../../overlay/use-floating-panel'
 import { useFocusTrap } from '../../../overlay/use-focus-trap'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import { customProperties } from '../shared/picker-panel'
 import type { TimePickerContextProps } from './timepicker-context'
 import { useTimePicks } from './use-time-picks'
@@ -73,7 +74,8 @@ export function useTimePickerController({
   variant,
 }: Readonly<TimePickerControllerOptions>): TimePickerController {
   const labels = useLabels('timePicker', DEFAULT_LABELS)
-  const [value, setValue] = useControllableState({ defaultValue, onChange, value: valueProp })
+  const [value, setValue, reset] = useControllableState({ defaultValue, onChange, value: valueProp })
+  useFormReset(root, reset)
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState<HTMLInputElement | null>(null)
   const popupOpen = !isPanel && open

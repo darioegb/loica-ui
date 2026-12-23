@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Placement } from '../../../overlay'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import { useOpenState } from '../../../overlay/use-open-state'
 import { useSelectionState } from '../../../overlay/use-selection-state'
 import type { ColorScheme, Shape, Size } from '../../../theme'
@@ -405,14 +406,9 @@ export function Select({
     [canEdit, close, commit, multiple, selected, shouldClose],
   )
 
-  const isControlled = value !== undefined
-  useEffect(() => {
-    const form = trigger?.closest('form')
-    if (!form || isControlled) return undefined
-    const reset = (): void => commit(initialSelection(defaultValue))
-    form.addEventListener('reset', reset)
-    return () => form.removeEventListener('reset', reset)
-  }, [commit, defaultValue, isControlled, trigger])
+  useFormReset(trigger, () => {
+    if (value === undefined) commit(initialSelection(defaultValue))
+  })
 
   // The clear button and the chip of a removed option unmount, so focus moves to the combobox.
   const clear = useCallback((): void => {

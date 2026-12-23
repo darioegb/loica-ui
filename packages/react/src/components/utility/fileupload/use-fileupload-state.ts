@@ -37,7 +37,7 @@ export function useFileUploadState({
   value,
 }: FileUploadStateOptions) {
   const input = useRef<HTMLInputElement | null>(null)
-  const [files, setFiles] = useControllableState({
+  const [files, setFiles, resetFiles] = useControllableState({
     defaultValue,
     onChange: onValueChange,
     value,
@@ -67,5 +67,10 @@ export function useFileUploadState({
     [files, setFiles],
   )
 
-  return { dragging, files, input, receive, rejections, remove, setDragging }
+  const reset = useCallback((): void => {
+    resetFiles()
+    setRejections([])
+  }, [resetFiles])
+
+  return { dragging, files, input, receive, rejections, remove, reset, setDragging }
 }

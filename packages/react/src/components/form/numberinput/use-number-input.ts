@@ -42,6 +42,7 @@ export interface NumberInputState {
   display: string
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void
   onTextChange: (text: string) => void
+  reset: () => void
   stepBy: (direction: 1 | -1, large?: boolean) => void
   value: number | null
   valueText: string | undefined
@@ -62,7 +63,7 @@ export function useNumberInput({
   step = 1,
   value: valueProp,
 }: UseNumberInputOptions): NumberInputState {
-  const [value, setValue] = useControllableState<number | null>({
+  const [value, setValue, resetValue] = useControllableState<number | null>({
     defaultValue,
     onChange: onValueChange,
     value: valueProp,
@@ -110,6 +111,11 @@ export function useNumberInput({
       setValue(parsed === null ? null : normalize(parsed, precision))
     }
 
+    const reset = (): void => {
+      setDraft(null)
+      resetValue()
+    }
+
     const jumpTo = (target: number): void => {
       if (readOnly || !Number.isFinite(target)) return
       setDraft(null)
@@ -141,6 +147,7 @@ export function useNumberInput({
       display: showsDraft && draft ? draft.text : formatted,
       onKeyDown,
       onTextChange,
+      reset,
       stepBy,
       value,
       valueText: format && value !== null ? formatted : undefined,
@@ -156,6 +163,7 @@ export function useNumberInput({
     parse,
     precision,
     readOnly,
+    resetValue,
     setValue,
     showsDraft,
     step,

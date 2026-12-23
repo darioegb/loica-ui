@@ -22,6 +22,7 @@ export interface PinInputState {
   onChange: (index: number, text: string) => void
   onKeyDown: (index: number, event: KeyboardEvent<HTMLInputElement>) => void
   onPaste: (index: number, event: ClipboardEvent<HTMLInputElement>) => void
+  reset: () => void
   tabbable: number
   value: string
 }
@@ -37,7 +38,7 @@ export function usePinInput({
   value: valueProp,
 }: UsePinInputOptions): PinInputState {
   const cells = useRef<(HTMLInputElement | null)[]>([])
-  const [value, setValue] = useControllableState<string>({
+  const [value, setValue, reset] = useControllableState<string>({
     defaultValue: defaultValue.slice(0, length),
     onChange: onValueChange,
     value: valueProp,
@@ -106,6 +107,7 @@ export function usePinInput({
     onChange,
     onKeyDown,
     onPaste,
+    reset,
     tabbable: Math.min(value.length, length - 1),
     value,
   }
