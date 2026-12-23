@@ -1,9 +1,11 @@
 'use client'
 
 import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useId, useMemo } from 'react'
+import { forwardRef, useId, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { createCountFormatter } from '../../../overlay/format-count'
+import { mergeRefs } from '../../../overlay/trigger'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import { visuallyHidden } from '../../../overlay/visually-hidden'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import type { ColorScheme, Size } from '../../../theme'
@@ -169,6 +171,9 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(
       onValueChange,
       value: valueProp,
     })
+    const [root, setRoot] = useState<HTMLFieldSetElement | null>(null)
+    const rootRef = useMemo(() => mergeRefs(ref, setRoot), [ref])
+    useFormReset(root, rating.reset)
     const isStyled = variant !== 'unstyled'
     const locale = useResolvedLocale()
     const defaults = useMemo(() => createDefaultLabels(locale), [locale])
@@ -201,7 +206,7 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(
         data-readonly={readOnly ? '' : undefined}
         disabled={disabled}
         onPointerLeave={readOnly ? undefined : () => setHover(undefined)}
-        ref={ref}
+        ref={rootRef}
         role={readOnly ? undefined : 'radiogroup'}
         style={colorVars}
       >
