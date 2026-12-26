@@ -26,12 +26,6 @@ export interface NumberInputOwnProps {
   /** The number the field starts with, when it is not controlled. */
   defaultValue?: number | null
   /**
-   * The old name of `formatValue`. It still works, and `formatValue` wins when both are set.
-   *
-   * @deprecated Use `formatValue`.
-   */
-  format?: (value: number) => string
-  /**
    * How a number is shown when the field is not being edited: a currency, a unit, thousands separators. It is exposed to screen readers as `aria-valuetext`. For a locale, spread `numberFormat(locale, options)`, which gives a `formatValue` and the `parseValue` that reads it back.
    *
    * @since 1.6
@@ -66,12 +60,6 @@ export interface NumberInputOwnProps {
    * Called with the new number, or `null` when the field is empty. It is called while the user types, with what was typed; the clamped and rounded number comes when the field is committed.
    */
   onValueChange?: (value: number | null) => void
-  /**
-   * The old name of `parseValue`. It still works, and `parseValue` wins when both are set.
-   *
-   * @deprecated Use `parseValue`.
-   */
-  parse?: (text: string) => number | null
   /**
    * Turns the text of the field into a number, or `null`. The default accepts a dot or a comma as the decimal separator. Use it with `formatValue` so what `formatValue` shows can be read back, or spread `numberFormat(locale, options)`, which gives both.
    *
@@ -161,7 +149,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       colorScheme = 'secondary',
       defaultValue,
       disabled = false,
-      format,
       formatValue,
       jumpKeys = true,
       largeStep,
@@ -170,7 +157,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       min,
       name,
       onValueChange,
-      parse,
       parseValue,
       precision,
       readOnly = false,
@@ -189,14 +175,14 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const language = useResolvedLocale(locale)
     const number = useNumberInput({
       defaultValue,
-      format: formatValue ?? format,
+      format: formatValue,
       jumpKeys,
       largeStep,
       locale: language,
       max,
       min,
       onValueChange,
-      parse: parseValue ?? parse,
+      parse: parseValue,
       precision,
       readOnly,
       step,
