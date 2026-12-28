@@ -18,6 +18,7 @@ export interface ColorState {
   clear: () => void
   color: Hsva
   hasColor: boolean
+  reset: () => void
   setColor: (change: Partial<Hsva>) => void
   setFromText: (text: string) => boolean
   text: string
@@ -30,7 +31,7 @@ export function useColorState({
   onValueChange,
   value: valueProp,
 }: Readonly<UseColorStateOptions>): ColorState {
-  const [value, setValue] = useControllableState({
+  const [value, setValue, reset] = useControllableState({
     defaultValue,
     onChange: onValueChange,
     value: valueProp,
@@ -70,6 +71,7 @@ export function useColorState({
     clear,
     color,
     hasColor: parsed !== null,
+    reset,
     setColor: change,
     setFromText,
     text: parsed ? formatColor(color, format, alpha) : '',

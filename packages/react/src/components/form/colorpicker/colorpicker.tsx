@@ -5,6 +5,7 @@ import { forwardRef, useCallback, useId, useMemo, useState } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { useFloatingPanel } from '../../../overlay/use-floating-panel'
 import { useFocusTrap } from '../../../overlay/use-focus-trap'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import type { ColorScheme, ComponentProps, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { customProperties } from '../shared/picker-panel'
@@ -158,6 +159,7 @@ export const ColorPicker = forwardRef<HTMLInputElement, ColorPickerProps>(
     const state = useColorState({ alpha, defaultValue, format, onValueChange, value })
     const [root, setRoot] = useState<HTMLDivElement | null>(null)
     const [input, setInput] = useState<HTMLInputElement | null>(null)
+    useFormReset(root, state.reset)
     const [open, setOpen] = useState(false)
     const panelId = useId()
     const blocked = disabled || readOnly

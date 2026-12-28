@@ -1,11 +1,12 @@
 'use client'
 
 import type { CSSProperties, ForwardedRef, InputHTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useId, useMemo } from 'react'
+import { forwardRef, useId, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { mergeRefs } from '../../../overlay/trigger'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { type FileRejection, type FileRejectionReason, formatBytes } from './file-utils'
@@ -176,7 +177,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     const defaults = useMemo(() => createDefaultLabels(language), [language])
     const text = useLabels('fileUpload', defaults)
     const promptId = useId()
-    const { dragging, files, input, receive, rejections, remove, setDragging } = useFileUploadState(
+    const { dragging, files, input, receive, rejections, remove, reset, setDragging } = useFileUploadState(
       {
         accept,
         defaultValue,
@@ -190,7 +191,9 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     )
     const isStyled = variant !== 'unstyled'
     const invalid = ariaInvalid === true || ariaInvalid === 'true'
-    const inputRef = useMemo(() => mergeRefs(ref, input), [input, ref])
+    const [inputElement, setInputElement] = useState<HTMLInputElement | null>(null)
+    const inputRef = useMemo(() => mergeRefs(ref, input, setInputElement), [input, ref])
+    useFormReset(inputElement, reset)
     const inputProps = useMemo(
       () => ({
         accept,

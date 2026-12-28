@@ -1,11 +1,12 @@
 'use client'
 
 import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { forwardRef, useCallback, useId, useMemo, useRef, useState } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import type { Placement } from '../../../overlay'
 import { hasPart } from '../../../overlay/has-part'
 import { useControllableState } from '../../../overlay/use-controllable-state'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import { useOpenState } from '../../../overlay/use-open-state'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { useFieldContext } from '../field/field-context'
@@ -226,7 +227,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const [listbox, setListbox] = useState<HTMLElement | null>(null)
     const [emptyShown, setEmptyShown] = useState(false)
     const [requested, setRequested] = useOpenState({ defaultOpen, onOpenChange, open: openProp })
-    const [text, setText] = useControllableState({
+    const [text, setText, resetText] = useControllableState({
       defaultValue,
       onChange: onValueChange,
       value: valueProp,
@@ -236,7 +237,6 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const defaults = useMemo(() => createDefaultLabels(locale), [locale])
     const labels = useLabels('select', defaults)
     const canEdit = !disabled && !readOnly
-    const isControlled = valueProp !== undefined
 
     const hasMatches = useMemo(
       () => options.some((option) => matchesQuery(option.label, text, locale, filter)),
@@ -300,13 +300,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
       [setActiveId, setOpen, setText],
     )
 
-    useEffect(() => {
-      const form = input?.closest('form')
-      if (!form || isControlled) return undefined
-      const reset = (): void => setText(defaultValue)
-      form.addEventListener('reset', reset)
-      return () => form.removeEventListener('reset', reset)
-    }, [defaultValue, input, isControlled, setText])
+    useFormReset(input, resetText)
 
 
     const selectedValues = useMemo(

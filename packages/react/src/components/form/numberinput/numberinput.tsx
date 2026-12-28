@@ -1,8 +1,9 @@
 'use client'
 
 import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode, RefObject } from 'react'
-import { forwardRef, useRef } from 'react'
+import { forwardRef, useRef, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -202,6 +203,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       step,
       value,
     })
+    const [root, setRoot] = useState<HTMLDivElement | null>(null)
+    useFormReset(root, number.reset)
     const isStyled = variant !== 'unstyled'
     const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
     const text = useLabels('numberInput', DEFAULT_LABELS)
@@ -216,6 +219,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         data-disabled={disabled ? '' : undefined}
         data-invalid={invalid ? '' : undefined}
         data-loica-numberinput-control=""
+        ref={setRoot}
         style={colorVars}
       >
         {steppers ? (

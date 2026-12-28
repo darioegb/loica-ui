@@ -14,6 +14,7 @@ export interface UseRatingOptions {
 export interface RatingState {
   hover: number | undefined
   preview: number
+  reset: () => void
   setHover: (value: number | undefined) => void
   setValue: (value: number) => void
   value: number
@@ -32,7 +33,7 @@ export function useRating({
   onValueChange,
   value: valueProp,
 }: UseRatingOptions): RatingState {
-  const [raw, setRaw] = useControllableState<number>({
+  const [raw, setRaw, reset] = useControllableState<number>({
     defaultValue: snap(defaultValue, max, allowHalf),
     onChange: onValueChange,
     value: valueProp,
@@ -44,5 +45,5 @@ export function useRating({
     [allowHalf, max, setRaw],
   )
 
-  return { hover, preview: hover ?? value, setHover, setValue, value }
+  return { hover, preview: hover ?? value, reset, setHover, setValue, value }
 }
