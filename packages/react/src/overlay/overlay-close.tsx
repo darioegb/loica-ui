@@ -53,7 +53,7 @@ export function OverlayClose({
   ref,
   style,
   ...data
-}: OverlayCloseInternalProps): ReactElement {
+}: Readonly<OverlayCloseInternalProps>): ReactElement {
   const text = useLabels('close', DEFAULT_LABELS, { label })
   if (isValidElement(children)) return cloneWithProps(children, { ...data, onClick: onClose }, ref)
 

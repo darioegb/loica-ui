@@ -34,7 +34,7 @@ export function NumberInputField({
   readOnly,
   ref,
   ...rest
-}: NumberInputFieldProps): ReactNode {
+}: Readonly<NumberInputFieldProps>): ReactNode {
   const setRef = useMemo(() => mergeRefs<HTMLInputElement>(inputRef, ref), [inputRef, ref])
 
   return (

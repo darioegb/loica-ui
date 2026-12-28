@@ -56,7 +56,7 @@ export function CarouselArrow({
   ref,
   style,
   ...rest
-}: CarouselArrowInternalProps): ReactNode {
+}: Readonly<CarouselArrowInternalProps>): ReactNode {
   const carousel = useCarouselContext(part)
   const isNext = direction === 'next'
   const atEdge = isNext ? carousel.index >= carousel.count - 1 : carousel.index <= 0

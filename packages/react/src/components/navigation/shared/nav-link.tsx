@@ -30,7 +30,7 @@ export function NavLink({
   rel,
   target,
   ...rest
-}: NavLinkProps): ReactNode {
+}: Readonly<NavLinkProps>): ReactNode {
   const Element = useAnchorElement({ disabled, href, target })
   const common = {
     'aria-current': active ? ('page' as const) : undefined,

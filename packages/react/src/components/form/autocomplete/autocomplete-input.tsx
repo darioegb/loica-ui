@@ -36,7 +36,7 @@ export type AutocompleteInputProps = Omit<
  * that name it come from the `Autocomplete`.
  * @since 1.5
  */
-export function AutocompleteInput({ onKeyDown, ref, ...rest }: AutocompleteInputProps): ReactNode {
+export function AutocompleteInput({ onKeyDown, ref, ...rest }: Readonly<AutocompleteInputProps>): ReactNode {
   const context = useAutocompleteContext('AutocompleteInput')
   const { setInput } = context
   const mergedRef = useMemo(() => mergeRefs<HTMLInputElement>(setInput, ref), [ref, setInput])

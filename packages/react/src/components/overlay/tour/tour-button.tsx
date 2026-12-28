@@ -19,7 +19,7 @@ export function TourButton({
   ref,
   variant,
   ...rest
-}: TourButtonProps): ReactNode {
+}: Readonly<TourButtonProps>): ReactNode {
   const { isStyled } = useTourContext('TourButton')
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
     onClick?.(event)

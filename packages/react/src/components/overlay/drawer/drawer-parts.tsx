@@ -42,6 +42,6 @@ export function DrawerHeader(props: DrawerHeaderProps): ReactNode {
 }
 
 /** What opens the Drawer. */
-export function DrawerTrigger(props: DrawerTriggerProps): ReactElement {
+export function DrawerTrigger(props: Readonly<DrawerTriggerProps>): ReactElement {
   return <ModalTrigger {...props} />
 }

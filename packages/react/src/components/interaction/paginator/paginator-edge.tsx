@@ -73,7 +73,7 @@ export function PaginatorEdge({
   ref,
   style,
   ...rest
-}: PaginatorEdgeInternalProps): ReactNode {
+}: Readonly<PaginatorEdgeInternalProps>): ReactNode {
   const paginator = usePaginatorContext(part)
   const { icon, target, unavailable } = edges[edge]
   const button = useRef<HTMLButtonElement | null>(null)

@@ -52,7 +52,7 @@ export function TourSession({
   style,
   variant,
   ...rest
-}: TourSessionProps): ReactNode {
+}: Readonly<TourSessionProps>): ReactNode {
   const step = steps[index]
   const baseId = useId()
   const isStyled = variant !== 'unstyled'

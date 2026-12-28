@@ -16,7 +16,7 @@ export interface ModalTriggerProps extends RefAttributes<HTMLElement> {
 }
 
 /** What opens the Modal. */
-export function ModalTrigger({ children, className, ref }: ModalTriggerProps): ReactElement {
+export function ModalTrigger({ children, className, ref }: Readonly<ModalTriggerProps>): ReactElement {
   const { open, setOpen, setTrigger } = useModalContext('ModalTrigger')
   const injected = {
     'aria-expanded': open,

@@ -16,7 +16,7 @@ export interface PopoverTriggerProps extends RefAttributes<HTMLElement> {
 }
 
 /** What opens the popover and what it is anchored to. */
-export function PopoverTrigger({ children, className, ref }: PopoverTriggerProps): ReactElement {
+export function PopoverTrigger({ children, className, ref }: Readonly<PopoverTriggerProps>): ReactElement {
   const { open, setOpen, setTrigger } = usePopoverContext('PopoverTrigger')
   const injected = {
     'aria-expanded': open,
