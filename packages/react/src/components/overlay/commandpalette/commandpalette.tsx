@@ -71,11 +71,18 @@ export interface CommandPaletteOwnProps {
    */
   onOpenChange?: (open: boolean) => void
   /**
-   * Called with the text of the search when the user types.
+   * The old name of `onSearchChange`. It still works, and `onSearchChange` wins when both are set.
    *
    * @since 1.3
+   * @deprecated Use `onSearchChange`.
    */
   onQueryChange?: (query: string) => void
+  /**
+   * Called with the text of the search when the user types, as in the `Select` and the `Autocomplete`.
+   *
+   * @since 1.11
+   */
+  onSearchChange?: (search: string) => void
   /**
    * Whether the palette is open, for a controlled palette. Pair it with `onOpenChange`. The library doesn't listen to
    * the shortcut that opens it: bind <kbd>Ctrl</kbd> + <kbd>K</kbd> in your app and set this.
@@ -91,11 +98,18 @@ export interface CommandPaletteOwnProps {
    */
   placeholder?: string
   /**
-   * The text of the search, for a controlled one. Pair it with `onQueryChange`.
+   * The old name of `search`. It still works, and `search` wins when both are set.
    *
    * @since 1.3
+   * @deprecated Use `search`.
    */
   query?: string
+  /**
+   * The text of the search, for a controlled one. Pair it with `onSearchChange`.
+   *
+   * @since 1.11
+   */
+  search?: string
   /**
    * Maximum width of the dialog.
    *
@@ -150,9 +164,11 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       filter,
       onOpenChange,
       onQueryChange,
+      onSearchChange,
       open,
       placeholder,
       query,
+      search,
       size = 'md',
       variant = 'default',
       ...rest
@@ -186,9 +202,9 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
               closeOnSelect={closeOnSelect}
               filter={filter}
               labels={labels}
-              onQueryChange={onQueryChange}
+              onSearchChange={onSearchChange ?? onQueryChange}
               placeholder={placeholder}
-              query={query}
+              search={search ?? query}
             >
               {children}
             </CommandPaletteBody>
