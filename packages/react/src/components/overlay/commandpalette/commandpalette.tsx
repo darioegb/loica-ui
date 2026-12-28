@@ -57,8 +57,8 @@ export interface CommandPaletteOwnProps {
    */
   defaultOpen?: boolean
   /**
-   * How an item is matched by the search: a function that gets the text of the item, the query and the keywords of the
-   * item, and returns whether it is shown. By default every word of the query has to be in the text or in a keyword,
+   * How an item is matched by the search: a function that gets the text of the item, the search and the keywords of the
+   * item, and returns whether it is shown. By default every word of the search has to be in the text or in a keyword,
    * ignoring the case and the accents. `false` shows every item, for results that you filter yourself (a request).
    *
    * @since 1.3
@@ -70,13 +70,6 @@ export interface CommandPaletteOwnProps {
    * @since 1.3
    */
   onOpenChange?: (open: boolean) => void
-  /**
-   * The old name of `onSearchChange`. It still works, and `onSearchChange` wins when both are set.
-   *
-   * @since 1.3
-   * @deprecated Use `onSearchChange`.
-   */
-  onQueryChange?: (query: string) => void
   /**
    * Called with the text of the search when the user types, as in the `Select` and the `Autocomplete`.
    *
@@ -97,13 +90,6 @@ export interface CommandPaletteOwnProps {
    * @since 1.3
    */
   placeholder?: string
-  /**
-   * The old name of `search`. It still works, and `search` wins when both are set.
-   *
-   * @since 1.3
-   * @deprecated Use `search`.
-   */
-  query?: string
   /**
    * The text of the search, for a controlled one. Pair it with `onSearchChange`.
    *
@@ -162,11 +148,9 @@ export function CommandPalette({
   defaultOpen = false,
   filter,
   onOpenChange,
-  onQueryChange,
   onSearchChange,
   open,
   placeholder,
-  query,
   search,
   ref,
   size = 'md',
@@ -200,9 +184,9 @@ export function CommandPalette({
             closeOnSelect={closeOnSelect}
             filter={filter}
             labels={labels}
-            onSearchChange={onSearchChange ?? onQueryChange}
+            onSearchChange={onSearchChange}
             placeholder={placeholder}
-            search={search ?? query}
+            search={search}
           >
             {children}
           </CommandPaletteBody>
