@@ -18,6 +18,7 @@ Search your code for these, one by one.
 - `forwardRef`, `displayName` or `ComponentPropsWithoutRef<typeof Button>` around a component of Loica, or a wrapper that spreads its props: [`ref` is a prop](#react-19-is-the-minimum-and-ref-is-a-prop).
 - `format` and `parse` on a `NumberInput`, or read from the object that `numberFormat` returns: [`formatValue` and `parseValue`](#numberinput-takes-formatvalue-and-parsevalue).
 - `--field-min-width` in a stylesheet, a `style` prop or a Tailwind class: [`--loica-field-min-width`](#one-variable-for-the-minimum-width-of-a-field).
+- `query` or `onQueryChange` on a `CommandPalette`: [`search` and `onSearchChange`](#commandpalette-takes-search-and-onsearchchange).
 
 ## React 19 is the minimum, and `ref` is a prop
 
@@ -75,6 +76,31 @@ next to `formatValue` and `parseValue`.
 ```
 
 Spreading `numberFormat(locale, options)` on a `NumberInput` needs no change.
+
+## `CommandPalette` takes `search` and `onSearchChange`
+
+The `Select` and the `Autocomplete` call the text of their search `search` and report it with `onSearchChange`. Since
+1.11 the `CommandPalette` takes the same names, and `query` and `onQueryChange` were deprecated. In 2.0 they are gone.
+
+<table>
+  <thead>
+    <tr><th>Before</th><th>After</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>query</code> on <code>CommandPalette</code></td><td><code>search</code></td></tr>
+    <tr><td><code>onQueryChange</code> on <code>CommandPalette</code></td><td><code>onSearchChange</code></td></tr>
+  </tbody>
+</table>
+
+```tsx
+// Before
+<CommandPalette onQueryChange={setText} query={text} />
+
+// After
+<CommandPalette onSearchChange={setText} search={text} />
+```
+
+The function you pass gets the same text as before. The `filter` prop keeps its signature.
 
 ## One variable for the minimum width of a field
 

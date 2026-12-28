@@ -16,6 +16,6 @@ export interface CommandPaletteLabels {
 
 export type CommandPaletteFilter = (
   value: string,
-  query: string,
+  search: string,
   keywords: readonly string[],
 ) => boolean
