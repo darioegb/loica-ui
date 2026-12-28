@@ -1,5 +1,17 @@
 # @loica-ui/react
 
+## 1.11.0
+
+### Minor Changes
+
+- [#549](https://github.com/darioegb/loica-ui/pull/549) [`77269d2012e1e016b6aef3e9f3260f958568018b`](https://github.com/darioegb/loica-ui/commit/77269d2012e1e016b6aef3e9f3260f958568018b) Thanks [@darioegb](https://github.com/darioegb)! - `CommandPalette` takes `search` and `onSearchChange`, the names `Select` and `Autocomplete` already use for the text of the search, with the meaning `query` and `onQueryChange` have. `query` and `onQueryChange` still work and are marked as deprecated, and the new names win when both are set; they stay for the rest of 1.x and go away in 2.0 (#547).
+
+### Patch Changes
+
+- [#550](https://github.com/darioegb/loica-ui/pull/550) [`3e0ef7f344c14e4152a05540aeb355f7166dfa46`](https://github.com/darioegb/loica-ui/commit/3e0ef7f344c14e4152a05540aeb355f7166dfa46) Thanks [@darioegb](https://github.com/darioegb)! - `Slider`, `PinInput`, `NumberInput`, `TimePicker`, `ColorPicker`, `Rating` and `FileUpload` go back to their `defaultValue` when their form is reset, like `Select` and `Autocomplete` already did. That covers a reset button, `form.reset()` and the reset React 19 does after a form action. Before, they kept showing and sending the value the user had chosen; a `Rating` sent its default but still showed the stars of the new value. `FileUpload` also clears its rejected files. As in `Select` and `Autocomplete`, a reset calls `onValueChange` with the default, and a controlled control is left alone (#548).
+
+- [#540](https://github.com/darioegb/loica-ui/pull/540) [`ed3b240a09751a196f35abe8a23c2bf8a9946ded`](https://github.com/darioegb/loica-ui/commit/ed3b240a09751a196f35abe8a23c2bf8a9946ded) Thanks [@darioegb](https://github.com/darioegb)! - Document how `NumberInput` `precision` works with `formatValue` and `numberFormat`: `precision` rounds the number and sets the numeric keyboard, and the text is the one the format writes. A percentage counts the decimals of the number.
+
 ## 1.10.1
 
 ### Patch Changes
