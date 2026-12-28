@@ -35,7 +35,7 @@ const icon = (path: string): ReactNode => (
  *
  * ### Results that you filter
  *
- * With **filter** set to `false` every item is shown, and with **query** and **onQueryChange** you get the text
+ * With **filter** set to `false` every item is shown, and with **search** and **onSearchChange** you get the text
  * as it is typed and render the items that match, such as the results of a request. A **filter** function replaces
  * how an item is matched.
  *
@@ -72,9 +72,11 @@ export default {
     filter: { control: false },
     onOpenChange: { control: false },
     onQueryChange: { control: false },
+    onSearchChange: { control: false },
     open: { control: false },
     placeholder: { control: 'text' },
     query: { control: false },
+    search: { control: false },
     size: { control: 'radio', options: ['sm', 'md', 'lg'] },
     variant: { control: 'radio', options: ['default', 'unstyled'] },
   },
@@ -261,10 +263,10 @@ export const Sizes: Story = {
 
 function RemoteExample(): ReactNode {
   const [isOpen, setIsOpen] = useState(false)
-  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
   const people = ['Ana Torres', 'Luis Pérez', 'Marta Gómez', 'Pedro Ruiz', 'Lucía Díaz']
-  const results = query.trim()
-    ? people.filter((person) => person.toLowerCase().includes(query.trim().toLowerCase()))
+  const results = search.trim()
+    ? people.filter((person) => person.toLowerCase().includes(search.trim().toLowerCase()))
     : people.slice(0, 3)
 
   return (
@@ -273,12 +275,12 @@ function RemoteExample(): ReactNode {
       <CommandPalette
         filter={false}
         onOpenChange={setIsOpen}
-        onQueryChange={setQuery}
+        onSearchChange={setSearch}
         open={isOpen}
         placeholder="Search people"
-        query={query}
+        search={search}
       >
-        <CommandPaletteGroup heading={query.trim() ? 'Results' : 'Recent'}>
+        <CommandPaletteGroup heading={search.trim() ? 'Results' : 'Recent'}>
           {results.map((person) => (
             <CommandPaletteItem key={person}>{person}</CommandPaletteItem>
           ))}
@@ -289,7 +291,7 @@ function RemoteExample(): ReactNode {
 }
 
 /**
- * With **filter** set to `false` the palette doesn't hide anything, and **query** and **onQueryChange** give you the
+ * With **filter** set to `false` the palette doesn't hide anything, and **search** and **onSearchChange** give you the
  * text as it is typed, so you render the items that match: the results of a request, or a list that is "recent" until
  * the user types. A function in **filter** keeps the search of the palette but changes how an item is matched.
  */
@@ -299,11 +301,11 @@ export const YourOwnResults: Story = {
       source: {
         code: `function Example() {
   const [isOpen, setIsOpen] = useState(false)
-  const [query, setQuery] = useState('')
-  const results = useSearch(query)
+  const [search, setSearch] = useState('')
+  const results = useSearch(search)
 
   return (
-    <CommandPalette filter={false} onOpenChange={setIsOpen} onQueryChange={setQuery} open={isOpen} query={query}>
+    <CommandPalette filter={false} onOpenChange={setIsOpen} onSearchChange={setSearch} open={isOpen} search={search}>
       <CommandPaletteGroup heading="Results">
         {results.map((person) => (
           <CommandPaletteItem key={person.id} onSelect={() => show(person)}>{person.name}</CommandPaletteItem>

@@ -147,6 +147,7 @@ export const es: Translation = {
     noDescription: "Aún no tiene descripción.",
     notes: "Notas",
     notesLabel: "Notas del proyecto",
+    notesPreview: "Cómo ven las notas los lectores",
     overview: "Resumen",
     owner: "Responsable",
     priority: "Prioridad",

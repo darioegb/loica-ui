@@ -52,6 +52,7 @@ import {
   ProgressBar,
   Radio,
   Rating,
+  RichTextContent,
   RichTextEditor,
   SegmentedControl,
   Select,
@@ -454,6 +455,13 @@ const previews: Record<string, ReactNode> = {
     </div>
   ),
   Rating: <Rating aria-label="Score" defaultValue={3} />,
+  RichTextContent: (
+    <RichTextContent
+      size="sm"
+      style={{ width: '13rem' }}
+      value="<h3>Launch plan</h3><p>Ship the <strong>editor</strong> and <em>tell</em> everyone.</p>"
+    />
+  ),
   RichTextEditor: (
     <RichTextEditor
       aria-label="Notes"

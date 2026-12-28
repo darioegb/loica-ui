@@ -1,10 +1,11 @@
 'use client'
 
 import type { ComponentPropsWithRef, CSSProperties, ReactNode, RefAttributes } from 'react'
-import { useCallback, useId, useMemo, useRef } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels } from '../../../locale/locale-provider'
 import { useControllableState } from '../../../overlay/use-controllable-state'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import type { ColorScheme, Size } from '../../../theme'
 import { useFieldContext } from '../field/field-context'
 import { SliderMarks } from './slider-marks'
@@ -185,11 +186,13 @@ export function Slider({
   const field = useFieldContext()
   const generatedId = useId()
   const inputs = useRef<(HTMLInputElement | null)[]>([])
-  const [value, setValue] = useControllableState<SliderValue>({
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const [value, setValue, reset] = useControllableState<SliderValue>({
     defaultValue: defaultValue ?? min,
     onChange: onValueChange,
     value: valueProp,
   })
+  useFormReset(root, reset)
   const isRange = Array.isArray(value)
   const values = useMemo(
     () => toValues(value).map((current) => clamp(current, min, max)),
@@ -319,6 +322,7 @@ export function Slider({
       data-range={isRange ? '' : undefined}
       data-required={required ? '' : undefined}
       {...track}
+      ref={setRoot}
       style={rootStyle}
     >
       <div className={isStyled ? styles.body : undefined} data-loica-slider-body="">

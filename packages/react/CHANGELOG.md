@@ -1,5 +1,23 @@
 # @loica-ui/react
 
+## 1.10.1
+
+### Patch Changes
+
+- [#544](https://github.com/darioegb/loica-ui/pull/544) [`bae002e0d8741fa3703d0e8dab3603a52f722f2c`](https://github.com/darioegb/loica-ui/commit/bae002e0d8741fa3703d0e8dab3603a52f722f2c) Thanks [@darioegb](https://github.com/darioegb)! - Fix the per-component stylesheets (`@loica-ui/react/css/<name>.css`) so a dependency imported again later no longer overrides the sheets that build on it. Each sheet now lives in a sublayer of `loica` (`loica.d0`, `loica.d1`...) as deep as its imports, so a component's own rules win over those of the components it renders in whatever order the app imports them. For example, the previous and next buttons of the Paginator are 40px wide again when the app imports `paginator.css` before `tabs.css`.
+
+## 1.10.0
+
+### Minor Changes
+
+- [#538](https://github.com/darioegb/loica-ui/pull/538) [`9d61f839bec30510992546c16164bb53475951a3`](https://github.com/darioegb/loica-ui/commit/9d61f839bec30510992546c16164bb53475951a3) Thanks [@darioegb](https://github.com/darioegb)! - `RichTextEditor` takes **allowedFormats** and **linkPolicy**. `allowedFormats` lists the formats the content can have, by the names of the tools: the toolbar hides the rest, the keyboard and typing shortcuts ignore them, and what is pasted or given as `value` loses them, so a pasted `<h1 style="text-align:center">` becomes a heading that the list allows. `linkPolicy` limits the `schemes` of a link and whether it can be `relative`. The link field now marks an address the editor would not keep (a `javascript:` one, for instance) as invalid instead of accepting it and dropping it from the HTML.
+
+- [#538](https://github.com/darioegb/loica-ui/pull/538) [`90c914b57f5ebf9600073141742326c3e5f446d8`](https://github.com/darioegb/loica-ui/commit/90c914b57f5ebf9600073141742326c3e5f446d8) Thanks [@darioegb](https://github.com/darioegb)! - New `RichTextContent` component: it shows the content of a `RichTextEditor` as read-only text. It is a server component that reads the HTML with the parser of `sanitizeRichText` and draws React elements, never inserted HTML, so a page that only shows the content ships no JavaScript and no script, handler or unsafe link in the HTML can reach it. It takes the same `allowedFormats`, `linkPolicy` (with the `rel` and `target` for every link) and `maxLength` as the editor.
+
+- [#538](https://github.com/darioegb/loica-ui/pull/538) [`c8545cbd21ffaf8e378691c594dcde8f9e6479b0`](https://github.com/darioegb/loica-ui/commit/c8545cbd21ffaf8e378691c594dcde8f9e6479b0) Thanks [@darioegb](https://github.com/darioegb)! - `RichTextEditor` takes **maxLength**, the most characters of text the content can have, counted like the `maxLength` of an input with one for each break between paragraphs. Typing and pasting stop at the limit without cutting the end of the content, and a `value` that is longer loses its end.
+
+- [#538](https://github.com/darioegb/loica-ui/pull/538) [`3cba271ba4435ad7418530157128954096768ab5`](https://github.com/darioegb/loica-ui/commit/3cba271ba4435ad7418530157128954096768ab5) Thanks [@darioegb](https://github.com/darioegb)! - `sanitizeRichText(html, options)` cleans HTML with the rules of the `RichTextEditor` and runs on the server: it keeps what the editor can write, drops everything else and writes it back with the markup of the editor. It takes the same `allowedFormats`, `linkPolicy` and `maxLength` as the editor, and the new `rel` and `target` of the `linkPolicy` go on every link it writes. `getRichTextLength(html)` counts the text the way `maxLength` does, to validate a length on the server. Where there is no `DOMParser` (Node, a Server Action, an edge runtime) the HTML is read with a parser of its own that follows the HTML spec for what the editor produces and for the usual pastes from Word and Google Docs; `htmlToMarkdown` uses it too, so it no longer needs a browser.
+
 ## 1.9.0
 
 ### Minor Changes

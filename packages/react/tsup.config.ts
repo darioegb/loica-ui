@@ -4,7 +4,7 @@ import path from 'node:path'
 import { transform } from 'esbuild'
 import { defineConfig, type Options } from 'tsup'
 import postcss from 'postcss'
-import { buildCssUnits, cssMarker, unitOf } from './scripts/component-css'
+import { buildCssUnits, cssMarker, unitLayerOrder, unitOf } from './scripts/component-css'
 import { breakpoints } from './scripts/postcss-breakpoints'
 import { buildTokensCss } from './scripts/tokens-css'
 import postcssModules from 'postcss-modules'
@@ -129,13 +129,14 @@ async function emitStylesheet(): Promise<void> {
 
 async function emitComponentStylesheets(units: Awaited<ReturnType<typeof buildCssUnits>>): Promise<void> {
   await fsPromises.mkdir('dist/css', { recursive: true })
+  const order = unitLayerOrder(units)
   await Promise.all(
     Object.entries(units).map(async ([name, unit]) => {
       const { code } = await transform(unit.css + cssMarker(name), { loader: 'css', minify: true })
       const imports = unit.imports.map((dep) => `@import './${dep}.css';`).join('')
       await fsPromises.writeFile(
         `dist/css/${name}.css`,
-        `@layer base,loica,components,utilities;${imports}@layer loica{${code}}`,
+        `@layer base,loica,components,utilities;${order}${imports}@layer loica.d${unit.depth}{${code}}`,
       )
     }),
   )

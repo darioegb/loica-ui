@@ -27,6 +27,7 @@ import {
   Loader,
   ProgressBar,
   Rating,
+  RichTextContent,
   RichTextEditor,
   Stack,
   Tab,
@@ -154,13 +155,22 @@ function ProjectMilestones({
 function ProjectNotes({ id }: Readonly<{ id: string }>): ReactNode {
   const { t } = useTranslation();
   const key = `loica-demo-notes-${id}`;
+  const [notes, setNotes] = useState(() => read(key) ?? "");
 
   return (
-    <div className="py-3">
+    <div className="flex flex-col gap-3 py-3">
       <RichTextEditor
         aria-label={t("projectDrawer.notesLabel")}
-        defaultValue={read(key) ?? ""}
-        onValueChange={(html) => write(key, html)}
+        defaultValue={notes}
+        onValueChange={(html) => {
+          setNotes(html);
+          write(key, html);
+        }}
+      />
+      <p className="m-0 text-sm text-muted">{t("projectDrawer.notesPreview")}</p>
+      <RichTextContent
+        linkPolicy={{ schemes: ["https", "mailto"], target: "_blank" }}
+        value={notes}
       />
     </div>
   );

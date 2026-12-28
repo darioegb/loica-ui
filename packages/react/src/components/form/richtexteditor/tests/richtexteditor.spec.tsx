@@ -3,7 +3,13 @@ import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Field } from '../../field'
 import { LocaleProvider } from '../../../../locale'
-import { RichTextEditor, htmlToMarkdown } from '..'
+import {
+  RichTextEditor,
+  RichTextEditorContent,
+  RichTextEditorTool,
+  RichTextEditorToolbar,
+  htmlToMarkdown,
+} from '..'
 
 const editor = (): HTMLElement => screen.getByRole('textbox')
 const html = (): string => editor().innerHTML
@@ -293,6 +299,256 @@ describe('RichTextEditor', () => {
     expect(html()).toBe('<p><strong>Hi</strong> there</p>')
     paste({ 'text/html': '<style>p{}</style>', 'text/plain': ' more' })
     expect(html()).toContain('more')
+  })
+
+  describe('allowedFormats and linkPolicy', () => {
+    it('hides the tools that are not allowed and the groups left empty', () => {
+      setup({ allowedFormats: ['bold', 'heading2', 'heading3'] })
+      const names = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))
+      expect(names).toEqual(['Undo', 'Redo', 'Bold', 'Paragraph', 'Heading 2', 'Heading 3'])
+      expect(screen.queryByRole('button', { name: /^Font/ })).toBeNull()
+    })
+
+    it('shows no block group when only the paragraph is left', () => {
+      setup({ allowedFormats: ['italic'] })
+      expect(screen.queryByRole('button', { name: 'Paragraph' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Align left' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Italic' })).toBeInTheDocument()
+    })
+
+    it('renders nothing for a tool of your own parts that is not allowed', () => {
+      render(
+        <RichTextEditor allowedFormats={['bold']}>
+          <RichTextEditorToolbar>
+            <RichTextEditorTool name="bold" />
+            <RichTextEditorTool name="italic" />
+          </RichTextEditorToolbar>
+          <RichTextEditorContent />
+        </RichTextEditor>,
+      )
+      expect(screen.getByRole('button', { name: 'Bold' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Italic' })).toBeNull()
+    })
+
+    it('strips what is given as the value', () => {
+      setup({
+        allowedFormats: ['heading2', 'heading3'],
+        defaultValue:
+          '<h1 style="text-align:center">T</h1><p><strong>b</strong> <a href="https://a.test">l</a></p>',
+      })
+      expect(html()).toBe('<h2>T</h2><p>b l</p>')
+    })
+
+    it('strips what is pasted and reports it clean', () => {
+      const { onValueChange } = setup({
+        allowedFormats: ['heading2', 'heading3'],
+        defaultValue: '<p></p>',
+      })
+      select(editor().querySelector('p') as Node, 0)
+      paste({
+        'text/html': '<h1 style="text-align:center;font-family:Georgia">Title</h1><p><b>x</b></p>',
+      })
+      expect(html()).toBe('<h2>Title</h2><p>x</p>')
+      expect(last(onValueChange)).toBe('<h2>Title</h2><p>x</p>')
+    })
+
+    it('ignores the keyboard shortcuts and the markdown shortcuts of what is not allowed', () => {
+      setup({ allowedFormats: ['heading2'], defaultValue: '<p></p>' })
+      select(editor().querySelector('p') as Node, 0)
+      key('b', { ctrlKey: true })
+      before('insertText', { data: 'x' })
+      expect(html()).toBe('<p>x</p>')
+      before('deleteContentBackward')
+      before('insertText', { data: '#' })
+      before('insertText', { data: ' ' })
+      expect(html()).toBe('<p># </p>')
+      before('deleteContentBackward')
+      before('deleteContentBackward')
+      before('insertText', { data: '#' })
+      before('insertText', { data: '#' })
+      before('insertText', { data: ' ' })
+      expect(html()).toBe('<h2><br></h2>')
+    })
+
+    it('does not open the link field with the shortcut when links are not allowed', () => {
+      setup({ allowedFormats: ['bold'], defaultValue: '<p>go</p>' })
+      select(textOf('p'), 0, textOf('p'), 2)
+      key('k', { ctrlKey: true })
+      expect(screen.queryByRole('textbox', { name: 'Link address' })).toBeNull()
+    })
+
+    it('marks an address the policy refuses as invalid and keeps the field open', () => {
+      setup({ defaultValue: '<p>go there</p>', linkPolicy: { schemes: ['https'] } })
+      select(textOf('p'), 3, textOf('p'), 8)
+      fireEvent.click(screen.getByRole('button', { name: 'Link' }))
+      const field = screen.getByRole('textbox', { name: 'Link address' })
+      fireEvent.change(field, { target: { value: 'me@example.com' } })
+      fireEvent.keyDown(field, { key: 'Enter' })
+      expect(field).toHaveAttribute('aria-invalid', 'true')
+      expect(document.querySelector('[contenteditable]')?.innerHTML).toBe('<p>go there</p>')
+      fireEvent.change(field, { target: { value: 'http://example.com' } })
+      expect(field).not.toHaveAttribute('aria-invalid')
+      fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+      expect(field).toHaveAttribute('aria-invalid', 'true')
+      fireEvent.change(field, { target: { value: 'example.com' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+      expect(html()).toBe('<p>go <a href="https://example.com">there</a></p>')
+    })
+
+    it('marks a javascript address as invalid even without a policy', () => {
+      setup({ defaultValue: '<p>go</p>' })
+      select(textOf('p'), 0, textOf('p'), 2)
+      fireEvent.click(screen.getByRole('button', { name: 'Link' }))
+      const field = screen.getByRole('textbox', { name: 'Link address' })
+      fireEvent.change(field, { target: { value: 'javascript:alert(1)' } })
+      fireEvent.keyDown(field, { key: 'Enter' })
+      expect(field).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('keeps the links of the schemes the policy adds, in the value and in a paste', () => {
+      setup({
+        defaultValue: '<p><a href="sms:1">one</a> <a href="https://a.test">two</a></p><p></p>',
+        linkPolicy: { schemes: ['sms'] },
+      })
+      expect(html()).toBe('<p><a href="sms:1">one</a> two</p><p><br></p>')
+      select(editor().querySelectorAll('p')[1], 0)
+      paste({ 'text/html': '<p><a href="sms:2">three</a></p>' })
+      expect(editor().querySelectorAll('a')).toHaveLength(2)
+      expect(editor().querySelectorAll('a')[1]).toHaveAttribute('href', 'sms:2')
+    })
+
+    it('drops the links of a pasted fragment the policy refuses', () => {
+      setup({ defaultValue: '<p></p>', linkPolicy: { relative: false } })
+      select(editor().querySelector('p') as Node, 0)
+      paste({ 'text/html': '<p><a href="/a">a</a> <a href="https://b.test">b</a></p>' })
+      expect(html()).toBe('<p>a <a href="https://b.test">b</a></p>')
+    })
+
+    it('applies new restrictions to the content it holds, and can be undone', () => {
+      const { rerender, onValueChange } = setup({ defaultValue: '<p><strong>a</strong></p>' })
+      rerender(<RichTextEditor allowedFormats={[]} onValueChange={onValueChange} />)
+      expect(html()).toBe('<p>a</p>')
+      expect(last(onValueChange)).toBe('<p>a</p>')
+      rerender(<RichTextEditor allowedFormats={[]} onValueChange={onValueChange} />)
+      expect(onValueChange).toHaveBeenCalledTimes(1)
+      rerender(<RichTextEditor onValueChange={onValueChange} />)
+      expect(html()).toBe('<p>a</p>')
+    })
+
+    it('restores nothing that is not allowed when the user undoes', () => {
+      setup({ defaultValue: '<p>ab</p>', allowedFormats: ['bold'] })
+      select(textOf('p'), 0, textOf('p'), 1)
+      key('b', { ctrlKey: true })
+      expect(html()).toBe('<p><strong>a</strong>b</p>')
+      key('z', { ctrlKey: true })
+      expect(html()).toBe('<p>ab</p>')
+    })
+  })
+
+  describe('maxLength', () => {
+    const type = (data: string): void => {
+      before('insertText', { data })
+    }
+
+    it('stops typing at the limit', () => {
+      const { onValueChange } = setup({ defaultValue: '<p>ab</p>', maxLength: 3 })
+      select(textOf('p'), 2)
+      type('c')
+      type('d')
+      expect(html()).toBe('<p>abc</p>')
+      expect(last(onValueChange)).toBe('<p>abc</p>')
+    })
+
+    it('keeps the start of what is typed and what the keyboard replaces', () => {
+      setup({ defaultValue: '<p>ab</p>', maxLength: 4 })
+      select(textOf('p'), 1)
+      type('xyz')
+      expect(html()).toBe('<p>axyb</p>')
+      select(textOf('p'), 1, textOf('p'), 3)
+      type('123')
+      expect(html()).toBe('<p>a12b</p>')
+    })
+
+    it('inserts in the middle without cutting the end', () => {
+      setup({ defaultValue: '<p>abcd</p>', maxLength: 5 })
+      select(textOf('p'), 2)
+      type('xy')
+      expect(html()).toBe('<p>abxcd</p>')
+    })
+
+    it('replaces a word the spellchecker corrects only as far as it fits', () => {
+      setup({ defaultValue: '<p>ab</p>', maxLength: 3 })
+      before('insertReplacementText', {
+        data: 'abcdef',
+        ranges: [span(textOf('p'), 0, 2)],
+      })
+      expect(html()).toBe('<p>abc</p>')
+    })
+
+    it('does not split a block or add a line break when there is no room', () => {
+      setup({ defaultValue: '<p>ab</p>', maxLength: 2 })
+      select(textOf('p'), 1)
+      before('insertParagraph')
+      before('insertLineBreak')
+      expect(html()).toBe('<p>ab</p>')
+    })
+
+    it('counts the break between blocks', () => {
+      setup({ defaultValue: '<p>ab</p><p>c</p>', maxLength: 4 })
+      select(textOf('p', 1), 1)
+      type('d')
+      expect(html()).toBe('<p>ab</p><p>c</p>')
+      select(textOf('p', 0), 1, textOf('p', 1), 1)
+      before('insertParagraph')
+      expect(html()).toBe('<p>a</p><p><br></p>')
+    })
+
+    it('keeps the start of a paste that does not fit', () => {
+      const { onValueChange } = setup({ defaultValue: '<p></p>', maxLength: 5 })
+      select(editor().querySelector('p') as Node, 0)
+      paste({ 'text/html': '<h2>abc</h2><p>def</p>' })
+      expect(html()).toBe('<h2>abc</h2><p>d</p>')
+      expect(last(onValueChange)).toBe('<h2>abc</h2><p>d</p>')
+      paste({ 'text/plain': 'xyz' })
+      expect(html()).toBe('<h2>abc</h2><p>d</p>')
+    })
+
+    it('lets a paste replace the selection', () => {
+      setup({ defaultValue: '<p>abcd</p>', maxLength: 4 })
+      select(textOf('p'), 1, textOf('p'), 3)
+      paste({ 'text/plain': 'xyz' })
+      expect(html()).toBe('<p>axyd</p>')
+    })
+
+    it('cuts a value that is longer and still allows deleting', () => {
+      const { onValueChange } = setup({ defaultValue: '<p>abcdef</p>', maxLength: 3 })
+      expect(html()).toBe('<p>abc</p>')
+      select(textOf('p'), 3)
+      before('deleteContentBackward')
+      type('z')
+      expect(last(onValueChange)).toBe('<p>abz</p>')
+    })
+
+    it('cuts the content when the limit gets lower', () => {
+      const { rerender, onValueChange } = setup({ defaultValue: '<p>abcdef</p>' })
+      rerender(<RichTextEditor maxLength={2} onValueChange={onValueChange} />)
+      expect(html()).toBe('<p>ab</p>')
+      expect(last(onValueChange)).toBe('<p>ab</p>')
+    })
+
+    it('removes the excess before the caret when a composition ends', () => {
+      const { onValueChange } = setup({ defaultValue: '<p>abXY</p>', maxLength: 5 })
+      select(textOf('p'), 2)
+      fireEvent.compositionStart(editor())
+      before('insertCompositionText', { data: 'にほん', isComposing: true })
+      textOf('p').data = 'abにほんXY'
+      select(textOf('p'), 5)
+      fireEvent.input(editor())
+      fireEvent.compositionEnd(editor())
+      expect(html()).toBe('<p>abにXY</p>')
+      expect(last(onValueChange)).toBe('<p>abにXY</p>')
+      expect(document.getSelection()?.anchorOffset).toBe(3)
+    })
   })
 
   it('handles a drop and ignores what it does not know', () => {

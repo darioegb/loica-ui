@@ -16,7 +16,8 @@ import { activeLink } from './richtexteditor-commands'
 import { useRichTextEditorContext } from './richtexteditor-context'
 import { RichTextEditorGroup } from './richtexteditor-group'
 import { RichTextEditorTool } from './richtexteditor-tool'
-import { DEFAULT_TOOL_GROUPS } from './richtexteditor-tools'
+import { safeHref } from './richtexteditor-serialize'
+import { visibleToolGroups } from './richtexteditor-tools'
 import type { RichTextEditorLabels, RichTextEditorToolbarProps } from './richtexteditor-types'
 import styles from './richtexteditor.module.css'
 
@@ -43,8 +44,17 @@ export function RichTextEditorToolbar({
   ref,
   ...rest
 }: RichTextEditorToolbarProps): ReactNode {
-  const { controller, isStyled, labels, linkOpen, readOnly, setLinkOpen, size } =
-    useRichTextEditorContext('RichTextEditorToolbar')
+  const {
+    controller,
+    isStyled,
+    labels,
+    linkOpen,
+    linkPolicy,
+    normalizer,
+    readOnly,
+    setLinkOpen,
+    size,
+  } = useRichTextEditorContext('RichTextEditorToolbar')
   const toolbar = useRef<HTMLDivElement | null>(null)
   const active = useRef<HTMLElement | null>(null)
 
@@ -76,9 +86,12 @@ export function RichTextEditorToolbar({
     controller?.focus()
   }
 
-  const applyLink = (href: string | null): void => {
-    controller?.setLink(href && href.trim() ? normalizeUrl(href) : null)
+  const applyLink = (href: string | null): boolean => {
+    const address = href?.trim() ? normalizeUrl(href) : null
+    if (address !== null && safeHref(address, linkPolicy) === undefined) return false
+    controller?.setLink(address)
     closeLink()
+    return true
   }
 
   const handleFocus = (event: ReactFocusEvent<HTMLDivElement>): void => {
@@ -124,7 +137,7 @@ export function RichTextEditorToolbar({
         {...rest}
       >
         {children ??
-          DEFAULT_TOOL_GROUPS.map((group) => (
+          visibleToolGroups(normalizer).map((group) => (
             <RichTextEditorGroup key={group[0]}>
               {group.map((name) => (
                 <RichTextEditorTool key={name} name={name} />
@@ -132,7 +145,7 @@ export function RichTextEditorToolbar({
             </RichTextEditorGroup>
           ))}
       </div>
-      {linkOpen ? (
+      {linkOpen && normalizer?.allows('link') !== false ? (
         <LinkField
           initial={controller ? (activeLink(controller.state) ?? '') : ''}
           labels={labels}
@@ -149,7 +162,7 @@ export function RichTextEditorToolbar({
 interface LinkFieldProps {
   initial: string
   labels: RichTextEditorLabels
-  onApply: (href: string | null) => void
+  onApply: (href: string | null) => boolean
   onClose: () => void
   size: Size
   styled: boolean
@@ -164,6 +177,7 @@ function LinkField({
   styled,
 }: Readonly<LinkFieldProps>): ReactNode {
   const [address, setAddress] = useState(initial)
+  const [invalid, setInvalid] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   useEffect(() => {
     field.current?.focus()
@@ -183,14 +197,18 @@ function LinkField({
     >
       <Input
         ref={field}
+        aria-invalid={invalid || undefined}
         aria-label={labels.linkAddress}
         inputMode="url"
-        onChange={(event) => setAddress(event.target.value)}
+        onChange={(event) => {
+          setAddress(event.target.value)
+          setInvalid(false)
+        }}
         onKeyDown={(event) => {
           escape(event)
           if (event.key === 'Enter') {
             event.preventDefault()
-            onApply(address)
+            setInvalid(!onApply(address))
           }
         }}
         size={size}
@@ -199,7 +217,7 @@ function LinkField({
       />
       <Button
         label={labels.applyLink}
-        onClick={() => onApply(address)}
+        onClick={() => setInvalid(!onApply(address))}
         onKeyDown={escape}
         size={size}
         variant="solid"

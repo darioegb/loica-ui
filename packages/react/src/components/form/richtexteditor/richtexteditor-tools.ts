@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react'
 import type { RichTextEditorContextValue } from './richtexteditor-context'
+import type { Normalizer } from './richtexteditor-normalize'
 import { ICONS } from './richtexteditor-icons'
 import type { Align, BlockType, FontKey, SizeKey } from './richtexteditor-model'
 import { BOLD, CODE, ITALIC, UNDERLINE } from './richtexteditor-model'
-import type { RichTextEditorLabels, RichTextEditorToolName } from './richtexteditor-types'
+import type {
+  RichTextEditorLabels,
+  RichTextEditorToolName,
+  RichTextFormat,
+} from './richtexteditor-types'
 
 export interface MenuItem {
   key: string
@@ -28,6 +33,24 @@ export const DEFAULT_TOOL_GROUPS: RichTextEditorToolName[][] = [
   ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
   ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'codeBlock', 'bullet', 'ordered'],
 ]
+
+const ANCHORS = new Set<RichTextEditorToolName>(['alignStart', 'paragraph'])
+
+const formatOf = (name: RichTextEditorToolName): RichTextFormat | undefined =>
+  name === 'undo' || name === 'redo' || ANCHORS.has(name) ? undefined : (name as RichTextFormat)
+
+export const isToolAllowed = (
+  name: RichTextEditorToolName,
+  normalizer: Normalizer | null,
+): boolean => {
+  const format = formatOf(name)
+  return !format || !normalizer || normalizer.allows(format)
+}
+
+export const visibleToolGroups = (normalizer: Normalizer | null): RichTextEditorToolName[][] =>
+  DEFAULT_TOOL_GROUPS.map((group) =>
+    group.filter((name) => isToolAllowed(name, normalizer)),
+  ).filter((group) => group.some((name) => !ANCHORS.has(name)))
 
 const MARKS: Partial<Record<RichTextEditorToolName, [number, ReactNode]>> = {
   bold: [BOLD, ICONS.bold],

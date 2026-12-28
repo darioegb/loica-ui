@@ -166,6 +166,7 @@ For that to work, a control has to:
 - forward its `ref` to that element, so it also works with form libraries such as react-hook-form;
 - have **no label of its own**. `Checkbox`, `Radio` and `Toggle` are a single `<input>`, with no wrapper, and the visible text comes from `Field` (`<Field label="Accept" orientation="inline"><Checkbox /></Field>`), so there is one `<label>` per input. Two labels on one input is a violation in axe (`form-field-multiple-labels`). A control made of several elements (`Input` with addons, `NumberInput`, `PinInput`, `Slider`, `Rating`, the pickers) renders its wrapper, and still sends the `ref` and the `FieldControlProps` to its native control;
 - stay independent of any form library. Add a spec with react-hook-form's `register` or `Controller` as `Input` and `DatePicker` do, but the component itself doesn't import it.
+- go back to its `defaultValue` when its form is reset, by a reset button, `form.reset()` or React after a form action. A native input does it on its own; a control that keeps its value in state takes the `reset` that `useControllableState` returns and passes it to `useFormReset` with an element inside the form, and clears any other state that shows the value (a half-typed text, a list of rejected files). A controlled control is left alone. Add it to `src/tests/form-reset.spec.tsx`, which checks what the control shows and what `FormData` sends.
 
 ## Checklist
 

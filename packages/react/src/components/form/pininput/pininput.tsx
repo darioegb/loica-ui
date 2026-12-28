@@ -1,10 +1,12 @@
 'use client'
 
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { createCountFormatter } from '../../../overlay/format-count'
+import { mergeRefs } from '../../../overlay/trigger'
+import { useFormReset } from '../../../overlay/use-form-reset'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { useFieldContext } from '../field/field-context'
@@ -156,6 +158,9 @@ export function PinInput({
     type,
     value,
   })
+  const [root, setRoot] = useState<HTMLFieldSetElement | null>(null)
+  const rootRef = useMemo(() => mergeRefs(ref, setRoot), [ref])
+  useFormReset(root, pin.reset)
   const isStyled = variant !== 'unstyled'
   const invalid = ariaInvalid === true || ariaInvalid === 'true'
   const fieldLabel = field?.controlId === id ? field?.labelId : undefined
@@ -197,7 +202,7 @@ export function PinInput({
       data-readonly={readOnly ? '' : undefined}
       disabled={disabled}
       id={id}
-      ref={ref}
+      ref={rootRef}
       style={colorVars}
       {...rest}
     >
