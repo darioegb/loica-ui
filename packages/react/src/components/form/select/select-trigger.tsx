@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useEffect, useMemo, useRef } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { mergeRefs } from '../../../overlay/trigger'
 import type { ComponentProps } from '../../../theme'
@@ -52,7 +52,8 @@ type SelectTriggerRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'title'>
 
 export type SelectTriggerProps = Omit<ComponentProps, 'index'> &
   SelectTriggerRootAttributes &
-  SelectTriggerOwnProps
+  SelectTriggerOwnProps &
+  RefAttributes<HTMLDivElement>
 
 function controlClasses(
   context: SelectContextValue,
@@ -94,74 +95,68 @@ function useLabelledBy(
  * renders them in the order you write them, and any other `children` (a `SelectValue`) are the
  * content of the `SelectCombobox`.
  */
-export const SelectTrigger = forwardRef<HTMLDivElement, SelectTriggerProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledby,
-      children,
-      className,
-      display = 'chips',
-      maxDisplay = Number.POSITIVE_INFINITY,
-      placeholder,
-      style,
-      ...rest
-    }: SelectTriggerProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const context = useSelectContext('SelectTrigger')
-    const button = useRef<HTMLButtonElement>(null)
-    const labelledBy = useLabelledBy(context, ariaLabel, ariaLabelledby)
-    const { close, open, setOpen } = context
-    const composed = hasPart(children, TRIGGER_PARTS)
-    const showChips = context.multiple && display === 'chips' && children === undefined
-    const colorVars = {
-      '--select-color': schemeVar(context.colorScheme, 'text'),
-      ...style,
-    } as CSSProperties
-    const rootRef = useMemo(
-      () => mergeRefs<HTMLDivElement>(context.setTrigger, ref),
-      [context.setTrigger, ref],
-    )
+export function SelectTrigger({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+  children,
+  className,
+  display = 'chips',
+  maxDisplay = Number.POSITIVE_INFINITY,
+  placeholder,
+  ref,
+  style,
+  ...rest
+}: SelectTriggerProps): ReactNode {
+  const context = useSelectContext('SelectTrigger')
+  const button = useRef<HTMLButtonElement>(null)
+  const labelledBy = useLabelledBy(context, ariaLabel, ariaLabelledby)
+  const { close, open, setOpen } = context
+  const composed = hasPart(children, TRIGGER_PARTS)
+  const showChips = context.multiple && display === 'chips' && children === undefined
+  const colorVars = {
+    '--select-color': schemeVar(context.colorScheme, 'text'),
+    ...style,
+  } as CSSProperties
+  const rootRef = useMemo(
+    () => mergeRefs<HTMLDivElement>(context.setTrigger, ref),
+    [context.setTrigger, ref],
+  )
 
-    const triggerContext = useMemo(() => {
-      const toggle = (): void => {
-        button.current?.focus()
-        if (open) close(false)
-        else setOpen(true)
-      }
-      return { ariaLabel, buttonRef: button, display, labelledBy, maxDisplay, placeholder, toggle }
-    }, [ariaLabel, close, display, labelledBy, maxDisplay, open, placeholder, setOpen])
+  const triggerContext = useMemo(() => {
+    const toggle = (): void => {
+      button.current?.focus()
+      if (open) close(false)
+      else setOpen(true)
+    }
+    return { ariaLabel, buttonRef: button, display, labelledBy, maxDisplay, placeholder, toggle }
+  }, [ariaLabel, close, display, labelledBy, maxDisplay, open, placeholder, setOpen])
 
-    return (
-      <SelectTriggerContext.Provider value={triggerContext}>
-        <div
-          {...rest}
-          className={controlClasses(context, className)}
-          data-disabled={context.disabled ? '' : undefined}
-          data-invalid={context.invalid ? '' : undefined}
-          data-open={open ? '' : undefined}
-          data-loica-select-trigger=""
-          ref={rootRef}
-          style={colorVars}
-        >
-          {composed ? (
-            children
-          ) : (
-            <>
-              <SelectField>
-                {showChips ? <SelectChips /> : null}
-                <SelectCombobox>{children}</SelectCombobox>
-              </SelectField>
-              <SelectClear />
-              <SelectChevron />
-              <SelectHidden />
-            </>
-          )}
-        </div>
-      </SelectTriggerContext.Provider>
-    )
-  },
-)
-
-SelectTrigger.displayName = 'SelectTrigger'
+  return (
+    <SelectTriggerContext.Provider value={triggerContext}>
+      <div
+        {...rest}
+        className={controlClasses(context, className)}
+        data-disabled={context.disabled ? '' : undefined}
+        data-invalid={context.invalid ? '' : undefined}
+        data-open={open ? '' : undefined}
+        data-loica-select-trigger=""
+        ref={rootRef}
+        style={colorVars}
+      >
+        {composed ? (
+          children
+        ) : (
+          <>
+            <SelectField>
+              {showChips ? <SelectChips /> : null}
+              <SelectCombobox>{children}</SelectCombobox>
+            </SelectField>
+            <SelectClear />
+            <SelectChevron />
+            <SelectHidden />
+          </>
+        )}
+      </div>
+    </SelectTriggerContext.Provider>
+  )
+}

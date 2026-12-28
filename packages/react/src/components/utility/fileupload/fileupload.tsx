@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, InputHTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useId, useMemo } from 'react'
+import type { CSSProperties, InputHTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useId, useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
@@ -106,7 +106,8 @@ type FileUploadRootAttributes = Pick<
 
 export type FileUploadProps = Omit<ComponentProps, 'index'> &
   FileUploadRootAttributes &
-  FileUploadOwnProps
+  FileUploadOwnProps &
+  RefAttributes<HTMLInputElement>
 
 const rejectionTexts: Record<FileRejectionReason, string> = {
   count: 'too many files',
@@ -139,145 +140,137 @@ const fileUploadColorVars = (colorScheme: ColorScheme, style?: CSSProperties): C
     ...style,
   }) as CSSProperties
 
-export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
-  (
-    {
+export function FileUpload({
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  accept,
+  children,
+  className,
+  colorScheme = 'primary',
+  defaultValue = [],
+  disabled = false,
+  hidden,
+  id,
+  locale,
+  maxFiles,
+  maxSize,
+  multiple = false,
+  name,
+  onReject,
+  onValueChange,
+  progress,
+  readOnly = false,
+  ref,
+  required = false,
+  size = 'md',
+  style,
+  title,
+  value,
+  variant = 'outline',
+}: FileUploadProps): ReactNode {
+  const language = useResolvedLocale(locale)
+  const defaults = useMemo(() => createDefaultLabels(language), [language])
+  const text = useLabels('fileUpload', defaults)
+  const promptId = useId()
+  const { dragging, files, input, receive, rejections, remove, setDragging } = useFileUploadState({
+    accept,
+    defaultValue,
+    maxFiles,
+    maxSize,
+    multiple,
+    onReject,
+    onValueChange,
+    value,
+  })
+  const isStyled = variant !== 'unstyled'
+  const invalid = ariaInvalid === true || ariaInvalid === 'true'
+  const inputRef = useMemo(() => mergeRefs(ref, input), [input, ref])
+  const inputProps = useMemo(
+    () => ({
+      accept,
       'aria-describedby': describedBy,
-      'aria-invalid': ariaInvalid,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
-      accept,
-      children,
-      className,
-      colorScheme = 'primary',
-      defaultValue = [],
-      disabled = false,
       hidden,
       id,
-      locale,
-      maxFiles,
-      maxSize,
-      multiple = false,
+      multiple,
       name,
-      onReject,
-      onValueChange,
-      progress,
-      readOnly = false,
-      required = false,
-      size = 'md',
-      style,
+      required,
       title,
-      value,
-      variant = 'outline',
-    }: FileUploadProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ): ReactNode => {
-    const language = useResolvedLocale(locale)
-    const defaults = useMemo(() => createDefaultLabels(language), [language])
-    const text = useLabels('fileUpload', defaults)
-    const promptId = useId()
-    const { dragging, files, input, receive, rejections, remove, setDragging } = useFileUploadState(
-      {
-        accept,
-        defaultValue,
-        maxFiles,
-        maxSize,
-        multiple,
-        onReject,
-        onValueChange,
-        value,
-      },
-    )
-    const isStyled = variant !== 'unstyled'
-    const invalid = ariaInvalid === true || ariaInvalid === 'true'
-    const inputRef = useMemo(() => mergeRefs(ref, input), [input, ref])
-    const inputProps = useMemo(
-      () => ({
-        accept,
-        'aria-describedby': describedBy,
-        'aria-label': ariaLabel,
-        'aria-labelledby': ariaLabelledBy,
-        hidden,
-        id,
-        multiple,
-        name,
-        required,
-        title,
-      }),
-      [accept, ariaLabel, ariaLabelledBy, describedBy, hidden, id, multiple, name, required, title],
-    )
-    const context = useMemo(
-      () => ({
-        colorScheme,
-        disabled,
-        dragging,
-        files,
-        inactive: disabled || readOnly,
-        inputProps,
-        inputRef,
-        invalid,
-        isStyled,
-        labels: text,
-        progress,
-        promptId,
-        readOnly,
-        receive,
-        rejections,
-        remove,
-        setDragging,
-      }),
-      [
-        colorScheme,
-        disabled,
-        dragging,
-        files,
-        inputProps,
-        inputRef,
-        invalid,
-        isStyled,
-        progress,
-        promptId,
-        readOnly,
-        receive,
-        rejections,
-        remove,
-        setDragging,
-        text,
-      ],
-    )
+    }),
+    [accept, ariaLabel, ariaLabelledBy, describedBy, hidden, id, multiple, name, required, title],
+  )
+  const context = useMemo(
+    () => ({
+      colorScheme,
+      disabled,
+      dragging,
+      files,
+      inactive: disabled || readOnly,
+      inputProps,
+      inputRef,
+      invalid,
+      isStyled,
+      labels: text,
+      progress,
+      promptId,
+      readOnly,
+      receive,
+      rejections,
+      remove,
+      setDragging,
+    }),
+    [
+      colorScheme,
+      disabled,
+      dragging,
+      files,
+      inputProps,
+      inputRef,
+      invalid,
+      isStyled,
+      progress,
+      promptId,
+      readOnly,
+      receive,
+      rejections,
+      remove,
+      setDragging,
+      text,
+    ],
+  )
 
-    return (
-      <FileUploadContext.Provider value={context}>
-        <div
-          className={joinClasses(
-            isStyled && styles.fileupload,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            isStyled && invalid && styles.invalid,
-            className,
-          )}
-          data-disabled={disabled ? '' : undefined}
-          data-dragging={dragging ? '' : undefined}
-          data-loica-fileupload=""
-          style={fileUploadColorVars(colorScheme, style)}
-        >
-          {hasPart(children, FILE_UPLOAD_PARTS) ? (
-            children
-          ) : (
-            <>
-              <FileUploadDropzone>
-                <FileUploadInput />
-                <FileUploadIcon />
-                <FileUploadPrompt>{children}</FileUploadPrompt>
-              </FileUploadDropzone>
-              <FileUploadList />
-              <FileUploadErrors />
-            </>
-          )}
-        </div>
-      </FileUploadContext.Provider>
-    )
-  },
-)
-
-FileUpload.displayName = 'FileUpload'
+  return (
+    <FileUploadContext.Provider value={context}>
+      <div
+        className={joinClasses(
+          isStyled && styles.fileupload,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          isStyled && invalid && styles.invalid,
+          className,
+        )}
+        data-disabled={disabled ? '' : undefined}
+        data-dragging={dragging ? '' : undefined}
+        data-loica-fileupload=""
+        style={fileUploadColorVars(colorScheme, style)}
+      >
+        {hasPart(children, FILE_UPLOAD_PARTS) ? (
+          children
+        ) : (
+          <>
+            <FileUploadDropzone>
+              <FileUploadInput />
+              <FileUploadIcon />
+              <FileUploadPrompt>{children}</FileUploadPrompt>
+            </FileUploadDropzone>
+            <FileUploadList />
+            <FileUploadErrors />
+          </>
+        )}
+      </div>
+    </FileUploadContext.Provider>
+  )
+}

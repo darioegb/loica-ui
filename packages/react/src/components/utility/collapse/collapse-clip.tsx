@@ -1,24 +1,26 @@
-import type { ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type CollapseClipRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>
 
-export type CollapseClipProps = Omit<ComponentProps, 'index'> & CollapseClipRootAttributes
+export type CollapseClipProps = Omit<ComponentProps, 'index'> &
+  CollapseClipRootAttributes &
+  RefAttributes<HTMLDivElement>
 
 /**
  * The element that clips the content while the height animates. Without it, the Collapse wraps
  * its content in one.
  */
-export const CollapseClip = forwardRef<HTMLDivElement, CollapseClipProps>(
-  (
-    { children, className, style, ...rest }: CollapseClipProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => (
+export function CollapseClip({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: CollapseClipProps): ReactNode {
+  return (
     <div className={className} data-loica-collapse-clip="" ref={ref} style={style} {...rest}>
       {children}
     </div>
-  ),
-)
-
-CollapseClip.displayName = 'CollapseClip'
+  )
+}

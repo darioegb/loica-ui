@@ -2,11 +2,10 @@
 
 import type {
   FocusEvent as ReactFocusEvent,
-  ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   ReactNode,
 } from 'react'
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { logicalKey } from '../../../overlay/direction'
 import { useIsomorphicLayoutEffect } from '../../../overlay/use-isomorphic-layout-effect'
@@ -36,117 +35,116 @@ const normalizeUrl = (value: string): string => {
  * while the editor is read-only.
  * @since 1.5
  */
-export const RichTextEditorToolbar = forwardRef<HTMLDivElement, RichTextEditorToolbarProps>(
-  (
-    { children, className, onFocus, onKeyDown, ...rest }: RichTextEditorToolbarProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { controller, isStyled, labels, linkOpen, readOnly, setLinkOpen, size } =
-      useRichTextEditorContext('RichTextEditorToolbar')
-    const toolbar = useRef<HTMLDivElement | null>(null)
-    const active = useRef<HTMLElement | null>(null)
+export function RichTextEditorToolbar({
+  children,
+  className,
+  onFocus,
+  onKeyDown,
+  ref,
+  ...rest
+}: RichTextEditorToolbarProps): ReactNode {
+  const { controller, isStyled, labels, linkOpen, readOnly, setLinkOpen, size } =
+    useRichTextEditorContext('RichTextEditorToolbar')
+  const toolbar = useRef<HTMLDivElement | null>(null)
+  const active = useRef<HTMLElement | null>(null)
 
-    const setRefs = useCallback(
-      (node: HTMLDivElement | null) => {
-        toolbar.current = node
-        if (typeof ref === 'function') ref(node)
-        else if (ref) ref.current = node
-      },
-      [ref],
-    )
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      toolbar.current = node
+      if (typeof ref === 'function') ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
 
-    const enabledTools = (): HTMLElement[] =>
-      Array.from(toolbar.current?.querySelectorAll<HTMLElement>(`${TOOL}:not(:disabled)`) ?? [])
+  const enabledTools = (): HTMLElement[] =>
+    Array.from(toolbar.current?.querySelectorAll<HTMLElement>(`${TOOL}:not(:disabled)`) ?? [])
 
-    const sync = (): void => {
-      const enabled = enabledTools()
-      const target =
-        active.current && enabled.includes(active.current) ? active.current : enabled[0]
-      toolbar.current?.querySelectorAll<HTMLElement>(TOOL).forEach((tool) => {
-        tool.tabIndex = tool === target ? 0 : -1
-      })
+  const sync = (): void => {
+    const enabled = enabledTools()
+    const target = active.current && enabled.includes(active.current) ? active.current : enabled[0]
+    toolbar.current?.querySelectorAll<HTMLElement>(TOOL).forEach((tool) => {
+      tool.tabIndex = tool === target ? 0 : -1
+    })
+  }
+  useIsomorphicLayoutEffect(sync)
+
+  if (readOnly) return null
+
+  const closeLink = (): void => {
+    setLinkOpen(false)
+    controller?.focus()
+  }
+
+  const applyLink = (href: string | null): void => {
+    controller?.setLink(href && href.trim() ? normalizeUrl(href) : null)
+    closeLink()
+  }
+
+  const handleFocus = (event: ReactFocusEvent<HTMLDivElement>): void => {
+    onFocus?.(event)
+    const tool = (event.target as HTMLElement).closest<HTMLElement>(TOOL)
+    if (tool) {
+      active.current = tool
+      sync()
     }
-    useIsomorphicLayoutEffect(sync)
+  }
 
-    if (readOnly) return null
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+    onKeyDown?.(event)
+    if (event.defaultPrevented) return
+    const key = logicalKey(event.key, event.currentTarget)
+    const enabled = enabledTools()
+    const current = enabled.indexOf(document.activeElement as HTMLElement)
+    const next =
+      key === 'ArrowRight'
+        ? (current + 1) % enabled.length
+        : key === 'ArrowLeft'
+          ? (current - 1 + enabled.length) % enabled.length
+          : key === 'Home'
+            ? 0
+            : key === 'End'
+              ? enabled.length - 1
+              : null
+    if (next === null) return
+    event.preventDefault()
+    enabled[next]?.focus()
+  }
 
-    const closeLink = (): void => {
-      setLinkOpen(false)
-      controller?.focus()
-    }
-
-    const applyLink = (href: string | null): void => {
-      controller?.setLink(href && href.trim() ? normalizeUrl(href) : null)
-      closeLink()
-    }
-
-    const handleFocus = (event: ReactFocusEvent<HTMLDivElement>): void => {
-      onFocus?.(event)
-      const tool = (event.target as HTMLElement).closest<HTMLElement>(TOOL)
-      if (tool) {
-        active.current = tool
-        sync()
-      }
-    }
-
-    const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
-      onKeyDown?.(event)
-      if (event.defaultPrevented) return
-      const key = logicalKey(event.key, event.currentTarget)
-      const enabled = enabledTools()
-      const current = enabled.indexOf(document.activeElement as HTMLElement)
-      const next =
-        key === 'ArrowRight'
-          ? (current + 1) % enabled.length
-          : key === 'ArrowLeft'
-            ? (current - 1 + enabled.length) % enabled.length
-            : key === 'Home'
-              ? 0
-              : key === 'End'
-                ? enabled.length - 1
-                : null
-      if (next === null) return
-      event.preventDefault()
-      enabled[next]?.focus()
-    }
-
-    return (
-      <>
-        <div
-          ref={setRefs}
-          aria-label={labels.toolbar}
-          className={joinClasses(isStyled && styles.toolbar, className)}
-          data-loica-richtexteditor-toolbar=""
-          onFocus={handleFocus}
-          onKeyDown={handleKeyDown}
-          role="toolbar"
-          {...rest}
-        >
-          {children ??
-            DEFAULT_TOOL_GROUPS.map((group) => (
-              <RichTextEditorGroup key={group[0]}>
-                {group.map((name) => (
-                  <RichTextEditorTool key={name} name={name} />
-                ))}
-              </RichTextEditorGroup>
-            ))}
-        </div>
-        {linkOpen ? (
-          <LinkField
-            initial={controller ? (activeLink(controller.state) ?? '') : ''}
-            labels={labels}
-            onApply={applyLink}
-            onClose={closeLink}
-            size={size}
-            styled={isStyled}
-          />
-        ) : null}
-      </>
-    )
-  },
-)
-
-RichTextEditorToolbar.displayName = 'RichTextEditorToolbar'
+  return (
+    <>
+      <div
+        ref={setRefs}
+        aria-label={labels.toolbar}
+        className={joinClasses(isStyled && styles.toolbar, className)}
+        data-loica-richtexteditor-toolbar=""
+        onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
+        role="toolbar"
+        {...rest}
+      >
+        {children ??
+          DEFAULT_TOOL_GROUPS.map((group) => (
+            <RichTextEditorGroup key={group[0]}>
+              {group.map((name) => (
+                <RichTextEditorTool key={name} name={name} />
+              ))}
+            </RichTextEditorGroup>
+          ))}
+      </div>
+      {linkOpen ? (
+        <LinkField
+          initial={controller ? (activeLink(controller.state) ?? '') : ''}
+          labels={labels}
+          onApply={applyLink}
+          onClose={closeLink}
+          size={size}
+          styled={isStyled}
+        />
+      ) : null}
+    </>
+  )
+}
 
 interface LinkFieldProps {
   initial: string

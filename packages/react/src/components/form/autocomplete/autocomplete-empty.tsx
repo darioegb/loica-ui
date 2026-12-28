@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { useEffect } from 'react'
 import { SelectEmpty, type SelectEmptyProps } from '../select/select-empty'
 import { useAutocompleteContext } from './autocomplete-context'
 
@@ -14,17 +14,13 @@ export type AutocompleteEmptyProps = SelectEmptyProps
  * It is the `SelectEmpty`, so it carries its `data-loica-select-empty` attribute.
  * @since 1.5
  */
-export const AutocompleteEmpty = forwardRef<HTMLDivElement, AutocompleteEmptyProps>(
-  (props: AutocompleteEmptyProps, ref: ForwardedRef<HTMLDivElement>): ReactNode => {
-    const { setEmptyShown } = useAutocompleteContext('AutocompleteEmpty')
+export function AutocompleteEmpty(props: AutocompleteEmptyProps): ReactNode {
+  const { setEmptyShown } = useAutocompleteContext('AutocompleteEmpty')
 
-    useEffect(() => {
-      setEmptyShown(true)
-      return () => setEmptyShown(false)
-    }, [setEmptyShown])
+  useEffect(() => {
+    setEmptyShown(true)
+    return () => setEmptyShown(false)
+  }, [setEmptyShown])
 
-    return <SelectEmpty {...props} ref={ref} />
-  },
-)
-
-AutocompleteEmpty.displayName = 'AutocompleteEmpty'
+  return <SelectEmpty {...props} />
+}

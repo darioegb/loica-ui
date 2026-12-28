@@ -1,5 +1,4 @@
-import type { ForwardedRef, TdHTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode, RefAttributes, TdHTMLAttributes } from 'react'
 import type { Breakpoints, ComponentProps } from '../../../theme'
 
 export interface TableCellOwnProps {
@@ -22,14 +21,20 @@ type TableCellRootAttributes = Pick<
 
 export type TableCellProps = Omit<ComponentProps, 'index'> &
   TableCellRootAttributes &
-  TableCellOwnProps
+  TableCellOwnProps &
+  RefAttributes<HTMLTableCellElement>
 
 /** A `<td>`. */
-export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
-  (
-    { align, children, className, hideBelow, style, ...rest }: TableCellProps,
-    ref: ForwardedRef<HTMLTableCellElement>,
-  ): ReactNode => (
+export function TableCell({
+  align,
+  children,
+  className,
+  hideBelow,
+  ref,
+  style,
+  ...rest
+}: TableCellProps): ReactNode {
+  return (
     <td
       className={className}
       data-align={align}
@@ -41,7 +46,5 @@ export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
     >
       {children}
     </td>
-  ),
-)
-
-TableCell.displayName = 'TableCell'
+  )
+}

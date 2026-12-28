@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { Loader } from '../../presentation/loader'
@@ -23,39 +22,36 @@ type TableLoadingRootAttributes = Pick<
 
 export type TableLoadingProps = Omit<ComponentProps, 'index'> &
   TableLoadingRootAttributes &
-  TableLoadingOwnProps
+  TableLoadingOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * The veil with the `Loader`, only while the `Table` is `loading`. `children` replace the
  * loader.
  */
-export const TableLoading = forwardRef<HTMLDivElement, TableLoadingProps>(
-  (
-    { children, className, label, style, ...rest }: TableLoadingProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { isStyled, loading } = useTableContext('TableLoading')
+export function TableLoading({
+  children,
+  className,
+  label,
+  ref,
+  style,
+  ...rest
+}: TableLoadingProps): ReactNode {
+  const { isStyled, loading } = useTableContext('TableLoading')
 
-    if (!loading) return null
+  if (!loading) return null
 
-    return (
-      <div
-        className={joinClasses(isStyled && styles.loading, className)}
-        data-loica-table-loading=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children ?? (
-          <Loader
-            colorScheme="primary"
-            label={label}
-            variant={isStyled ? 'spinner' : 'unstyled'}
-          />
-        )}
-      </div>
-    )
-  },
-)
-
-TableLoading.displayName = 'TableLoading'
+  return (
+    <div
+      className={joinClasses(isStyled && styles.loading, className)}
+      data-loica-table-loading=""
+      ref={ref}
+      style={style}
+      {...rest}
+    >
+      {children ?? (
+        <Loader colorScheme="primary" label={label} variant={isStyled ? 'spinner' : 'unstyled'} />
+      )}
+    </div>
+  )
+}

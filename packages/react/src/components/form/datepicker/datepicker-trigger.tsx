@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { CalendarIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { InputSlot } from '../input/input-layout'
@@ -20,41 +19,41 @@ export interface DatePickerTriggerOwnProps {
 
 export type DatePickerTriggerProps = Omit<ComponentProps, 'index'> &
   Pick<HTMLAttributes<HTMLButtonElement>, 'children'> &
-  DatePickerTriggerOwnProps
+  DatePickerTriggerOwnProps &
+  RefAttributes<HTMLButtonElement>
 
 /** The button that opens the calendar, inside a `DatePickerInput`. `children` replace the icon. */
-export const DatePickerTrigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
-  (
-    { children, className, position = 'after', style }: DatePickerTriggerProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const {
-      calendarId,
-      icon,
-      labels,
-      state: { modalOpen },
-      variant,
-    } = useDatePickerContext('DatePickerTrigger')
-    const { disabled, onTriggerClick } = useDatePickerInputContext('DatePickerTrigger')
+export function DatePickerTrigger({
+  children,
+  className,
+  position = 'after',
+  ref,
+  style,
+}: DatePickerTriggerProps): ReactNode {
+  const {
+    calendarId,
+    icon,
+    labels,
+    state: { modalOpen },
+    variant,
+  } = useDatePickerContext('DatePickerTrigger')
+  const { disabled, onTriggerClick } = useDatePickerInputContext('DatePickerTrigger')
 
-    return (
-      <InputSlot isStyled={variant !== 'unstyled'} kind="element" position={position}>
-        <PickerTrigger
-          className={className}
-          controls={calendarId}
-          data-loica-datepicker-trigger=""
-          disabled={disabled}
-          icon={children ?? icon ?? <CalendarIcon />}
-          label={labels.openCalendar}
-          onClick={onTriggerClick}
-          open={modalOpen}
-          ref={ref}
-          style={style}
-          unstyled={variant === 'unstyled'}
-        />
-      </InputSlot>
-    )
-  },
-)
-
-DatePickerTrigger.displayName = 'DatePickerTrigger'
+  return (
+    <InputSlot isStyled={variant !== 'unstyled'} kind="element" position={position}>
+      <PickerTrigger
+        className={className}
+        controls={calendarId}
+        data-loica-datepicker-trigger=""
+        disabled={disabled}
+        icon={children ?? icon ?? <CalendarIcon />}
+        label={labels.openCalendar}
+        onClick={onTriggerClick}
+        open={modalOpen}
+        ref={ref}
+        style={style}
+        unstyled={variant === 'unstyled'}
+      />
+    </InputSlot>
+  )
+}

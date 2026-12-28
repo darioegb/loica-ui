@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useTimeColumnContext } from './time-column-context'
@@ -20,45 +19,46 @@ export interface TimePickerOptionOwnProps {
   option: TimePickerOptionData
 }
 
-export type TimePickerOptionProps = Omit<ComponentProps, 'index'> & TimePickerOptionOwnProps
+export type TimePickerOptionProps = Omit<ComponentProps, 'index'> &
+  TimePickerOptionOwnProps &
+  RefAttributes<HTMLButtonElement>
 
 /** One option of a list. It carries the selection and the keyboard model of the list. */
-export const TimePickerOption = forwardRef<HTMLButtonElement, TimePickerOptionProps>(
-  (
-    { children, className, option, style }: TimePickerOptionProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const { variant } = useTimePickerContext('TimePickerOption')
-    const column = useTimeColumnContext('TimePickerOption')
-    const selected = column.isSelected(option.value)
+export function TimePickerOption({
+  children,
+  className,
+  option,
+  ref,
+  style,
+}: TimePickerOptionProps): ReactNode {
+  const { variant } = useTimePickerContext('TimePickerOption')
+  const column = useTimeColumnContext('TimePickerOption')
+  const selected = column.isSelected(option.value)
 
-    return (
-      <button
-        aria-selected={selected}
-        className={joinClasses(
-          variant !== 'unstyled' && styles.option,
-          variant !== 'unstyled' && selected && styles.selected,
-          className,
-        )}
-        data-loica-timepicker-option=""
-        data-selected={selected ? '' : undefined}
-        onClick={() => {
-          column.select(option.value)
-        }}
-        onFocus={() => {
-          column.onFocus(option.value)
-        }}
-        onKeyDown={column.onKeyDown}
-        ref={ref}
-        role="option"
-        style={style}
-        tabIndex={column.isTabStop(option.value) ? 0 : -1}
-        type="button"
-      >
-        {children ?? option.label}
-      </button>
-    )
-  },
-)
-
-TimePickerOption.displayName = 'TimePickerOption'
+  return (
+    <button
+      aria-selected={selected}
+      className={joinClasses(
+        variant !== 'unstyled' && styles.option,
+        variant !== 'unstyled' && selected && styles.selected,
+        className,
+      )}
+      data-loica-timepicker-option=""
+      data-selected={selected ? '' : undefined}
+      onClick={() => {
+        column.select(option.value)
+      }}
+      onFocus={() => {
+        column.onFocus(option.value)
+      }}
+      onKeyDown={column.onKeyDown}
+      ref={ref}
+      role="option"
+      style={style}
+      tabIndex={column.isTabStop(option.value) ? 0 : -1}
+      type="button"
+    >
+      {children ?? option.label}
+    </button>
+  )
+}

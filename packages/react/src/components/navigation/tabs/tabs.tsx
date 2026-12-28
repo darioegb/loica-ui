@@ -1,7 +1,7 @@
 'use client'
 
-import { forwardRef, useId, useMemo } from 'react'
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
+import { useId, useMemo } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { useControllableState } from '../../../overlay/use-controllable-state'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -69,7 +69,10 @@ type TabsRootAttributes = Pick<
   'hidden' | 'id' | 'tabIndex' | 'children'
 >
 
-export type TabsProps = Omit<ComponentProps, 'index'> & TabsRootAttributes & TabsOwnProps
+export type TabsProps = Omit<ComponentProps, 'index'> &
+  TabsRootAttributes &
+  TabsOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const tabsColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -80,65 +83,59 @@ const tabsColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProp
     ...style,
   }) as CSSProperties
 
-export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
-  (
-    {
-      alignment = 'left',
-      children,
-      className,
-      colorScheme = 'secondary',
-      defaultIndex = 0,
-      index: indexProp,
-      lazy = false,
-      onIndexChange,
-      orientation = 'horizontal',
-      size = 'md',
-      style,
-      variant = 'underline',
-      ...rest
-    }: TabsProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const generatedId = useId()
-    const baseId = rest.id ?? generatedId
-    const isStyled = variant !== 'unstyled'
-    const [index, select] = useControllableState({
-      defaultValue: defaultIndex,
-      onChange: onIndexChange,
-      value: indexProp,
-    })
+export function Tabs({
+  alignment = 'left',
+  children,
+  className,
+  colorScheme = 'secondary',
+  defaultIndex = 0,
+  index: indexProp,
+  lazy = false,
+  onIndexChange,
+  orientation = 'horizontal',
+  ref,
+  size = 'md',
+  style,
+  variant = 'underline',
+  ...rest
+}: TabsProps): ReactNode {
+  const generatedId = useId()
+  const baseId = rest.id ?? generatedId
+  const isStyled = variant !== 'unstyled'
+  const [index, select] = useControllableState({
+    defaultValue: defaultIndex,
+    onChange: onIndexChange,
+    value: indexProp,
+  })
 
-    const context = useMemo(
-      () => ({
-        alignment,
-        baseId,
-        colorScheme,
-        index,
-        isStyled,
-        lazy,
-        orientation,
-        select,
-        size,
-        variant,
-      }),
-      [alignment, baseId, colorScheme, index, isStyled, lazy, orientation, select, size, variant],
-    )
+  const context = useMemo(
+    () => ({
+      alignment,
+      baseId,
+      colorScheme,
+      index,
+      isStyled,
+      lazy,
+      orientation,
+      select,
+      size,
+      variant,
+    }),
+    [alignment, baseId, colorScheme, index, isStyled, lazy, orientation, select, size, variant],
+  )
 
-    return (
-      <TabsContext.Provider value={context}>
-        <div
-          className={className}
-          data-orientation={orientation}
-          data-loica-tabs=""
-          ref={ref}
-          style={tabsColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {children}
-        </div>
-      </TabsContext.Provider>
-    )
-  },
-)
-
-Tabs.displayName = 'Tabs'
+  return (
+    <TabsContext.Provider value={context}>
+      <div
+        className={className}
+        data-orientation={orientation}
+        data-loica-tabs=""
+        ref={ref}
+        style={tabsColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {children}
+      </div>
+    </TabsContext.Provider>
+  )
+}

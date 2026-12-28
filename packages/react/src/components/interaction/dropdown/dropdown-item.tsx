@@ -2,13 +2,13 @@
 
 import type {
   AnchorHTMLAttributes,
-  ForwardedRef,
   KeyboardEvent,
   MouseEvent,
   PointerEvent,
   ReactNode,
+  Ref,
+  RefAttributes,
 } from 'react'
-import { forwardRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
@@ -57,109 +57,108 @@ type DropdownItemRootAttributes = Pick<AnchorHTMLAttributes<HTMLElement>, 'aria-
 
 export type DropdownItemProps = Omit<ComponentProps, 'index'> &
   DropdownItemRootAttributes &
-  DropdownItemOwnProps
+  DropdownItemOwnProps &
+  RefAttributes<HTMLElement>
 
 /**
  * An action. With `href` it is a link. Given `DropdownItemIcon`, `DropdownItemLabel` or
  * `DropdownItemShortcut` as children it renders them as written, and `icon` and `shortcut` have no
  * effect.
  */
-export const DropdownItem = forwardRef<HTMLElement, DropdownItemProps>(
-  (
-    {
-      children,
-      className,
-      closeOnSelect,
-      disabled = false,
-      href,
-      icon,
-      onSelect,
-      rel,
-      shortcut,
-      style,
-      target,
-      ...rest
-    }: DropdownItemProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const context = useDropdownContext('DropdownItem')
-    const classes = joinClasses(context.isStyled && styles.item, className)
+export function DropdownItem({
+  children,
+  className,
+  closeOnSelect,
+  disabled = false,
+  href,
+  icon,
+  onSelect,
+  ref,
+  rel,
+  shortcut,
+  style,
+  target,
+  ...rest
+}: DropdownItemProps): ReactNode {
+  const context = useDropdownContext('DropdownItem')
+  const classes = joinClasses(context.isStyled && styles.item, className)
 
-    const handleClick = (event: MouseEvent<HTMLElement>): void => {
-      if (disabled) {
-        event.preventDefault()
-        return
-      }
-      onSelect?.(event)
-      if (!event.defaultPrevented && (closeOnSelect ?? context.closeOnSelect)) {
-        context.setOpen(false)
-      }
+  const handleClick = (event: MouseEvent<HTMLElement>): void => {
+    if (disabled) {
+      event.preventDefault()
+      return
     }
-
-    const handlePointerMove = (event: PointerEvent<HTMLElement>): void => {
-      if (!disabled && !context.hoverGrace.current && document.activeElement !== event.currentTarget) {
-        event.currentTarget.focus({ preventScroll: true })
-      }
+    onSelect?.(event)
+    if (!event.defaultPrevented && (closeOnSelect ?? context.closeOnSelect)) {
+      context.setOpen(false)
     }
+  }
 
-    const content = hasPart(children, ITEM_PARTS) ? (
-      children
-    ) : (
-      <>
-        {icon ? <DropdownItemIcon>{icon}</DropdownItemIcon> : null}
-        <DropdownItemLabel>{children}</DropdownItemLabel>
-        {shortcut ? <DropdownItemShortcut>{shortcut}</DropdownItemShortcut> : null}
-      </>
-    )
-
-    if (href !== undefined) {
-      const handleKeyDown = (event: KeyboardEvent<HTMLAnchorElement>): void => {
-        if (event.key !== ' ') return
-        event.preventDefault()
-        event.currentTarget.click()
-      }
-      return (
-        <a
-          {...rest}
-          aria-disabled={disabled || undefined}
-          className={classes}
-          data-disabled={disabled ? '' : undefined}
-          data-loica-dropdown-item=""
-          href={disabled ? undefined : href}
-          onClick={handleClick}
-          onKeyDown={handleKeyDown}
-          onPointerMove={handlePointerMove}
-          ref={ref as ForwardedRef<HTMLAnchorElement>}
-          rel={rel}
-          role="menuitem"
-          style={style}
-          tabIndex={-1}
-          target={target}
-        >
-          {content}
-        </a>
-      )
+  const handlePointerMove = (event: PointerEvent<HTMLElement>): void => {
+    if (
+      !disabled &&
+      !context.hoverGrace.current &&
+      document.activeElement !== event.currentTarget
+    ) {
+      event.currentTarget.focus({ preventScroll: true })
     }
+  }
 
+  const content = hasPart(children, ITEM_PARTS) ? (
+    children
+  ) : (
+    <>
+      {icon ? <DropdownItemIcon>{icon}</DropdownItemIcon> : null}
+      <DropdownItemLabel>{children}</DropdownItemLabel>
+      {shortcut ? <DropdownItemShortcut>{shortcut}</DropdownItemShortcut> : null}
+    </>
+  )
+
+  if (href !== undefined) {
+    const handleKeyDown = (event: KeyboardEvent<HTMLAnchorElement>): void => {
+      if (event.key !== ' ') return
+      event.preventDefault()
+      event.currentTarget.click()
+    }
     return (
-      <button
+      <a
         {...rest}
+        aria-disabled={disabled || undefined}
         className={classes}
         data-disabled={disabled ? '' : undefined}
         data-loica-dropdown-item=""
-        disabled={disabled}
+        href={disabled ? undefined : href}
         onClick={handleClick}
+        onKeyDown={handleKeyDown}
         onPointerMove={handlePointerMove}
-        ref={ref as ForwardedRef<HTMLButtonElement>}
+        ref={ref as Ref<HTMLAnchorElement>}
+        rel={rel}
         role="menuitem"
         style={style}
         tabIndex={-1}
-        type="button"
+        target={target}
       >
         {content}
-      </button>
+      </a>
     )
-  },
-)
+  }
 
-DropdownItem.displayName = 'DropdownItem'
+  return (
+    <button
+      {...rest}
+      className={classes}
+      data-disabled={disabled ? '' : undefined}
+      data-loica-dropdown-item=""
+      disabled={disabled}
+      onClick={handleClick}
+      onPointerMove={handlePointerMove}
+      ref={ref as Ref<HTMLButtonElement>}
+      role="menuitem"
+      style={style}
+      tabIndex={-1}
+      type="button"
+    >
+      {content}
+    </button>
+  )
+}

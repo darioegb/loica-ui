@@ -14,8 +14,39 @@ This page lists what breaks when you go from 1.x to 2.0, as the
 
 Search your code for these, one by one.
 
+- `react` or `react-dom` below 19 in your `package.json`: [React 19 is the minimum](#react-19-is-the-minimum-and-ref-is-a-prop).
+- `forwardRef`, `displayName` or `ComponentPropsWithoutRef<typeof Button>` around a component of Loica, or a wrapper that spreads its props: [`ref` is a prop](#react-19-is-the-minimum-and-ref-is-a-prop).
 - `format` and `parse` on a `NumberInput`, or read from the object that `numberFormat` returns: [`formatValue` and `parseValue`](#numberinput-takes-formatvalue-and-parsevalue).
 - `--field-min-width` in a stylesheet, a `style` prop or a Tailwind class: [`--loica-field-min-width`](#one-variable-for-the-minimum-width-of-a-field).
+
+## React 19 is the minimum, and `ref` is a prop
+
+`react` and `react-dom` have to be 19 or newer: the `peerDependencies` say `>=19`, and an app on React 18 stays on
+`@loica-ui/react` 1.x. The components no longer use `forwardRef`: each one is a function that takes `ref` as a prop,
+as React 19 allows, and passes it to the same element as before. Your `ref={ref}` and `createRef` keep working.
+
+What changes is the shape of the components and of their types:
+
+- The `<Name>Props` types include `ref`, so a wrapper can spread them and pass the `ref` on with no `forwardRef`.
+  `ComponentPropsWithoutRef<typeof Button>` takes the `ref` out, as it did.
+- A component has no `displayName` any more: React Developer Tools reads the name of the function.
+- A component is a plain function and not a `ForwardRefExoticComponent`, so a type that expects the second one, or a
+  code that reads `$$typeof` or `render` from it, has to change.
+
+```tsx
+// Before
+const Primary = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => (
+  <Button {...props} colorScheme='primary' ref={ref} />
+))
+
+// After
+function Primary(props: ButtonProps) {
+  return <Button {...props} colorScheme='primary' />
+}
+```
+
+The `component` that you give to a `LinkProvider` gets `ref` as a prop too, so it is a plain function that passes it
+on with the rest of its props.
 
 ## `NumberInput` takes `formatValue` and `parseValue`
 

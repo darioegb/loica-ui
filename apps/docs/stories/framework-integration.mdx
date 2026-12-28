@@ -126,14 +126,13 @@ export function Providers({ children }: { children: ReactNode }) {
 The link of React Router takes `to` and not `href`, so wrap it:
 
 ```tsx
-import { forwardRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { LinkProvider, type LinkComponentProps } from '@loica-ui/react'
 
-const RouterAnchor = forwardRef<HTMLAnchorElement, LinkComponentProps>(({ href, ...rest }, ref) => (
-  <RouterLink {...rest} ref={ref} to={href} />
-))
-RouterAnchor.displayName = 'RouterAnchor'
+function RouterAnchor({ href, ...rest }: LinkComponentProps) {
+  return <RouterLink {...rest} to={href} />
+}
 
 export function Links({ children }: { children: ReactNode }) {
   return <LinkProvider component={RouterAnchor}>{children}</LinkProvider>

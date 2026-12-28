@@ -1,7 +1,6 @@
 'use client'
 
-import type { ButtonHTMLAttributes, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { Button } from '../../interaction/button'
 import styles from './picker-trigger.module.css'
@@ -19,24 +18,23 @@ export interface PickerTriggerOwnProps {
 }
 
 export type PickerTriggerProps = PickerTriggerOwnProps &
-  Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'id' | 'title'>
+  Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'id' | 'title'> &
+  RefAttributes<HTMLButtonElement>
 
-export const PickerTrigger = forwardRef<HTMLButtonElement, PickerTriggerProps>(
-  (
-    {
-      className,
-      controls,
-      disabled,
-      icon,
-      label,
-      onClick,
-      open,
-      style,
-      unstyled = false,
-      ...rest
-    }: Readonly<PickerTriggerProps>,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => (
+export function PickerTrigger({
+  className,
+  controls,
+  disabled,
+  icon,
+  label,
+  onClick,
+  open,
+  ref,
+  style,
+  unstyled = false,
+  ...rest
+}: Readonly<PickerTriggerProps>): ReactNode {
+  return (
     <Button
       aria-controls={open ? controls : undefined}
       aria-expanded={open}
@@ -54,7 +52,5 @@ export const PickerTrigger = forwardRef<HTMLButtonElement, PickerTriggerProps>(
     >
       {icon}
     </Button>
-  ),
-)
-
-PickerTrigger.displayName = 'PickerTrigger'
+  )
+}

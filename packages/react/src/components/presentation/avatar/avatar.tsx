@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useState } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
+import { useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { UserIcon } from '../../../overlay/icons'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
@@ -68,7 +68,7 @@ export interface AvatarOwnProps {
   variant?: AvatarVariant
 }
 
-export type AvatarProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & AvatarOwnProps
+export type AvatarProps = Omit<ComponentPropsWithRef<'span'>, 'children'> & AvatarOwnProps
 
 const DEFAULT_LABELS: AvatarLabels = {
   away: 'Away',
@@ -77,86 +77,80 @@ const DEFAULT_LABELS: AvatarLabels = {
   online: 'Online',
 }
 
-export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
-  (
-    {
-      alt,
-      className,
-      colorScheme,
-      fallback,
-      name,
-      shape,
-      size,
-      src,
-      status,
-      style,
-      variant,
-      ...rest
-    }: AvatarProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ) => {
-    const group = useAvatarGroup()
-    const resolvedSize = size ?? group?.size ?? 'md'
-    const resolvedShape = shape ?? group?.shape ?? 'pill'
-    const resolvedScheme = colorScheme ?? group?.colorScheme ?? 'secondary'
-    const resolvedVariant = variant ?? group?.variant ?? 'subtle'
-    const isStyled = resolvedVariant !== 'unstyled'
-    const [failedSrc, setFailedSrc] = useState<string>()
-    const showImage = Boolean(src) && failedSrc !== src
-    const text = useLabels('avatar', DEFAULT_LABELS)
-    const locale = useResolvedLocale()
-    const statusText = status ? text[status] : undefined
-    const label = [alt ?? name, statusText].filter(Boolean).join(', ')
-    const isNamed = Boolean(rest['aria-label'] ?? rest['aria-labelledby'] ?? label)
-    const role = isNamed ? 'img' : undefined
+export function Avatar({
+  alt,
+  className,
+  colorScheme,
+  fallback,
+  name,
+  ref,
+  shape,
+  size,
+  src,
+  status,
+  style,
+  variant,
+  ...rest
+}: AvatarProps): ReactNode {
+  const group = useAvatarGroup()
+  const resolvedSize = size ?? group?.size ?? 'md'
+  const resolvedShape = shape ?? group?.shape ?? 'pill'
+  const resolvedScheme = colorScheme ?? group?.colorScheme ?? 'secondary'
+  const resolvedVariant = variant ?? group?.variant ?? 'subtle'
+  const isStyled = resolvedVariant !== 'unstyled'
+  const [failedSrc, setFailedSrc] = useState<string>()
+  const showImage = Boolean(src) && failedSrc !== src
+  const text = useLabels('avatar', DEFAULT_LABELS)
+  const locale = useResolvedLocale()
+  const statusText = status ? text[status] : undefined
+  const label = [alt ?? name, statusText].filter(Boolean).join(', ')
+  const isNamed = Boolean(rest['aria-label'] ?? rest['aria-labelledby'] ?? label)
+  const role = isNamed ? 'img' : undefined
 
-    return (
-      <span
-        aria-hidden={isNamed ? undefined : true}
-        aria-label={label || undefined}
-        className={joinClasses(
-          isStyled && styles.avatar,
-          isStyled && styles[resolvedSize],
-          isStyled && tag[resolvedShape],
-          className,
-        )}
-        data-loica-avatar=""
-        data-status={status}
-        ref={ref}
-        role={role}
-        style={tagColorVars('avatar', resolvedScheme, style)}
-        {...rest}
-      >
-        {showImage ? (
-          <img
-            alt=""
-            className={isStyled ? styles.image : undefined}
-            data-loica-avatar-image=""
-            onError={() => {
-              setFailedSrc(src)
-            }}
-            src={src}
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={joinClasses(isStyled && styles.fallback, isStyled && tag[resolvedVariant])}
-            data-loica-avatar-fallback=""
-          >
-            {fallback ?? (getInitials(name, locale) || <UserIcon />)}
-          </span>
-        )}
-        {status ? (
-          <span
-            aria-hidden="true"
-            className={isStyled ? styles.status : undefined}
-            data-loica-avatar-status-dot=""
-            data-status={status}
-          />
-        ) : null}
-      </span>
-    )
-  },
-)
-
-Avatar.displayName = 'Avatar'
+  return (
+    <span
+      aria-hidden={isNamed ? undefined : true}
+      aria-label={label || undefined}
+      className={joinClasses(
+        isStyled && styles.avatar,
+        isStyled && styles[resolvedSize],
+        isStyled && tag[resolvedShape],
+        className,
+      )}
+      data-loica-avatar=""
+      data-status={status}
+      ref={ref}
+      role={role}
+      style={tagColorVars('avatar', resolvedScheme, style)}
+      {...rest}
+    >
+      {showImage ? (
+        <img
+          alt=""
+          className={isStyled ? styles.image : undefined}
+          data-loica-avatar-image=""
+          onError={() => {
+            setFailedSrc(src)
+          }}
+          src={src}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className={joinClasses(isStyled && styles.fallback, isStyled && tag[resolvedVariant])}
+          data-loica-avatar-fallback=""
+        >
+          {fallback ?? (getInitials(name, locale) || <UserIcon />)}
+        </span>
+      )}
+      {status ? (
+        <span
+          aria-hidden="true"
+          className={isStyled ? styles.status : undefined}
+          data-loica-avatar-status-dot=""
+          data-status={status}
+        />
+      ) : null}
+    </span>
+  )
+}

@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type TableBodyRootAttributes = Pick<
@@ -7,18 +6,15 @@ type TableBodyRootAttributes = Pick<
   'children' | 'hidden' | 'id' | 'title'
 >
 
-export type TableBodyProps = Omit<ComponentProps, 'index'> & TableBodyRootAttributes
+export type TableBodyProps = Omit<ComponentProps, 'index'> &
+  TableBodyRootAttributes &
+  RefAttributes<HTMLTableSectionElement>
 
 /** The `<tbody>`. */
-export const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
-  (
-    { children, className, style, ...rest }: TableBodyProps,
-    ref: ForwardedRef<HTMLTableSectionElement>,
-  ): ReactNode => (
+export function TableBody({ children, className, ref, style, ...rest }: TableBodyProps): ReactNode {
+  return (
     <tbody className={className} data-loica-table-body="" ref={ref} style={style} {...rest}>
       {children}
     </tbody>
-  ),
-)
-
-TableBody.displayName = 'TableBody'
+  )
+}

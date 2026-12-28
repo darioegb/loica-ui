@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
 import { ListItemTextPrimary } from './list-item-text-primary'
@@ -18,38 +17,34 @@ type ListItemTextRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children
 
 export type ListItemTextProps = Omit<ComponentProps, 'index'> &
   ListItemTextRootAttributes &
-  ListItemTextOwnProps
+  ListItemTextOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * The text of the row. With `primary` and `secondary` it renders a `ListItemTextPrimary` and a
  * `ListItemTextSecondary`; with those two as `children` it renders them instead.
  */
-export const ListItemText = forwardRef<HTMLDivElement, ListItemTextProps>(
-  (
-    { children, className, primary, secondary, style, ...rest }: ListItemTextProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const main = primary ?? children
+export function ListItemText({
+  children,
+  className,
+  primary,
+  ref,
+  secondary,
+  style,
+  ...rest
+}: ListItemTextProps): ReactNode {
+  const main = primary ?? children
 
-    return (
-      <div
-        className={className}
-        data-loica-list-item-text=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {hasPart(children, [ListItemTextPrimary, ListItemTextSecondary]) ? (
-          children
-        ) : (
-          <>
-            {main ? <ListItemTextPrimary>{main}</ListItemTextPrimary> : null}
-            {secondary ? <ListItemTextSecondary>{secondary}</ListItemTextSecondary> : null}
-          </>
-        )}
-      </div>
-    )
-  },
-)
-
-ListItemText.displayName = 'ListItemText'
+  return (
+    <div className={className} data-loica-list-item-text="" ref={ref} style={style} {...rest}>
+      {hasPart(children, [ListItemTextPrimary, ListItemTextSecondary]) ? (
+        children
+      ) : (
+        <>
+          {main ? <ListItemTextPrimary>{main}</ListItemTextPrimary> : null}
+          {secondary ? <ListItemTextSecondary>{secondary}</ListItemTextSecondary> : null}
+        </>
+      )}
+    </div>
+  )
+}

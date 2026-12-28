@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 export interface TableCaptionOwnProps {
@@ -14,14 +13,19 @@ type TableCaptionRootAttributes = Pick<HTMLAttributes<HTMLElement>, 'children' |
 
 export type TableCaptionProps = Omit<ComponentProps, 'index'> &
   TableCaptionRootAttributes &
-  TableCaptionOwnProps
+  TableCaptionOwnProps &
+  RefAttributes<HTMLTableCaptionElement>
 
 /** The name of the table. */
-export const TableCaption = forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
-  (
-    { children, className, side = 'top', style, ...rest }: TableCaptionProps,
-    ref: ForwardedRef<HTMLTableCaptionElement>,
-  ): ReactNode => (
+export function TableCaption({
+  children,
+  className,
+  ref,
+  side = 'top',
+  style,
+  ...rest
+}: TableCaptionProps): ReactNode {
+  return (
     <caption
       className={className}
       data-loica-table-caption=""
@@ -32,7 +36,5 @@ export const TableCaption = forwardRef<HTMLTableCaptionElement, TableCaptionProp
     >
       {children}
     </caption>
-  ),
-)
-
-TableCaption.displayName = 'TableCaption'
+  )
+}

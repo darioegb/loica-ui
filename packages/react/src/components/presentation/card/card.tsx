@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps, Size } from '../../../theme'
@@ -40,15 +39,14 @@ type CardRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'role'
 >
 
-export type CardProps = Omit<ComponentProps, 'index'> & CardRootAttributes & CardOwnProps
+export type CardProps = Omit<ComponentProps, 'index'> &
+  CardRootAttributes &
+  CardOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const CARD_PARTS = [CardBody, CardFooter, CardHeader]
 
-function cardContent(
-  children: ReactNode,
-  title: ReactNode,
-  description: ReactNode,
-): ReactNode {
+function cardContent(children: ReactNode, title: ReactNode, description: ReactNode): ReactNode {
   if (title == null && description == null) return children
   const header = title == null ? null : <CardHeader>{title}</CardHeader>
   if (hasPart(children, CARD_PARTS)) {
@@ -73,34 +71,28 @@ function cardContent(
   )
 }
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(
-  (
-    {
-      children,
-      className,
-      description,
-      size = 'md',
-      style,
-      title,
-      variant = 'elevated',
-      ...rest
-    }: CardProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const classes = joinClasses(
-      isStyled && styles.card,
-      isStyled && styles[size],
-      isStyled && styles[variant],
-      className,
-    )
+export function Card({
+  children,
+  className,
+  description,
+  ref,
+  size = 'md',
+  style,
+  title,
+  variant = 'elevated',
+  ...rest
+}: CardProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const classes = joinClasses(
+    isStyled && styles.card,
+    isStyled && styles[size],
+    isStyled && styles[variant],
+    className,
+  )
 
-    return (
-      <div className={classes} data-loica-card="" ref={ref} style={style} {...rest}>
-        {cardContent(children, title, description)}
-      </div>
-    )
-  },
-)
-
-Card.displayName = 'Card'
+  return (
+    <div className={classes} data-loica-card="" ref={ref} style={style} {...rest}>
+      {cardContent(children, title, description)}
+    </div>
+  )
+}

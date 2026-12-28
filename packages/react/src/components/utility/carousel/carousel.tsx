@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef, useCallback, useEffect, useId, useMemo, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { createCountFormatter } from '../../../overlay/format-count'
@@ -38,7 +38,7 @@ export interface CarouselOwnProps {
    * example in a bar with the dots under the slides.
    * @default 'overlay'
    */
-  controls?: CarouselControls,
+  controls?: CarouselControls
   /**
    * The slide that is visible first, when it is not controlled.
    * @default 0
@@ -88,7 +88,8 @@ type CarouselRootAttributes = Pick<
 
 export type CarouselProps = Omit<ComponentProps, 'index'> &
   CarouselRootAttributes &
-  CarouselOwnProps
+  CarouselOwnProps &
+  RefAttributes<HTMLElement>
 
 const createDefaultLabels = (locale: string): CarouselLabels => {
   const number = createCountFormatter(locale)
@@ -117,116 +118,123 @@ const carouselColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSS
     ...style,
   }) as CSSProperties
 
-export const Carousel = forwardRef<HTMLElement, CarouselProps>(
-  (
-    {
-      autoplay = false,
-      children,
-      className,
-      colorScheme = 'primary',
-      controls = 'overlay',
-      defaultIndex = 0,
-      id,
-      index: indexProp,
-      loop = false,
-      onIndexChange,
-      orientation = 'horizontal',
-      size = 'md',
-      style,
-      variant = 'solid',
-      ...rest
-    }: CarouselProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const generatedId = useId()
-    const baseId = id ?? generatedId
-    const isStyled = variant !== 'unstyled'
-    const [index, setIndex] = useControllableState({
-      defaultValue: defaultIndex,
-      onChange: onIndexChange,
-      value: indexProp,
-    })
-    const [count, setCount] = useState(0)
-    const [playing, setPlaying] = useState(autoplay !== false)
-    const [interacting, setInteracting] = useState(false)
-    const [touching, setTouching] = useState(false)
-    const reducedMotion = useMediaQuery(reducedMotionQuery)
+export function Carousel({
+  autoplay = false,
+  children,
+  className,
+  colorScheme = 'primary',
+  controls = 'overlay',
+  defaultIndex = 0,
+  id,
+  index: indexProp,
+  loop = false,
+  onIndexChange,
+  orientation = 'horizontal',
+  ref,
+  size = 'md',
+  style,
+  variant = 'solid',
+  ...rest
+}: CarouselProps): ReactNode {
+  const generatedId = useId()
+  const baseId = id ?? generatedId
+  const isStyled = variant !== 'unstyled'
+  const [index, setIndex] = useControllableState({
+    defaultValue: defaultIndex,
+    onChange: onIndexChange,
+    value: indexProp,
+  })
+  const [count, setCount] = useState(0)
+  const [playing, setPlaying] = useState(autoplay !== false)
+  const [interacting, setInteracting] = useState(false)
+  const [touching, setTouching] = useState(false)
+  const reducedMotion = useMediaQuery(reducedMotionQuery)
 
-    const go = useCallback(
-      (target: number): void => {
-        if (count === 0) return
-        if (target < 0) setIndex(loop ? count - 1 : 0)
-        else if (target >= count) setIndex(loop ? 0 : count - 1)
-        else setIndex(target)
-      },
-      [count, loop, setIndex],
-    )
-    const next = useCallback(() => go(index + 1), [go, index])
-    const prev = useCallback(() => go(index - 1), [go, index])
+  const go = useCallback(
+    (target: number): void => {
+      if (count === 0) return
+      if (target < 0) setIndex(loop ? count - 1 : 0)
+      else if (target >= count) setIndex(loop ? 0 : count - 1)
+      else setIndex(target)
+    },
+    [count, loop, setIndex],
+  )
+  const next = useCallback(() => go(index + 1), [go, index])
+  const prev = useCallback(() => go(index - 1), [go, index])
 
-    const playingNow = autoplay !== false && playing && !reducedMotion
-    const running = playingNow && !interacting && !touching && count > 1
-    useEffect(() => {
-      if (!running) return undefined
-      const timer = setInterval(() => setIndex(index + 1 >= count ? 0 : index + 1), autoplay)
-      return () => clearInterval(timer)
-    }, [autoplay, count, index, running, setIndex])
+  const playingNow = autoplay !== false && playing && !reducedMotion
+  const running = playingNow && !interacting && !touching && count > 1
+  useEffect(() => {
+    if (!running) return undefined
+    const timer = setInterval(() => setIndex(index + 1 >= count ? 0 : index + 1), autoplay)
+    return () => clearInterval(timer)
+  }, [autoplay, count, index, running, setIndex])
 
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const resolvedLabels = useLabels('carousel', defaults)
-    const context = useMemo(
-      () => ({
-        baseId,
-        controls,
-        count,
-        index,
-        isStyled,
-        labels: resolvedLabels,
-        loop,
-        next,
-        orientation,
-        playing: playingNow,
-        prev,
-        setCount,
-        setIndex: go,
-        setPlaying,
-      }),
-      [baseId, controls, count, go, index, isStyled, loop, next, orientation, playingNow, prev, resolvedLabels],
-    )
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const resolvedLabels = useLabels('carousel', defaults)
+  const context = useMemo(
+    () => ({
+      baseId,
+      controls,
+      count,
+      index,
+      isStyled,
+      labels: resolvedLabels,
+      loop,
+      next,
+      orientation,
+      playing: playingNow,
+      prev,
+      setCount,
+      setIndex: go,
+      setPlaying,
+    }),
+    [
+      baseId,
+      controls,
+      count,
+      go,
+      index,
+      isStyled,
+      loop,
+      next,
+      orientation,
+      playingNow,
+      prev,
+      resolvedLabels,
+    ],
+  )
 
-    return (
-      <CarouselContext.Provider value={context}>
-        <section
-          aria-roledescription={resolvedLabels.roleDescription}
-          className={joinClasses(
-            isStyled && styles.carousel,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            isStyled && styles[orientation],
-            isStyled && controls === 'inline' && styles.inline,
-            className,
-          )}
-          data-controls={controls}
-          data-orientation={orientation}
-          data-loica-carousel=""
-          id={baseId}
-          onBlur={() => setInteracting(false)}
-          onFocus={() => setInteracting(true)}
-          onMouseEnter={() => setInteracting(true)}
-          onMouseLeave={() => setInteracting(false)}
-          onTouchCancel={() => setTouching(false)}
-          onTouchEnd={() => setTouching(false)}
-          onTouchStart={() => setTouching(true)}
-          ref={ref}
-          style={carouselColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {children}
-        </section>
-      </CarouselContext.Provider>
-    )
-  },
-)
-
-Carousel.displayName = 'Carousel'
+  return (
+    <CarouselContext.Provider value={context}>
+      <section
+        aria-roledescription={resolvedLabels.roleDescription}
+        className={joinClasses(
+          isStyled && styles.carousel,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          isStyled && styles[orientation],
+          isStyled && controls === 'inline' && styles.inline,
+          className,
+        )}
+        data-controls={controls}
+        data-orientation={orientation}
+        data-loica-carousel=""
+        id={baseId}
+        onBlur={() => setInteracting(false)}
+        onFocus={() => setInteracting(true)}
+        onMouseEnter={() => setInteracting(true)}
+        onMouseLeave={() => setInteracting(false)}
+        onTouchCancel={() => setTouching(false)}
+        onTouchEnd={() => setTouching(false)}
+        onTouchStart={() => setTouching(true)}
+        ref={ref}
+        style={carouselColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {children}
+      </section>
+    </CarouselContext.Provider>
+  )
+}

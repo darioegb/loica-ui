@@ -1,7 +1,6 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { useSplitterContext, useSplitterIndex } from './splitter-context'
 import { isCollapsed } from './splitter-math'
 
@@ -38,44 +37,39 @@ export interface SplitterPanelOwnProps {
   minSize?: number
 }
 
-export type SplitterPanelProps = Omit<ComponentPropsWithoutRef<'div'>, keyof SplitterPanelOwnProps> &
+export type SplitterPanelProps = Omit<ComponentPropsWithRef<'div'>, keyof SplitterPanelOwnProps> &
   SplitterPanelOwnProps
 
 const LIMIT_PROPS = new Set(['collapsedSize', 'collapsible', 'maxSize', 'minSize'])
 
-const withoutLimits = (props: SplitterPanelProps): ComponentPropsWithoutRef<'div'> =>
-  Object.fromEntries(
-    Object.entries(props).filter(([key]) => !LIMIT_PROPS.has(key)),
-  )
+const withoutLimits = (props: SplitterPanelProps): ComponentPropsWithRef<'div'> =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !LIMIT_PROPS.has(key)))
 
 /**
  * A panel of the Splitter. It takes the space its size says, shrinks its content with a scrollbar when it is smaller
  * than it, and is a direct child of the `Splitter`.
  * @since 1.4
  */
-export const SplitterPanel = forwardRef<HTMLDivElement, SplitterPanelProps>(
-  (
-    { className, style, ...props }: SplitterPanelProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const rest = withoutLimits(props)
-    const { limits, panelIds, sizes } = useSplitterContext('SplitterPanel')
-    const index = useSplitterIndex('SplitterPanel')
-    const collapsed = isCollapsed(sizes[index], limits[index])
-    const hidden = collapsed && limits[index].collapsedSize === 0
+export function SplitterPanel({ className, ref, style, ...props }: SplitterPanelProps): ReactNode {
+  const rest = withoutLimits(props)
+  const { limits, panelIds, sizes } = useSplitterContext('SplitterPanel')
+  const index = useSplitterIndex('SplitterPanel')
+  const collapsed = isCollapsed(sizes[index], limits[index])
+  const hidden = collapsed && limits[index].collapsedSize === 0
 
-    return (
-      <div
-        {...rest}
-        className={className}
-        data-collapsed={collapsed ? '' : undefined}
-        data-loica-splitter-panel=""
-        id={panelIds[index]}
-        ref={ref}
-        style={{ flex: `${sizes[index]} 1 0%`, ...(hidden ? { visibility: 'hidden' } : {}), ...style }}
-      />
-    )
-  },
-)
-
-SplitterPanel.displayName = 'SplitterPanel'
+  return (
+    <div
+      {...rest}
+      className={className}
+      data-collapsed={collapsed ? '' : undefined}
+      data-loica-splitter-panel=""
+      id={panelIds[index]}
+      ref={ref}
+      style={{
+        flex: `${sizes[index]} 1 0%`,
+        ...(hidden ? { visibility: 'hidden' } : {}),
+        ...style,
+      }}
+    />
+  )
+}

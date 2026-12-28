@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { forwardRef } from 'react'
+import type { ReactNode } from 'react'
 import { LinkProvider, type LinkComponentProps } from '../../../../link'
 import { Paginator, PaginatorList } from '..'
 
@@ -89,14 +89,13 @@ describe('Paginator getHref', () => {
   })
 
   it('renders the link of the LinkProvider', () => {
-    const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-      ({ children, ...props }, ref) => (
-        <a data-router="" ref={ref} {...props}>
+    function RouterLink({ children, ...props }: LinkComponentProps): ReactNode {
+      return (
+        <a data-router="" {...props}>
           {children}
         </a>
-      ),
-    )
-    RouterLink.displayName = 'RouterLink'
+      )
+    }
     render(
       <LinkProvider component={RouterLink}>
         <Paginator getHref={(page) => `/customers?page=${page}`} pageSize={10} total={30} />

@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useEffect, useMemo } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { useEffect, useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { createCountFormatter } from '../../../overlay/format-count'
@@ -103,7 +103,7 @@ export interface PinInputOwnProps {
 }
 
 export type PinInputProps = Omit<
-  ComponentPropsWithoutRef<'fieldset'>,
+  ComponentPropsWithRef<'fieldset'>,
   'children' | 'defaultValue' | 'name' | 'onChange' | 'placeholder'
 > &
   PinInputOwnProps
@@ -116,117 +116,111 @@ const defaultLabels = (type: PinInputType, locale: string): PinInputLabels => {
   }
 }
 
-export const PinInput = forwardRef<HTMLFieldSetElement, PinInputProps>(
-  (
-    {
-      'aria-describedby': describedBy,
-      'aria-invalid': ariaInvalid,
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledby,
-      autoComplete = 'one-time-code',
-      focusOnMount = false,
-      className,
-      colorScheme = 'secondary',
-      defaultValue,
-      disabled = false,
-      id,
-      length = 6,
-      mask = false,
-      name,
-      onComplete,
-      onValueChange,
-      placeholder,
-      readOnly = false,
-      required = false,
-      shape = 'rounded',
-      size = 'md',
-      style,
-      type = 'numeric',
-      value,
-      variant = 'outline',
-      ...rest
-    }: PinInputProps,
-    ref: ForwardedRef<HTMLFieldSetElement>,
-  ): ReactNode => {
-    const field = useFieldContext()
-    const pin = usePinInput({
-      focusOnMount,
-      defaultValue,
-      length,
-      onComplete,
-      onValueChange,
-      readOnly,
-      type,
-      value,
-    })
-    const isStyled = variant !== 'unstyled'
-    const invalid = ariaInvalid === true || ariaInvalid === 'true'
-    const fieldLabel = field?.controlId === id ? field?.labelId : undefined
-    const labelledBy = ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel)
-    const { cells, tabbable } = pin
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => defaultLabels(type, locale), [type, locale])
-    const text = useLabels('pinInput', defaults)
-    const colorVars = {
-      '--pininput-color': schemeVar(invalid ? 'error' : colorScheme, 'text'),
-      ...style,
-    } as CSSProperties
-    const classes = joinClasses(
-      isStyled && styles.pin,
-      isStyled && styles[variant],
-      isStyled && styles[size],
-      isStyled && styles[shape],
-      isStyled && invalid && styles.invalid,
-      className,
-    )
-    useEffect(() => {
-      const label = fieldLabel ? document.getElementById(fieldLabel) : null
-      if (!label) return undefined
-      const focus = (): void => cells.current[tabbable]?.focus()
-      label.addEventListener('click', focus)
-      return () => label.removeEventListener('click', focus)
-    }, [cells, fieldLabel, tabbable])
+export function PinInput({
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+  autoComplete = 'one-time-code',
+  focusOnMount = false,
+  className,
+  colorScheme = 'secondary',
+  defaultValue,
+  disabled = false,
+  id,
+  length = 6,
+  mask = false,
+  name,
+  onComplete,
+  onValueChange,
+  placeholder,
+  readOnly = false,
+  ref,
+  required = false,
+  shape = 'rounded',
+  size = 'md',
+  style,
+  type = 'numeric',
+  value,
+  variant = 'outline',
+  ...rest
+}: PinInputProps): ReactNode {
+  const field = useFieldContext()
+  const pin = usePinInput({
+    focusOnMount,
+    defaultValue,
+    length,
+    onComplete,
+    onValueChange,
+    readOnly,
+    type,
+    value,
+  })
+  const isStyled = variant !== 'unstyled'
+  const invalid = ariaInvalid === true || ariaInvalid === 'true'
+  const fieldLabel = field?.controlId === id ? field?.labelId : undefined
+  const labelledBy = ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel)
+  const { cells, tabbable } = pin
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => defaultLabels(type, locale), [type, locale])
+  const text = useLabels('pinInput', defaults)
+  const colorVars = {
+    '--pininput-color': schemeVar(invalid ? 'error' : colorScheme, 'text'),
+    ...style,
+  } as CSSProperties
+  const classes = joinClasses(
+    isStyled && styles.pin,
+    isStyled && styles[variant],
+    isStyled && styles[size],
+    isStyled && styles[shape],
+    isStyled && invalid && styles.invalid,
+    className,
+  )
+  useEffect(() => {
+    const label = fieldLabel ? document.getElementById(fieldLabel) : null
+    if (!label) return undefined
+    const focus = (): void => cells.current[tabbable]?.focus()
+    label.addEventListener('click', focus)
+    return () => label.removeEventListener('click', focus)
+  }, [cells, fieldLabel, tabbable])
 
-    return (
-      <fieldset
-        aria-describedby={describedBy}
-        aria-invalid={invalid || undefined}
-        aria-label={ariaLabel}
-        aria-labelledby={labelledBy}
-        className={classes}
-        data-disabled={disabled ? '' : undefined}
-        data-invalid={invalid ? '' : undefined}
-        data-loica-pininput=""
-        data-readonly={readOnly ? '' : undefined}
-        disabled={disabled}
-        id={id}
-        ref={ref}
-        style={colorVars}
-        {...rest}
-      >
-        {[...new Array(length).keys()].map((index) => (
-          <PinInputCell
-            autoComplete={autoComplete}
-            disabled={disabled}
-            index={index}
-            invalid={invalid}
-            isStyled={isStyled}
-            key={index}
-            label={text.input(index + 1, length)}
-            mask={mask}
-            pin={pin}
-            placeholder={placeholder}
-            readOnly={readOnly}
-            required={required}
-            type={type}
-          />
-        ))}
-        {name ? (
-          <input data-loica-pininput-hidden="" name={name} type="hidden" value={pin.value} />
-        ) : null}
-      </fieldset>
-    )
-  },
-)
-
-PinInput.displayName = 'PinInput'
+  return (
+    <fieldset
+      aria-describedby={describedBy}
+      aria-invalid={invalid || undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
+      className={classes}
+      data-disabled={disabled ? '' : undefined}
+      data-invalid={invalid ? '' : undefined}
+      data-loica-pininput=""
+      data-readonly={readOnly ? '' : undefined}
+      disabled={disabled}
+      id={id}
+      ref={ref}
+      style={colorVars}
+      {...rest}
+    >
+      {[...new Array(length).keys()].map((index) => (
+        <PinInputCell
+          autoComplete={autoComplete}
+          disabled={disabled}
+          index={index}
+          invalid={invalid}
+          isStyled={isStyled}
+          key={index}
+          label={text.input(index + 1, length)}
+          mask={mask}
+          pin={pin}
+          placeholder={placeholder}
+          readOnly={readOnly}
+          required={required}
+          type={type}
+        />
+      ))}
+      {name ? (
+        <input data-loica-pininput-hidden="" name={name} type="hidden" value={pin.value} />
+      ) : null}
+    </fieldset>
+  )
+}

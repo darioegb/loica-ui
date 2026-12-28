@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo, useRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo, useRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { mergeRefs } from '../../../overlay/trigger'
 import { visuallyHidden } from '../../../overlay/visually-hidden'
@@ -24,43 +24,43 @@ export interface DatePickerPageOwnProps {
 
 export type DatePickerPageProps = Omit<ComponentProps, 'index'> &
   Pick<HTMLAttributes<HTMLDivElement>, 'children'> &
-  DatePickerPageOwnProps
+  DatePickerPageOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /** One month of the calendar. It keeps the view: days, months or years. */
-export const DatePickerPage = forwardRef<HTMLDivElement, DatePickerPageProps>(
-  (
-    { children, className, second = false, style }: DatePickerPageProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const calendarRef = useRef<HTMLDivElement>(null)
-    const setRef = useMemo(() => mergeRefs(calendarRef, ref), [ref])
-    const { variant } = useDatePickerContext('DatePickerPage')
-    const page = useDatePickerPage(second, calendarRef)
+export function DatePickerPage({
+  children,
+  className,
+  ref,
+  second = false,
+  style,
+}: DatePickerPageProps): ReactNode {
+  const calendarRef = useRef<HTMLDivElement>(null)
+  const setRef = useMemo(() => mergeRefs(calendarRef, ref), [ref])
+  const { variant } = useDatePickerContext('DatePickerPage')
+  const page = useDatePickerPage(second, calendarRef)
 
-    return (
-      <DatePickerPageContext.Provider value={page}>
-        <div
-          className={joinClasses(variant !== 'unstyled' && styles.calendar, className)}
-          data-loica-datepicker-page=""
-          data-second={second ? '' : undefined}
-          ref={setRef}
-          style={style}
-        >
-          {children ?? (
-            <>
-              <DatePickerHeader />
-              <DatePickerView />
-            </>
-          )}
-          {second ? null : (
-            <output data-loica-datepicker-status="" style={visuallyHidden}>
-              {page.monthLabel} {page.year}
-            </output>
-          )}
-        </div>
-      </DatePickerPageContext.Provider>
-    )
-  },
-)
-
-DatePickerPage.displayName = 'DatePickerPage'
+  return (
+    <DatePickerPageContext.Provider value={page}>
+      <div
+        className={joinClasses(variant !== 'unstyled' && styles.calendar, className)}
+        data-loica-datepicker-page=""
+        data-second={second ? '' : undefined}
+        ref={setRef}
+        style={style}
+      >
+        {children ?? (
+          <>
+            <DatePickerHeader />
+            <DatePickerView />
+          </>
+        )}
+        {second ? null : (
+          <output data-loica-datepicker-status="" style={visuallyHidden}>
+            {page.monthLabel} {page.year}
+          </output>
+        )}
+      </div>
+    </DatePickerPageContext.Provider>
+  )
+}

@@ -1,6 +1,6 @@
 'use client'
 
-import type { ForwardedRef } from 'react'
+import type { Ref } from 'react'
 import { createContext, useContext } from 'react'
 import type { Size } from '../../../theme'
 import type { EditorController, EditorSnapshot } from './richtexteditor-controller'
@@ -33,7 +33,7 @@ export function useRichTextEditorContext(part: string): RichTextEditorContextVal
 
 export interface RichTextEditorContentDefaults {
   props: RichTextEditorContentProps
-  ref: ForwardedRef<HTMLDivElement>
+  ref: Ref<HTMLDivElement> | undefined
 }
 
 export const RichTextEditorContentDefaultsContext = createContext<

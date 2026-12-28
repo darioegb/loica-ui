@@ -1,12 +1,7 @@
 'use client'
 
-import type {
-  ComponentPropsWithoutRef,
-  CSSProperties,
-  ForwardedRef,
-  ReactNode,
-} from 'react'
-import { forwardRef, useCallback, useId, useMemo, useRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode, RefAttributes } from 'react'
+import { useCallback, useId, useMemo, useRef } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels } from '../../../locale/locale-provider'
 import { useControllableState } from '../../../overlay/use-controllable-state'
@@ -119,9 +114,10 @@ export interface SliderOwnProps {
 }
 
 export type SliderProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'children' | 'defaultValue' | 'onChange'
+  ComponentPropsWithRef<'div'>,
+  'children' | 'defaultValue' | 'onChange' | 'ref'
 > &
+  RefAttributes<HTMLInputElement> &
   SliderOwnProps
 
 const DEFAULT_LABELS: SliderLabels = {
@@ -157,196 +153,187 @@ const sliderClasses = ({
     className,
   )
 
-export const Slider = forwardRef<HTMLInputElement, SliderProps>(
-  (
-    {
-      'aria-describedby': describedBy,
-      'aria-invalid': ariaInvalid,
-      'aria-label': ariaLabel,
-      'aria-labelledby': labelledByProp,
-      className,
-      colorScheme = 'primary',
-      defaultValue,
-      disabled = false,
-      formatValue,
-      id,
-      invalid = false,
-      marks,
-      max = 100,
-      min = 0,
-      name,
-      onValueChange,
-      onValueCommit,
-      orientation = 'horizontal',
-      readOnly = false,
-      required = false,
-      size = 'md',
-      step = 1,
-      style,
-      value: valueProp,
-      variant = 'solid',
-      ...rest
-    }: SliderProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ): ReactNode => {
-    const field = useFieldContext()
-    const generatedId = useId()
-    const inputs = useRef<(HTMLInputElement | null)[]>([])
-    const [value, setValue] = useControllableState<SliderValue>({
-      defaultValue: defaultValue ?? min,
-      onChange: onValueChange,
-      value: valueProp,
-    })
-    const isRange = Array.isArray(value)
-    const values = useMemo(
-      () => toValues(value).map((current) => clamp(current, min, max)),
-      [max, min, value],
-    )
-    const isStyled = variant !== 'unstyled'
-    const text = useLabels('slider', DEFAULT_LABELS)
-    const isInvalid = invalid || ariaInvalid === true || ariaInvalid === 'true'
-    const firstId = id ?? generatedId
-    const fieldLabelId = field?.controlId === id ? field?.labelId : undefined
-    const labelledBy = labelledByProp ?? (ariaLabel ? undefined : fieldLabelId)
-    const fractions = useMemo(
-      () => values.map((current) => fractionOf(current, min, max)),
-      [max, min, values],
-    )
-    const resolvedMarks = useMemo(
-      () => resolveMarks(marks, min, max, step),
-      [marks, max, min, step],
-    )
-    const Root = (isRange ? 'fieldset' : 'div') as 'div'
+export function Slider({
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledByProp,
+  className,
+  colorScheme = 'primary',
+  defaultValue,
+  disabled = false,
+  formatValue,
+  id,
+  invalid = false,
+  marks,
+  max = 100,
+  min = 0,
+  name,
+  onValueChange,
+  onValueCommit,
+  orientation = 'horizontal',
+  readOnly = false,
+  ref,
+  required = false,
+  size = 'md',
+  step = 1,
+  style,
+  value: valueProp,
+  variant = 'solid',
+  ...rest
+}: SliderProps): ReactNode {
+  const field = useFieldContext()
+  const generatedId = useId()
+  const inputs = useRef<(HTMLInputElement | null)[]>([])
+  const [value, setValue] = useControllableState<SliderValue>({
+    defaultValue: defaultValue ?? min,
+    onChange: onValueChange,
+    value: valueProp,
+  })
+  const isRange = Array.isArray(value)
+  const values = useMemo(
+    () => toValues(value).map((current) => clamp(current, min, max)),
+    [max, min, value],
+  )
+  const isStyled = variant !== 'unstyled'
+  const text = useLabels('slider', DEFAULT_LABELS)
+  const isInvalid = invalid || ariaInvalid === true || ariaInvalid === 'true'
+  const firstId = id ?? generatedId
+  const fieldLabelId = field?.controlId === id ? field?.labelId : undefined
+  const labelledBy = labelledByProp ?? (ariaLabel ? undefined : fieldLabelId)
+  const fractions = useMemo(
+    () => values.map((current) => fractionOf(current, min, max)),
+    [max, min, values],
+  )
+  const resolvedMarks = useMemo(() => resolveMarks(marks, min, max, step), [marks, max, min, step])
+  const Root = (isRange ? 'fieldset' : 'div') as 'div'
 
-    const update = useCallback(
-      (index: number, requested: number): void => {
-        const next = snap(requested, min, max, step)
-        const [lower, upper] = index === 0 ? [min, values[1] ?? max] : [values[0] ?? min, max]
-        const bounded = isRange ? clamp(next, lower, upper) : next
-        if (bounded === values[index]) return
-        const result = values.map((current, position) => (position === index ? bounded : current))
-        setValue(isRange ? ([result[0] ?? min, result[1] ?? max] as [number, number]) : bounded)
-      },
-      [isRange, max, min, setValue, step, values],
-    )
+  const update = useCallback(
+    (index: number, requested: number): void => {
+      const next = snap(requested, min, max, step)
+      const [lower, upper] = index === 0 ? [min, values[1] ?? max] : [values[0] ?? min, max]
+      const bounded = isRange ? clamp(next, lower, upper) : next
+      if (bounded === values[index]) return
+      const result = values.map((current, position) => (position === index ? bounded : current))
+      setValue(isRange ? ([result[0] ?? min, result[1] ?? max] as [number, number]) : bounded)
+    },
+    [isRange, max, min, setValue, step, values],
+  )
 
-    const commit = useCallback((): void => {
-      if (!onValueCommit) return
-      const latest = inputs.current.map((input, index) => Number(input?.value ?? values[index]))
-      onValueCommit(isRange ? [latest[0] ?? min, latest[1] ?? max] : (latest[0] ?? min))
-    }, [isRange, max, min, onValueCommit, values])
+  const commit = useCallback((): void => {
+    if (!onValueCommit) return
+    const latest = inputs.current.map((input, index) => Number(input?.value ?? values[index]))
+    onValueCommit(isRange ? [latest[0] ?? min, latest[1] ?? max] : (latest[0] ?? min))
+  }, [isRange, max, min, onValueCommit, values])
 
-    const track = useTrackPress({
+  const track = useTrackPress({
+    commit,
+    disabled,
+    inputs,
+    isRange,
+    max,
+    min,
+    orientation,
+    readOnly,
+    update,
+    values,
+  })
+
+  const state: SliderState = useMemo(
+    () => ({
+      ariaLabel,
       commit,
+      describedBy,
       disabled,
+      firstId,
+      formatValue,
+      fractions,
       inputs,
+      isInvalid,
       isRange,
+      isStyled,
+      labelledBy,
+      marks: resolvedMarks,
       max,
       min,
+      name,
       orientation,
       readOnly,
+      rootRef: ref ?? undefined,
+      step,
+      text,
       update,
       values,
-    })
+    }),
+    [
+      ariaLabel,
+      commit,
+      describedBy,
+      disabled,
+      firstId,
+      formatValue,
+      fractions,
+      isInvalid,
+      isRange,
+      isStyled,
+      labelledBy,
+      max,
+      min,
+      name,
+      orientation,
+      readOnly,
+      ref,
+      resolvedMarks,
+      step,
+      text,
+      update,
+      values,
+    ],
+  )
 
-    const state: SliderState = useMemo(
-      () => ({
-        ariaLabel,
-        commit,
-        describedBy,
+  const rootStyle = {
+    '--slider-end': fractions[fractions.length - 1],
+    '--slider-start': isRange ? fractions[0] : 0,
+    ...sliderColorVars(colorScheme, style),
+  } as CSSProperties
+  const rootProps = isRange
+    ? { 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, disabled }
+    : {}
+
+  return (
+    <Root
+      {...rest}
+      {...rootProps}
+      className={sliderClasses({
+        className,
         disabled,
-        firstId,
-        formatValue,
-        fractions,
-        inputs,
         isInvalid,
-        isRange,
         isStyled,
-        labelledBy,
-        marks: resolvedMarks,
-        max,
-        min,
-        name,
         orientation,
-        readOnly,
-        rootRef: ref ?? undefined,
-        step,
-        text,
-        update,
-        values,
-      }),
-      [
-        ariaLabel,
-        commit,
-        describedBy,
-        disabled,
-        firstId,
-        formatValue,
-        fractions,
-        isInvalid,
-        isRange,
-        isStyled,
-        labelledBy,
-        max,
-        min,
-        name,
-        orientation,
-        readOnly,
-        ref,
-        resolvedMarks,
-        step,
-        text,
-        update,
-        values,
-      ],
-    )
-
-    const rootStyle = {
-      '--slider-end': fractions[fractions.length - 1],
-      '--slider-start': isRange ? fractions[0] : 0,
-      ...sliderColorVars(colorScheme, style),
-    } as CSSProperties
-    const rootProps = isRange
-      ? { 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, disabled }
-      : {}
-
-    return (
-      <Root
-        {...rest}
-        {...rootProps}
-        className={sliderClasses({
-          className,
-          disabled,
-          isInvalid,
-          isStyled,
-          orientation,
-          size,
-          variant,
-        })}
-        data-disabled={disabled ? '' : undefined}
-        data-orientation={orientation}
-        data-loica-slider=""
-        data-range={isRange ? '' : undefined}
-        data-required={required ? '' : undefined}
-        {...track}
-        style={rootStyle}
-      >
-        <div className={isStyled ? styles.body : undefined} data-loica-slider-body="">
-          {isStyled ? (
-            <>
-              <span className={styles.track} data-loica-slider-track="">
-                <span className={styles.range} data-loica-slider-range="" />
-              </span>
-              <SliderMarks state={state} />
-            </>
-          ) : null}
-          {values.map((_, index) => (
-            <SliderThumb index={index} key={index === 0 ? 'start' : 'end'} state={state} />
-          ))}
-        </div>
-      </Root>
-    )
-  },
-)
-
-Slider.displayName = 'Slider'
+        size,
+        variant,
+      })}
+      data-disabled={disabled ? '' : undefined}
+      data-orientation={orientation}
+      data-loica-slider=""
+      data-range={isRange ? '' : undefined}
+      data-required={required ? '' : undefined}
+      {...track}
+      style={rootStyle}
+    >
+      <div className={isStyled ? styles.body : undefined} data-loica-slider-body="">
+        {isStyled ? (
+          <>
+            <span className={styles.track} data-loica-slider-track="">
+              <span className={styles.range} data-loica-slider-range="" />
+            </span>
+            <SliderMarks state={state} />
+          </>
+        ) : null}
+        {values.map((_, index) => (
+          <SliderThumb index={index} key={index === 0 ? 'start' : 'end'} state={state} />
+        ))}
+      </div>
+    </Root>
+  )
+}

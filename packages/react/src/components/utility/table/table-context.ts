@@ -1,6 +1,6 @@
 'use client'
 
-import type { ForwardedRef } from 'react'
+import type { Ref } from 'react'
 import { createContext, useContext } from 'react'
 import type { Size } from '../../../theme'
 import type { TableVariant } from './table'
@@ -13,7 +13,7 @@ export interface TableContextValue {
   loading: boolean
   size: Size
   stickyHeader: boolean
-  tableRef: ForwardedRef<HTMLTableElement>
+  tableRef: Ref<HTMLTableElement> | undefined
   variant: TableVariant
 }
 

@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, ComponentProps } from '../../../theme'
 import { Input } from '../input'
@@ -48,7 +47,7 @@ function Channel({
   )
 }
 
-export type ColorPickerChannelsProps = Omit<ComponentProps, 'index'>
+export type ColorPickerChannelsProps = Omit<ComponentProps, 'index'> & RefAttributes<HTMLDivElement>
 
 const toNumber = (text: string): number | null => {
   const number = text.trim() === '' ? Number.NaN : Number(text)
@@ -61,77 +60,68 @@ const toNumber = (text: string): number | null => {
  * <kbd>Enter</kbd>, and each one is a `<label>` with `data-loica-colorpicker-channel`.
  * @since 1.4
  */
-export const ColorPickerChannels = forwardRef<HTMLDivElement, ColorPickerChannelsProps>(
-  (
-    { className, style }: ColorPickerChannelsProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { alpha, blocked, colorScheme, format, isStyled, labels, state } =
-      useColorPickerContext('ColorPickerChannels')
-    const { color, setColor, setFromText, text } = state
-    const shared = { blocked, colorScheme, isStyled }
+export function ColorPickerChannels({
+  className,
+  ref,
+  style,
+}: ColorPickerChannelsProps): ReactNode {
+  const { alpha, blocked, colorScheme, format, isStyled, labels, state } =
+    useColorPickerContext('ColorPickerChannels')
+  const { color, setColor, setFromText, text } = state
+  const shared = { blocked, colorScheme, isStyled }
 
-    const channel = (
-      caption: string,
-      value: number,
-      max: number,
-      apply: (value: number) => Hsva,
-    ): ReactNode => (
-      <Channel
-        {...shared}
-        caption={caption}
-        commit={(draft) => {
-          const number = toNumber(draft)
-          if (number !== null) setColor(apply(clamp(Math.round(number), 0, max)))
-        }}
-        key={caption}
-        mode="numeric"
-        value={String(Math.round(value))}
-      />
-    )
+  const channel = (
+    caption: string,
+    value: number,
+    max: number,
+    apply: (value: number) => Hsva,
+  ): ReactNode => (
+    <Channel
+      {...shared}
+      caption={caption}
+      commit={(draft) => {
+        const number = toNumber(draft)
+        if (number !== null) setColor(apply(clamp(Math.round(number), 0, max)))
+      }}
+      key={caption}
+      mode="numeric"
+      value={String(Math.round(value))}
+    />
+  )
 
-    const rgba = hsvaToRgba(color)
-    const hsla = hsvaToHsla(color)
-    const withRgb = (change: Partial<typeof rgba>): Hsva =>
-      rgbaToHsva({ ...rgba, ...change }, color.h)
-    const withHsl = (change: Partial<typeof hsla>): Hsva => hslaToHsva({ ...hsla, ...change })
+  const rgba = hsvaToRgba(color)
+  const hsla = hsvaToHsla(color)
+  const withRgb = (change: Partial<typeof rgba>): Hsva =>
+    rgbaToHsva({ ...rgba, ...change }, color.h)
+  const withHsl = (change: Partial<typeof hsla>): Hsva => hslaToHsva({ ...hsla, ...change })
 
-    return (
-      <div
-        className={joinClasses(isStyled && styles.channels, className)}
-        data-loica-colorpicker-channels=""
-        ref={ref}
-        style={style}
-      >
-        {format === 'hex' ? (
-          <Channel
-            {...shared}
-            caption={labels.hex}
-            commit={setFromText}
-            mode="text"
-            value={text}
-          />
-        ) : null}
-        {format === 'rgb'
-          ? [
-              channel(labels.red, rgba.r, 255, (r) => withRgb({ r })),
-              channel(labels.green, rgba.g, 255, (g) => withRgb({ g })),
-              channel(labels.blue, rgba.b, 255, (b) => withRgb({ b })),
-            ]
-          : null}
-        {format === 'hsl'
-          ? [
-              channel(labels.hue, hsla.h, 360, (h) => withHsl({ h })),
-              channel(labels.saturation, hsla.s * 100, 100, (s) => withHsl({ s: s / 100 })),
-              channel(labels.lightness, hsla.l * 100, 100, (l) => withHsl({ l: l / 100 })),
-            ]
-          : null}
-        {alpha
-          ? channel(labels.alpha, color.a * 100, 100, (value) => ({ ...color, a: value / 100 }))
-          : null}
-      </div>
-    )
-  },
-)
-
-ColorPickerChannels.displayName = 'ColorPickerChannels'
+  return (
+    <div
+      className={joinClasses(isStyled && styles.channels, className)}
+      data-loica-colorpicker-channels=""
+      ref={ref}
+      style={style}
+    >
+      {format === 'hex' ? (
+        <Channel {...shared} caption={labels.hex} commit={setFromText} mode="text" value={text} />
+      ) : null}
+      {format === 'rgb'
+        ? [
+            channel(labels.red, rgba.r, 255, (r) => withRgb({ r })),
+            channel(labels.green, rgba.g, 255, (g) => withRgb({ g })),
+            channel(labels.blue, rgba.b, 255, (b) => withRgb({ b })),
+          ]
+        : null}
+      {format === 'hsl'
+        ? [
+            channel(labels.hue, hsla.h, 360, (h) => withHsl({ h })),
+            channel(labels.saturation, hsla.s * 100, 100, (s) => withHsl({ s: s / 100 })),
+            channel(labels.lightness, hsla.l * 100, 100, (l) => withHsl({ l: l / 100 })),
+          ]
+        : null}
+      {alpha
+        ? channel(labels.alpha, color.a * 100, 100, (value) => ({ ...color, a: value / 100 }))
+        : null}
+    </div>
+  )
+}

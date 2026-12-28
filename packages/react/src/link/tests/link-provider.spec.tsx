@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { createRef, forwardRef } from 'react'
+import type { ReactNode } from 'react'
+import { createRef } from 'react'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink } from '../../components/navigation/breadcrumb'
 import { Button } from '../../components/interaction/button'
 import { Navbar, NavbarBrand, NavbarContent, NavbarItem } from '../../components/navigation/navbar'
@@ -12,14 +13,13 @@ import {
 import { LinkProvider } from '..'
 import type { LinkComponentProps } from '..'
 
-const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-  ({ children, href, ...rest }: LinkComponentProps, ref) => (
+function RouterLink({ children, href, ref, ...rest }: LinkComponentProps): ReactNode {
+  return (
     <a {...rest} data-router="" href={`/app${href}`} ref={ref}>
       {children}
     </a>
-  ),
-)
-RouterLink.displayName = 'RouterLink'
+  )
+}
 
 const Links = () => (
   <>
@@ -151,14 +151,13 @@ describe('LinkProvider', () => {
   })
 
   it('uses the nearest provider', () => {
-    const Inner = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-      ({ children, href, ...rest }: LinkComponentProps, ref) => (
+    function Inner({ children, href, ref, ...rest }: LinkComponentProps): ReactNode {
+      return (
         <a {...rest} data-inner="" href={href} ref={ref}>
           {children}
         </a>
-      ),
-    )
-    Inner.displayName = 'Inner'
+      )
+    }
     render(
       <LinkProvider component={RouterLink}>
         <LinkProvider component={Inner}>

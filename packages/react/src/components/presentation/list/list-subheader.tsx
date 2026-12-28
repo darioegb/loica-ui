@@ -1,5 +1,4 @@
-import type { ForwardedRef, LiHTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { LiHTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type ListSubheaderRootAttributes = Pick<
@@ -7,26 +6,21 @@ type ListSubheaderRootAttributes = Pick<
   'children' | 'hidden' | 'id'
 >
 
-export type ListSubheaderProps = Omit<ComponentProps, 'index'> & ListSubheaderRootAttributes
+export type ListSubheaderProps = Omit<ComponentProps, 'index'> &
+  ListSubheaderRootAttributes &
+  RefAttributes<HTMLLIElement>
 
 /** A small title for the items that follow. */
-export const ListSubheader = forwardRef<HTMLLIElement, ListSubheaderProps>(
-  (
-    { children, className, style, ...rest }: ListSubheaderProps,
-    ref: ForwardedRef<HTMLLIElement>,
-  ) => {
-    return (
-      <li
-        className={className}
-        data-loica-list-subheader=""
-        ref={ref}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </li>
-    )
-  },
-)
-
-ListSubheader.displayName = 'ListSubheader'
+export function ListSubheader({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: ListSubheaderProps): ReactNode {
+  return (
+    <li className={className} data-loica-list-subheader="" ref={ref} style={style} {...rest}>
+      {children}
+    </li>
+  )
+}

@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef, useEffect, useMemo, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps, Size } from '../../../theme'
@@ -55,7 +55,10 @@ type TableRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'title'
 >
 
-export type TableProps = Omit<ComponentProps, 'index'> & TableRootAttributes & TableOwnProps
+export type TableProps = Omit<ComponentProps, 'index'> &
+  TableRootAttributes &
+  TableOwnProps &
+  RefAttributes<HTMLTableElement>
 
 const TABLE_PARTS = [TableElement, TableLoading]
 
@@ -91,84 +94,68 @@ function useOverflow(container: HTMLElement | null): Overflow {
   return overflow
 }
 
-export const Table = forwardRef<HTMLTableElement, TableProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledBy,
-      children,
-      className,
-      hoverable = false,
-      loading = false,
-      maxHeight,
-      size = 'md',
-      stickyHeader = false,
-      style,
-      variant = 'plain',
-      ...rest
-    }: TableProps,
-    ref: ForwardedRef<HTMLTableElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const [container, setContainer] = useState<HTMLElement | null>(null)
-    const { overflowing: scrollable, visibleWidth } = useOverflow(container)
-    const containerStyle: CSSProperties | undefined =
-      maxHeight === undefined && !scrollable
-        ? style
-        : {
-            maxHeight,
-            ...(scrollable && { '--table-visible-width': `${visibleWidth}px` }),
-            ...style,
-          }
-    const context = useMemo(
-      () => ({
-        ariaLabel,
-        ariaLabelledBy,
-        hoverable,
-        isStyled,
-        loading,
-        size,
-        stickyHeader,
-        tableRef: ref,
-        variant,
-      }),
-      [
-        ariaLabel,
-        ariaLabelledBy,
-        hoverable,
-        isStyled,
-        loading,
-        ref,
-        size,
-        stickyHeader,
-        variant,
-      ],
-    )
+export function Table({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  children,
+  className,
+  hoverable = false,
+  loading = false,
+  maxHeight,
+  ref,
+  size = 'md',
+  stickyHeader = false,
+  style,
+  variant = 'plain',
+  ...rest
+}: TableProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const [container, setContainer] = useState<HTMLElement | null>(null)
+  const { overflowing: scrollable, visibleWidth } = useOverflow(container)
+  const containerStyle: CSSProperties | undefined =
+    maxHeight === undefined && !scrollable
+      ? style
+      : {
+          maxHeight,
+          ...(scrollable && { '--table-visible-width': `${visibleWidth}px` }),
+          ...style,
+        }
+  const context = useMemo(
+    () => ({
+      ariaLabel,
+      ariaLabelledBy,
+      hoverable,
+      isStyled,
+      loading,
+      size,
+      stickyHeader,
+      tableRef: ref,
+      variant,
+    }),
+    [ariaLabel, ariaLabelledBy, hoverable, isStyled, loading, ref, size, stickyHeader, variant],
+  )
 
-    return (
-      <TableContext.Provider value={context}>
-        <section
-          aria-label={scrollable ? ariaLabel : undefined}
-          aria-labelledby={scrollable ? ariaLabelledBy : undefined}
-          className={joinClasses(isStyled && styles.container, className)}
-          data-loica-table=""
-          data-scrollable={scrollable ? '' : undefined}
-          ref={setContainer}
-          style={containerStyle}
-          {...(scrollable && { tabIndex: 0 })}
-        >
-          {hasPart(children, TABLE_PARTS) ? (
-            children
-          ) : (
-            <>
-              <TableLoading />
-              <TableElement {...rest}>{children}</TableElement>
-            </>
-          )}
-        </section>
-      </TableContext.Provider>
-    )
-  },
-)
-
-Table.displayName = 'Table'
+  return (
+    <TableContext.Provider value={context}>
+      <section
+        aria-label={scrollable ? ariaLabel : undefined}
+        aria-labelledby={scrollable ? ariaLabelledBy : undefined}
+        className={joinClasses(isStyled && styles.container, className)}
+        data-loica-table=""
+        data-scrollable={scrollable ? '' : undefined}
+        ref={setContainer}
+        style={containerStyle}
+        {...(scrollable && { tabIndex: 0 })}
+      >
+        {hasPart(children, TABLE_PARTS) ? (
+          children
+        ) : (
+          <>
+            <TableLoading />
+            <TableElement {...rest}>{children}</TableElement>
+          </>
+        )}
+      </section>
+    </TableContext.Provider>
+  )
+}

@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes, KeyboardEvent, ReactNode } from 'react'
-import { Children, forwardRef, useCallback, useMemo } from 'react'
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react'
+import { Children, useCallback, useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { StatusIcon } from '../../../overlay/status-icon'
 import type { ColorScheme, ComponentProps } from '../../../theme'
@@ -25,7 +25,10 @@ export interface ToastOwnProps {
 
 type ToastRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'children'>
 
-export type ToastProps = Omit<ComponentProps, 'index'> & ToastRootAttributes & ToastOwnProps
+export type ToastProps = Omit<ComponentProps, 'index'> &
+  ToastRootAttributes &
+  ToastOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const colors: Record<ToastStatus, ColorScheme> = {
   error: 'error',
@@ -59,62 +62,55 @@ export function toastColorVars(status: ToastStatus, style?: CSSProperties): CSSP
  * the default composition; with `children` it renders them as written, whether they are parts or
  * not.
  */
-export const Toast = forwardRef<HTMLDivElement, ToastProps>(
-  (
-    { children, className, style, toast }: ToastProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { dismiss: dismissById, icons, isStyled } = useToastRegion('Toast')
-    const { duration, id } = toast
-    const dismiss = useCallback(() => dismissById(id), [dismissById, id])
-    const timerHandlers = useToastTimer(duration, dismiss)
-    const icon = resolveIcon(toast, icons)
-    const onAction = useCallback((): void => {
-      toast.action?.onClick?.()
-      dismiss()
-    }, [dismiss, toast.action])
-    const context = useMemo(
-      () => ({ dismiss, icon, isStyled, onAction, toast }),
-      [dismiss, icon, isStyled, onAction, toast],
-    )
+export function Toast({ children, className, ref, style, toast }: ToastProps): ReactNode {
+  const { dismiss: dismissById, icons, isStyled } = useToastRegion('Toast')
+  const { duration, id } = toast
+  const dismiss = useCallback(() => dismissById(id), [dismissById, id])
+  const timerHandlers = useToastTimer(duration, dismiss)
+  const icon = resolveIcon(toast, icons)
+  const onAction = useCallback((): void => {
+    toast.action?.onClick?.()
+    dismiss()
+  }, [dismiss, toast.action])
+  const context = useMemo(
+    () => ({ dismiss, icon, isStyled, onAction, toast }),
+    [dismiss, icon, isStyled, onAction, toast],
+  )
 
-    const handleKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-      if (event.key === 'Escape' && toast.dismissible) dismiss()
-    }
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
+    if (event.key === 'Escape' && toast.dismissible) dismiss()
+  }
 
-    return (
-      <ToastItemContext.Provider value={context}>
-        <div
-          className={joinClasses(
-            isStyled && styles.toast,
-            isStyled && styles[toast.status],
-            className,
-          )}
-          data-loica-toast=""
-          data-status={toast.status}
-          {...timerHandlers}
-          onKeyDown={handleKeyDown}
-          ref={ref}
-          role={toast.status === 'error' ? 'alert' : 'status'}
-          style={toastColorVars(toast.status, style)}
-        >
-          {Children.count(children) > 0 ? (
-            children
-          ) : (
-            <>
-              <ToastIcon />
-              <ToastBody>
-                <ToastTitle />
-                <ToastDescription />
-                <ToastActionButton />
-              </ToastBody>
-              {toast.dismissible ? <ToastDismiss /> : null}
-            </>
-          )}
-        </div>
-      </ToastItemContext.Provider>
-    )
-  },
-)
-
-Toast.displayName = 'Toast'
+  return (
+    <ToastItemContext.Provider value={context}>
+      <div
+        className={joinClasses(
+          isStyled && styles.toast,
+          isStyled && styles[toast.status],
+          className,
+        )}
+        data-loica-toast=""
+        data-status={toast.status}
+        {...timerHandlers}
+        onKeyDown={handleKeyDown}
+        ref={ref}
+        role={toast.status === 'error' ? 'alert' : 'status'}
+        style={toastColorVars(toast.status, style)}
+      >
+        {Children.count(children) > 0 ? (
+          children
+        ) : (
+          <>
+            <ToastIcon />
+            <ToastBody>
+              <ToastTitle />
+              <ToastDescription />
+              <ToastActionButton />
+            </ToastBody>
+            {toast.dismissible ? <ToastDismiss /> : null}
+          </>
+        )}
+      </div>
+    </ToastItemContext.Provider>
+  )
+}

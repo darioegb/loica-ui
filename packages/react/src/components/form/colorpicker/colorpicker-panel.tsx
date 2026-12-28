@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
 import { Portal } from '../../../overlay'
 import { joinClasses } from '../../../overlay/class-names'
 import { mergeRefs } from '../../../overlay/trigger'
@@ -27,61 +26,62 @@ export interface ColorPickerPanelOwnProps {
   children?: ReactNode
 }
 
-export type ColorPickerPanelProps = Omit<ComponentProps, 'index'> & ColorPickerPanelOwnProps
+export type ColorPickerPanelProps = Omit<ComponentProps, 'index'> &
+  ColorPickerPanelOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * The popup, or the page content when the picker is `panel`. Given no children it holds the area, the sliders, the
  * fields, the swatches and the eyedropper.
  * @since 1.4
  */
-export const ColorPickerPanel = forwardRef<HTMLDivElement, ColorPickerPanelProps>(
-  (
-    { 'aria-label': ariaLabel, children, className, style }: ColorPickerPanelProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { isPanel, isStyled, labels, open, panelId, panelStyle, setPanel, shape, size, variant } =
-      useColorPickerContext('ColorPickerPanel')
-    if (!isPanel && !open) return null
+export function ColorPickerPanel({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  ref,
+  style,
+}: ColorPickerPanelProps): ReactNode {
+  const { isPanel, isStyled, labels, open, panelId, panelStyle, setPanel, shape, size, variant } =
+    useColorPickerContext('ColorPickerPanel')
+  if (!isPanel && !open) return null
 
-    const panel = (
-      <div
-        aria-label={ariaLabel ?? labels.colorPicker}
-        aria-modal={isPanel ? undefined : true}
-        className={joinClasses(
-          isStyled && styles.panel,
-          pickerPanelClasses(variant, size, shape),
-          isStyled && isPanel && styles.inline,
-          className,
-        )}
-        data-inline={isPanel ? '' : undefined}
-        data-loica-colorpicker-panel=""
-        id={isPanel ? undefined : panelId}
-        ref={mergeRefs<HTMLDivElement>(isPanel ? undefined : setPanel, ref)}
-        role={isPanel ? 'group' : 'dialog'}
-        style={{ ...panelStyle, ...style }}
-      >
-        {children ?? (
-          <>
-            <ColorPickerArea />
-            <div
-              className={isStyled ? styles.controls : undefined}
-              data-loica-colorpicker-controls=""
-            >
-              <ColorPickerEyeDropper />
-              <div className={isStyled ? styles.sliders : undefined}>
-                <ColorPickerHue />
-                <ColorPickerAlpha />
-              </div>
+  const panel = (
+    <div
+      aria-label={ariaLabel ?? labels.colorPicker}
+      aria-modal={isPanel ? undefined : true}
+      className={joinClasses(
+        isStyled && styles.panel,
+        pickerPanelClasses(variant, size, shape),
+        isStyled && isPanel && styles.inline,
+        className,
+      )}
+      data-inline={isPanel ? '' : undefined}
+      data-loica-colorpicker-panel=""
+      id={isPanel ? undefined : panelId}
+      ref={mergeRefs<HTMLDivElement>(isPanel ? undefined : setPanel, ref)}
+      role={isPanel ? 'group' : 'dialog'}
+      style={{ ...panelStyle, ...style }}
+    >
+      {children ?? (
+        <>
+          <ColorPickerArea />
+          <div
+            className={isStyled ? styles.controls : undefined}
+            data-loica-colorpicker-controls=""
+          >
+            <ColorPickerEyeDropper />
+            <div className={isStyled ? styles.sliders : undefined}>
+              <ColorPickerHue />
+              <ColorPickerAlpha />
             </div>
-            <ColorPickerChannels />
-            <ColorPickerSwatches />
-          </>
-        )}
-      </div>
-    )
+          </div>
+          <ColorPickerChannels />
+          <ColorPickerSwatches />
+        </>
+      )}
+    </div>
+  )
 
-    return isPanel ? panel : <Portal>{panel}</Portal>
-  },
-)
-
-ColorPickerPanel.displayName = 'ColorPickerPanel'
+  return isPanel ? panel : <Portal>{panel}</Portal>
+}

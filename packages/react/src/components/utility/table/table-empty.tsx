@@ -1,5 +1,4 @@
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
 import { EmptyState, type EmptyStateProps } from '../../presentation/emptystate'
@@ -24,7 +23,8 @@ export type TableEmptyProps = Omit<ComponentProps, 'index'> &
     EmptyStateProps,
     'action' | 'description' | 'icon' | 'size' | 'title' | 'titleAs' | 'variant'
   > &
-  TableEmptyOwnProps
+  TableEmptyOwnProps &
+  RefAttributes<HTMLTableRowElement>
 
 const EMPTY_PARTS = [TableEmptyCell]
 
@@ -33,47 +33,41 @@ const EMPTY_PARTS = [TableEmptyCell]
  * show. It is announced as a `status`. With a `TableEmptyCell` as child it renders it as
  * written, and the props of the `EmptyState` have no effect.
  */
-export const TableEmpty = forwardRef<HTMLTableRowElement, TableEmptyProps>(
-  (
-    {
-      action,
-      children,
-      className,
-      colSpan,
-      description,
-      icon,
-      size,
-      style,
-      title,
-      titleAs,
-      variant,
-      ...rest
-    }: TableEmptyProps,
-    ref: ForwardedRef<HTMLTableRowElement>,
-  ): ReactNode => {
-    const heading = title ?? children
+export function TableEmpty({
+  action,
+  children,
+  className,
+  colSpan,
+  description,
+  icon,
+  ref,
+  size,
+  style,
+  title,
+  titleAs,
+  variant,
+  ...rest
+}: TableEmptyProps): ReactNode {
+  const heading = title ?? children
 
-    return (
-      <tr className={className} data-loica-table-empty="" ref={ref} style={style} {...rest}>
-        {hasPart(children, EMPTY_PARTS) ? (
-          children
-        ) : (
-          <TableEmptyCell colSpan={colSpan}>
-            <EmptyState
-              action={action}
-              description={description}
-              icon={icon}
-              role="status"
-              size={size}
-              title={heading}
-              titleAs={titleAs}
-              variant={variant}
-            />
-          </TableEmptyCell>
-        )}
-      </tr>
-    )
-  },
-)
-
-TableEmpty.displayName = 'TableEmpty'
+  return (
+    <tr className={className} data-loica-table-empty="" ref={ref} style={style} {...rest}>
+      {hasPart(children, EMPTY_PARTS) ? (
+        children
+      ) : (
+        <TableEmptyCell colSpan={colSpan}>
+          <EmptyState
+            action={action}
+            description={description}
+            icon={icon}
+            role="status"
+            size={size}
+            title={heading}
+            titleAs={titleAs}
+            variant={variant}
+          />
+        </TableEmptyCell>
+      )}
+    </tr>
+  )
+}
