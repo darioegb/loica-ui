@@ -117,3 +117,92 @@ Without a `Field`, give the control `aria-invalid` and `aria-describedby` and re
 
 A live booking form that uses every control of the table, with validation, is in the
 <a href='./?path=/story/components-field--react-hook-form' target='_top'>Field</a> page.
+
+## Form actions
+
+React 19 lets a `<form>` take a function as its `action`. On submit, the function gets the `FormData` of the form, and in
+Next.js it can be a Server Action. The controls of Loica work with it with no form library:
+
+- **What is sent.** Give each control a `name` and it goes out with the form, as a native input does. `DatePicker` and
+  `RichTextEditor` take no `name`: keep their value in state and send it in a hidden input, as in
+  `<input type="hidden" name="body" value={html} />`.
+- **The pending state.** A `Button` with `type="submit"` shows `loading` while the action of its form is pending, with
+  no code of yours. It reads the form around it with `useFormStatus`, so every submit Button of that form shows it, and
+  one outside the form that points at it with `form` doesn't. Set `loading` and it wins: `loading={false}` turns it off.
+- **The reset.** After the action, React resets the form and every control goes back to its `defaultValue`. To keep what
+  the user wrote when the action returns errors, return the values with the errors and pass them back as `defaultValue`.
+- **The errors.** Return them from the action and pass each one to the `errorText` of its `Field`.
+
+A Server Action in Next.js that checks a project and returns what it got:
+
+```tsx
+// app/projects/actions.ts
+'use server'
+
+import { db } from '@/lib/db'
+
+export type ProjectState = {
+  errors: { budget?: string; name?: string }
+  values: { budget: number | null; name: string; plan: string }
+}
+
+export async function createProject(_previous: ProjectState, form: FormData): Promise<ProjectState> {
+  const values = {
+    budget: form.get('budget') ? Number(form.get('budget')) : null,
+    name: String(form.get('name') ?? '').trim(),
+    plan: String(form.get('plan') ?? 'free'),
+  }
+  const errors: ProjectState['errors'] = {}
+  if (!values.name) errors.name = 'Give the project a name'
+  if (!values.budget || values.budget <= 0) errors.budget = 'The budget has to be more than 0'
+  if (errors.name || errors.budget) return { errors, values }
+
+  await db.project.create(values)
+  return { errors: {}, values: { budget: null, name: '', plan: 'free' } }
+}
+```
+
+The form is a client component, because `useActionState` is a hook. The state that the action returns gives the errors
+and the values to start from:
+
+```tsx
+// app/projects/new/project-form.tsx
+'use client'
+
+import { useActionState } from 'react'
+import { Button, Field, Input, NumberInput, Select, Stack } from '@loica-ui/react'
+import { createProject, type ProjectState } from '../actions'
+
+const EMPTY: ProjectState = { errors: {}, values: { budget: null, name: '', plan: 'free' } }
+
+const PLANS = [
+  { label: 'Free', value: 'free' },
+  { label: 'Team', value: 'team' },
+]
+
+export function ProjectForm() {
+  const [state, action] = useActionState(createProject, EMPTY)
+
+  return (
+    <form action={action}>
+      <Stack gap={4}>
+        <Field errorText={state.errors.name} label="Name">
+          <Input defaultValue={state.values.name} name="name" />
+        </Field>
+        <Field errorText={state.errors.budget} label="Budget">
+          <NumberInput defaultValue={state.values.budget} min={0} name="budget" />
+        </Field>
+        <Field label="Plan">
+          <Select defaultValue={state.values.plan} name="plan" options={PLANS} />
+        </Field>
+        <Button colorScheme="primary" type="submit">
+          Create project
+        </Button>
+      </Stack>
+    </form>
+  )
+}
+```
+
+The Button shows its `Loader` from the click until the action returns, and with JavaScript still loading the form posts
+to the Server Action all the same.

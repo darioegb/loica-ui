@@ -1,6 +1,7 @@
 'use client'
 
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { useFormStatus } from 'react-dom'
 import { useAnchorElement } from '../../../link/use-anchor-element'
 import { joinClasses } from '../../../overlay/class-names'
 import { ignoreClick } from '../../../overlay/ignore-click'
@@ -39,9 +40,10 @@ export interface ButtonOwnProps {
   /**
    * Shows a `Loader` and makes the Button ignore its clicks, so it keeps the focus. It is announced
    * as busy and disabled. Without `loadingText` the content is hidden while loading, but still names
-   * the Button.
+   * the Button. Left out, a Button with `type="submit"` is loading while the action of the `<form>`
+   * around it is pending, as `useFormStatus` reports it; set it, `false` included, to decide yourself.
    *
-   * @default false
+   * @default true while the form action of a submit Button is pending, false otherwise
    */
   loading?: boolean
   /** Text shown instead of the content while `loading`. */
@@ -187,13 +189,15 @@ export function Button({
   target,
   colorScheme = 'secondary',
   disabled = false,
-  loading = false,
+  loading: loadingProp,
   shape = 'rounded',
   size = 'md',
   type = 'button',
   variant = 'solid',
   ...rest
 }: ButtonProps): ReactNode {
+  const { pending } = useFormStatus()
+  const loading = loadingProp ?? (type === 'submit' && href === undefined && pending)
   const content = children ?? label
   const inactive = disabled || loading
   const Anchor = useAnchorElement({ disabled: inactive, href, target })
