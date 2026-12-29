@@ -261,6 +261,36 @@ export const Loading: Story = {
   ),
 }
 
+const wait = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 2000))
+
+/**
+ * Inside a `<form>` with an **action**, a Button with `type="submit"` is loading while the action is pending, with no
+ * code of yours: it reads the form with `useFormStatus`. Set **loading** to decide yourself; `loading={false}` turns it
+ * off. Press the button: the action here waits two seconds.
+ */
+export const InAFormAction: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `const save = async (form: FormData) => {
+  await saveProject(form)
+}
+
+<form action={save}>
+  <Button colorScheme="primary" type="submit">Save</Button>
+</form>`,
+      },
+    },
+  },
+  render: () => (
+    <form action={wait}>
+      <Button colorScheme='primary' type='submit'>
+        Save
+      </Button>
+    </form>
+  ),
+}
+
 /**
  * With **href** the Button is a link: it renders an `<a>`, or the link component of the `LinkProvider`, with the
  * look of a Button, so it opens in another tab, can be copied and is prefetched by a router. **target** and **rel**

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { FormEvent, MouseEvent } from 'react'
 import { createRef } from 'react'
 import { Button } from '..'
@@ -178,6 +178,59 @@ describe('Button component', () => {
     )
     expect(getByRole('button')).toBeDisabled()
     expect(getByRole('button')).not.toHaveAttribute('aria-disabled')
+  })
+
+  describe('in a form action', () => {
+    const pendingAction = () => {
+      let finish = (): void => undefined
+      const action = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve
+          }),
+      )
+      return { action, finish: () => finish() }
+    }
+
+    it('is loading while the action of its form is pending, when it submits', async () => {
+      const { action, finish } = pendingAction()
+      render(
+        <form action={action}>
+          <Button type="submit">Save</Button>
+          <Button>Cancel</Button>
+        </form>,
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /Save/ })).toHaveAttribute('aria-busy', 'true'),
+      )
+      expect(action).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveAttribute('aria-busy')
+
+      act(() => finish())
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-busy'),
+      )
+    })
+
+    it('keeps an explicit loading over the state of the form', async () => {
+      const { action, finish } = pendingAction()
+      render(
+        <form action={action}>
+          <Button loading={false} type="submit">
+            Save
+          </Button>
+          <Button loading type="button">
+            Busy
+          </Button>
+        </form>,
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(action).toHaveBeenCalledTimes(1))
+      expect(screen.getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-busy')
+      expect(screen.getByRole('button', { name: /Busy/ })).toHaveAttribute('aria-busy', 'true')
+      act(() => finish())
+    })
   })
 
   it('renders solid button', () => {

@@ -19,6 +19,7 @@ Search your code for these, one by one.
 - `format` and `parse` on a `NumberInput`, or read from the object that `numberFormat` returns: [`formatValue` and `parseValue`](#numberinput-takes-formatvalue-and-parsevalue).
 - `--field-min-width` in a stylesheet, a `style` prop or a Tailwind class: [`--loica-field-min-width`](#one-variable-for-the-minimum-width-of-a-field).
 - `query` or `onQueryChange` on a `CommandPalette`: [`search` and `onSearchChange`](#commandpalette-takes-search-and-onsearchchange).
+- `<Button type="submit">` inside a `<form action={...}>`: [it shows the pending state of the action](#a-submit-button-shows-the-pending-state-of-its-form-action).
 
 ## React 19 is the minimum, and `ref` is a prop
 
@@ -123,3 +124,25 @@ or on a parent does the same job.
 
 Write the zero with a unit: the fields use the token inside `min()`, which does not take a bare `0` next to a
 percentage. `--table-field-min-width`, the knob of the `Table` for the fields in its cells, stays as it was.
+
+## A submit `Button` shows the pending state of its form action
+
+A `Button` with `type="submit"` inside a `<form>` whose `action` is a function, or a Server Action, is now `loading`
+while the action is pending, as `useFormStatus` reports it. It shows its `Loader`, ignores its clicks and is announced
+as busy, with no code of yours. A form with `onSubmit` and no `action` is not affected, and neither is a Button with
+another `type`, which is `button` by default.
+
+If you already showed the pending state yourself, with `useFormStatus` or the third item of `useActionState`, it keeps
+working: a `loading` you set wins. To keep a submit Button as it was, set `loading={false}`.
+
+```tsx
+// Before: the pending state by hand
+const [state, action, pending] = useActionState(save, initial)
+<Button loading={pending} type="submit">Save</Button>
+
+// After: the same, with nothing to pass
+<Button type="submit">Save</Button>
+```
+
+See <a href='./?path=/docs/guides-forms--docs#form-actions' target='_top'>Form actions</a> for a complete form.
+
