@@ -11,6 +11,7 @@ interface FitOptions {
 
 interface Fit {
   boundaryCount: number
+  onlyCurrent: boolean
   siblingCount: number
 }
 
@@ -65,16 +66,16 @@ const pickFit = ({ current, pages }: Pick<FitOptions, 'current' | 'pages'>, room
         count > best.count ||
         (count === best.count && boundary > best.boundaryCount)
       if (count <= room && better) {
-        best = { boundaryCount: boundary, count, siblingCount: siblings }
+        best = { boundaryCount: boundary, count, onlyCurrent: false, siblingCount: siblings }
       }
     }
   }
-  return best ?? { boundaryCount: 0, siblingCount: 0 }
+  return best ?? { boundaryCount: 0, onlyCurrent: true, siblingCount: 0 }
 }
 
 /**
  * The page numbers stay on one row. It shows the current page, one on each side and the first and
- * the last, and when the list has no room for them it shows fewer pages. It measures the rendered buttons, so it does nothing
+ * the last, and when the list has no room for them it shows fewer pages, down to the current one with no ellipsis. It measures the rendered buttons, so it does nothing
  * until it is in the page.
  */
 export function usePaginatorFit(options: FitOptions): Fit {
@@ -88,6 +89,7 @@ export function usePaginatorFit(options: FitOptions): Fit {
     const next = pickFit({ current, pages }, room)
     setFit((previous) =>
       previous?.boundaryCount === next.boundaryCount &&
+      previous.onlyCurrent === next.onlyCurrent &&
       previous.siblingCount === next.siblingCount
         ? previous
         : next,
@@ -103,5 +105,5 @@ export function usePaginatorFit(options: FitOptions): Fit {
     return () => observer.disconnect()
   }, [measure, root])
 
-  return fit ?? { boundaryCount: MAX_BOUNDARY, siblingCount: MAX_SIBLINGS }
+  return fit ?? { boundaryCount: MAX_BOUNDARY, onlyCurrent: false, siblingCount: MAX_SIBLINGS }
 }

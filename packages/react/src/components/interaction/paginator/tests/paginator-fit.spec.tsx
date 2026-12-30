@@ -51,10 +51,22 @@ describe('Paginator fit', () => {
     expect(pageNumbers()).toEqual(['1', '2', '3', '24'])
   })
 
-  it('shows only what is around the current page when there is almost no room', () => {
-    mockLayout(BUTTON_WIDTH * 4)
+  it('shows only the current page between its ellipses when there is little room', () => {
+    mockLayout(BUTTON_WIDTH * 5)
     render(<Paginator defaultPage={12} pageSize={10} total={240} />)
     expect(pageNumbers()).toEqual(['12'])
+    expect(document.querySelectorAll('[data-loica-paginator-ellipsis]')).toHaveLength(2)
+  })
+
+  it('drops the ellipses too when they have no room', () => {
+    mockLayout(BUTTON_WIDTH * 4)
+    const { rerender } = render(<Paginator page={12} pageSize={10} total={240} />)
+    expect(pageNumbers()).toEqual(['12'])
+    expect(document.querySelectorAll('[data-loica-paginator-ellipsis]')).toHaveLength(0)
+    vi.restoreAllMocks()
+    mockLayout(BUTTON_WIDTH * 12)
+    rerender(<Paginator page={13} pageSize={10} total={240} />)
+    expect(pageNumbers()).toEqual(['1', '12', '13', '14', '24'])
   })
 
   it('leaves room for the other parts of the row', () => {
