@@ -1,0 +1,119 @@
+:global(:where([data-loica-radiocard])) {
+  align-items: flex-start;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  gap: var(--loica-space-3);
+}
+
+:global(:where([data-loica-radiocard][data-disabled])) {
+  cursor: not-allowed;
+}
+
+:global(:where([data-loica-radiocard][data-readonly])) {
+  cursor: default;
+}
+
+:global(:where([data-loica-radiocard-text])) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:global(:where([data-loica-radiocard-end])) {
+  flex: none;
+}
+
+:global(:where([data-loica-radiogroup][data-orientation='horizontal'] > [data-loica-radiocard])) {
+  flex: 1 1 12rem;
+}
+
+.radiocard {
+  --radiocard-line: var(--loica-space-5);
+  background-color: var(--loica-surface);
+  border: var(--loica-border-width-thin) solid var(--loica-border);
+  border-radius: var(--loica-radius-4);
+  color: var(--loica-foreground);
+  font-family: var(--loica-font-family);
+  font-size: var(--loica-font-size-sm);
+  line-height: var(--radiocard-line);
+  padding: var(--loica-space-4);
+  transition:
+    background-color var(--loica-duration-fast),
+    border-color var(--loica-duration-fast);
+}
+
+.sm {
+  --radiocard-line: var(--loica-space-4);
+  font-size: var(--loica-font-size-xs);
+  padding: var(--loica-space-3);
+}
+
+.lg {
+  --radiocard-line: var(--loica-space-6);
+  font-size: var(--loica-font-size-base);
+  padding: var(--loica-space-5);
+}
+
+.radiocard [data-loica-radiocard-text] {
+  gap: var(--loica-space-1);
+}
+
+.radiocard [data-loica-radiocard-label],
+.radiocard [data-loica-radiocard-end] {
+  font-weight: var(--loica-font-weight-semibold);
+}
+
+.radiocard [data-loica-radiocard-description] {
+  color: var(--loica-muted);
+}
+
+.radiocard:hover:not([data-disabled], [data-readonly], [data-checked]),
+.radiocard[data-invalid],
+.radiocard[data-checked] {
+  border-color: var(--radiocard-color);
+}
+
+.radiocard[data-checked] {
+  box-shadow: inset 0 0 0 var(--loica-border-width-thin) var(--radiocard-color);
+}
+
+.solid[data-checked] {
+  background-color: var(--radiocard-tint);
+}
+
+.solid[data-checked] [data-loica-radiocard-description] {
+  color: var(--radiocard-tint-text);
+}
+
+.radiocard:has([data-loica-radio]:focus-visible) {
+  outline: var(--loica-focus-ring-width) solid var(--radiocard-color);
+  outline-offset: var(--loica-focus-ring-offset);
+}
+
+.radiocard [data-loica-radio]:focus-visible {
+  outline: none;
+}
+
+.radiocard[data-disabled] :is([data-loica-radiocard-text], [data-loica-radiocard-end]) {
+  opacity: var(--loica-opacity-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radiocard {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .radiocard[data-checked] {
+    border-color: Highlight;
+    outline: var(--loica-border-width-thin) solid Highlight;
+  }
+
+  .radiocard:has([data-loica-radio]:focus-visible) {
+    outline: var(--loica-focus-ring-width) solid CanvasText;
+  }
+}

@@ -51,6 +51,8 @@ import {
   PinInput,
   ProgressBar,
   Radio,
+  RadioCard,
+  RadioGroup,
   Rating,
   RichTextContent,
   RichTextEditor,
@@ -453,6 +455,12 @@ const previews: Record<string, ReactNode> = {
       {labelled('Monthly', <Radio defaultChecked name="preview-plan" />)}
       {labelled('Yearly', <Radio name="preview-plan" />)}
     </div>
+  ),
+  RadioCard: (
+    <RadioGroup aria-label="Plan" defaultValue="pro" size="sm" style={{ width: '12rem' }}>
+      <RadioCard description="Up to 3 projects" label="Free" value="free" />
+      <RadioCard description="Unlimited projects" label="Pro" value="pro" />
+    </RadioGroup>
   ),
   Rating: <Rating aria-label="Score" defaultValue={3} />,
   RichTextContent: (

@@ -196,6 +196,7 @@ describe('@loica-ui/react', () => {
       'ProgressBarTrack',
       'ProgressBarValue',
       'Radio',
+      'RadioCard',
       'RadioGroup',
       'Rating',
       'RichTextContent',
