@@ -8,8 +8,9 @@ export interface DateRange {
 
 /**
  * Every text the component shows or announces: the buttons of the footer (`apply`, `cancel`), the name of the calendar
- * (`calendar`), of the button that opens it (`openCalendar`) and of the one that clears the value (`clear`), and the navigation buttons (`previousMonth`,
- * `nextMonth`, `previousYear`, `nextYear`, `previousYears`, `nextYears`).
+ * (`calendar`), of the button that opens it (`openCalendar`) and of the one that clears the value (`clear`), the
+ * description of the format (`format`) with its letters (`formatDay`, `formatMonth`, `formatYear`), and the navigation
+ * buttons (`previousMonth`, `nextMonth`, `previousYear`, `nextYear`, `previousYears`, `nextYears`).
  */
 export interface DatePickerLabels {
   apply: string
@@ -23,6 +24,27 @@ export interface DatePickerLabels {
    */
   clear?: string
   format: (format: string) => string
+  /**
+   * The letters that stand for the day in the format shown as the placeholder and to screen readers. They follow the case of the `displayFormat`, which always takes `dd`.
+   *
+   * @since 1.12
+   * @default 'dd'
+   */
+  formatDay?: string
+  /**
+   * The letters that stand for the month in the format shown as the placeholder and to screen readers. They follow the case of the `displayFormat`, which always takes `mm`.
+   *
+   * @since 1.12
+   * @default 'mm'
+   */
+  formatMonth?: string
+  /**
+   * The letters that stand for the year in the format shown as the placeholder and to screen readers. They follow the case of the `displayFormat`, which always takes `yyyy`.
+   *
+   * @since 1.12
+   * @default 'yyyy'
+   */
+  formatYear?: string
   nextMonth: string
   /**
    * The button that goes forward a year in a month picker.

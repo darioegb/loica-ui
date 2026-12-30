@@ -21,6 +21,7 @@ import { DatePickerInputContext } from './datepicker-input-context'
 import { DatePickerTrigger } from './datepicker-trigger'
 import { useDatePickerContext } from './datepicker-context'
 import { DEFAULT_DATE_PICKER_VALUE } from './datepicker-reducer'
+import { localizeFormat } from './format-letters'
 import { useDatePickerFieldProps } from './use-datepicker-field-props'
 
 export interface DatePickerInputOwnProps {
@@ -173,7 +174,9 @@ export const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps
     const singleMask = currentFormat.replace(/[a-zA-Z]/g, '#')
     const mask = isRange ? `${singleMask} - ${singleMask}` : singleMask
     const describedBy = [rest['aria-describedby'], hintId].filter(Boolean).join(' ')
-    const hint = labels.format(isRange ? `${currentFormat} - ${currentFormat}` : currentFormat)
+    const shownDate = localizeFormat(currentFormat, labels)
+    const shownFormat = isRange ? `${shownDate} - ${shownDate}` : shownDate
+    const hint = labels.format(shownFormat)
 
     const fieldProps = useDatePickerFieldProps({
       describedBy,
@@ -181,8 +184,7 @@ export const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps
       mask,
       onBlur: handleBlur,
       onChange: handleChange,
-      placeholder:
-        placeholder ?? (isRange ? `${currentFormat} - ${currentFormat}` : currentFormat),
+      placeholder: placeholder ?? shownFormat,
       readOnly,
       rest,
       shape,
