@@ -448,6 +448,8 @@ export const Panel: Story = {
  * DatePicker localized to Spanish through **locale** and the `datePicker` texts of the `LocaleProvider`.
  * Every key is optional: `locale` alone localizes the month and weekday names and the date format,
  * and the messages only need the texts you want to change.
+ * `formatDay`, `formatMonth` and `formatYear` are the letters of the format the user reads (`dd/mm/aaaa`), in the
+ * placeholder and for screen readers. `displayFormat` always takes `dd`, `mm` and `yyyy`.
  */
 export const Localized: Story = {
   parameters: {
@@ -459,6 +461,7 @@ export const Localized: Story = {
       apply: 'Aplicar',
       calendar: 'Calendario',
       cancel: 'Cancelar',
+      formatYear: 'aaaa',
       nextMonth: 'Mes siguiente',
       nextYears: 'Años siguientes',
       openCalendar: 'Abrir calendario',
@@ -483,6 +486,7 @@ export const Localized: Story = {
           apply: 'Aplicar',
           calendar: 'Calendario',
           cancel: 'Cancelar',
+          formatYear: 'aaaa',
           nextMonth: 'Mes siguiente',
           nextYears: 'Años siguientes',
           openCalendar: 'Abrir calendario',
