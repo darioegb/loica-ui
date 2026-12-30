@@ -31,6 +31,13 @@ export interface DatePickerOwnProps {
    */
   children?: ReactNode
   /**
+   * Shows a button to clear the value next to the one of the calendar, while there is a value and the field is not `disabled` or `readOnly`. It calls `onValueChange` with both dates in `null`. The button is named by the `datePicker.clear` text of the `LocaleProvider`. Emptying the field clears the value with or without it.
+   *
+   * @since 1.12
+   * @default false
+   */
+  clearable?: boolean
+  /**
    * Color scheme from the theme palette, including custom schemes added to it.
    *
    * @default 'secondary'
@@ -127,6 +134,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     {
       children,
       className,
+      clearable = false,
       colorScheme = 'secondary',
       locale,
       displayFormat,
@@ -154,6 +162,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       [colorScheme, style],
     )
     const { context, handleBlur } = useDatePickerController({
+      clearable,
       colorScheme,
       locale,
       displayFormat,

@@ -85,6 +85,47 @@
   cursor: not-allowed;
 }
 
+:global(:where([data-loica-datepicker-clear])) {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  justify-content: center;
+  padding: 0;
+}
+
+.clear {
+  border-radius: var(--loica-radius-full);
+  color: var(--loica-muted);
+  font-size: 0.9em;
+  height: var(--loica-space-6);
+  width: var(--loica-space-6);
+}
+
+.clear:hover {
+  background-color: var(--loica-surface-muted);
+  color: var(--loica-foreground);
+}
+
+.clear:focus-visible {
+  outline: var(--loica-focus-ring-width) solid var(--datepicker-scheme);
+  outline-offset: var(--loica-focus-ring-offset);
+}
+
+:global([data-loica-input-control]):has(> :global([data-position='after']):not(.clearSlot)) > .clearSlot {
+  inset-inline-end: var(--loica-space-10);
+  width: var(--loica-space-6);
+}
+
+:global([data-loica-input-control]):has(> .clearSlot):has(> :global([data-position='after']):not(.clearSlot))
+  > input {
+  padding-inline-end: calc(var(--loica-space-10) + var(--loica-space-6));
+}
+
 .datePickerModal {
   --datepicker-day: var(--loica-space-10);
   --datepicker-calendar-width: calc(var(--datepicker-day) * 7 + 3.5rem);

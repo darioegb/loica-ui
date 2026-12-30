@@ -62,6 +62,7 @@ export const pt: LocaleMessages = {
     apply: 'Aplicar',
     calendar: 'Calendário',
     cancel: 'Cancelar',
+    clear: 'Limpar',
     format: (format) => `Formato: ${format}`,
     nextMonth: 'Próximo mês',
     nextYear: 'Próximo ano',

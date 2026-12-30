@@ -26,6 +26,7 @@ const DEFAULT_LABELS: Required<DatePickerLabels> = {
   apply: 'Apply',
   calendar: 'Calendar',
   cancel: 'Cancel',
+  clear: 'Clear',
   format: (format) => `Format: ${format}`,
   nextMonth: 'Next month',
   nextYear: 'Next year',
@@ -37,6 +38,7 @@ const DEFAULT_LABELS: Required<DatePickerLabels> = {
 }
 
 interface DatePickerControllerOptions {
+  clearable: boolean
   colorScheme: ColorScheme
   locale?: string
   displayFormat?: string
@@ -88,6 +90,7 @@ const daysBetween = (start: Date, end: Date): Date[] => {
 }
 
 export function useDatePickerController({
+  clearable,
   colorScheme,
   locale: localeProp,
   displayFormat,
@@ -115,6 +118,7 @@ export function useDatePickerController({
   const mergedLabels = useMemo<Required<DatePickerLabels>>(
     () => ({
       ...providedLabels,
+      clear: providedLabels.clear ?? DEFAULT_LABELS.clear,
       nextYear: providedLabels.nextYear ?? DEFAULT_LABELS.nextYear,
       previousYear: providedLabels.previousYear ?? DEFAULT_LABELS.previousYear,
     }),
@@ -295,6 +299,7 @@ export function useDatePickerController({
   const context = useMemo<DatePickerContextProps>(
     () => ({
       calendarId,
+      clearable,
       closeAndRestoreFocus,
       commitTypedValue,
       colorScheme,
@@ -329,6 +334,7 @@ export function useDatePickerController({
     }),
     [
       calendarId,
+      clearable,
       closeAndRestoreFocus,
       commitTypedValue,
       colorScheme,

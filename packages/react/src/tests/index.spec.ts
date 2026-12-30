@@ -72,6 +72,7 @@ describe('@loica-ui/react', () => {
       'DatePickerApply',
       'DatePickerCalendar',
       'DatePickerCancel',
+      'DatePickerClear',
       'DatePickerDay',
       'DatePickerDayNumber',
       'DatePickerField',

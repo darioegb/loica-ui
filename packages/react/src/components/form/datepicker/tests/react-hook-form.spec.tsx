@@ -11,13 +11,17 @@ interface Values {
 const emptyRange = { startDate: null, endDate: null }
 
 function BookingForm({
+  defaultDate = emptyRange,
   range: isRange = false,
+  required: isRequired = true,
   onSubmit,
 }: {
+  defaultDate?: DateRange
   range?: boolean
+  required?: boolean
   onSubmit: (values: Values) => void
 }): React.ReactNode {
-  const { control, handleSubmit } = useForm<Values>({ defaultValues: { date: emptyRange } })
+  const { control, handleSubmit } = useForm<Values>({ defaultValues: { date: defaultDate } })
 
   return (
     <form
@@ -46,6 +50,7 @@ function BookingForm({
         )}
         rules={{
           validate: ({ startDate, endDate }) =>
+            !isRequired ||
             (startDate !== null && (!isRange || endDate !== null)) || 'Pick a date',
         }}
       />
@@ -129,5 +134,40 @@ describe('DatePicker with react-hook-form', () => {
     expect(date.startDate?.getDate()).toBe(1)
     expect(date.endDate?.getDate()).toBe(5)
     expect(screen.queryByText('Pick a date')).not.toBeInTheDocument()
+  })
+
+  it('submits null when an optional date is emptied and sent with Enter', async () => {
+    const onSubmit = vi.fn()
+    render(
+      <BookingForm
+        defaultDate={{ startDate: new Date(2026, 11, 20), endDate: null }}
+        onSubmit={onSubmit}
+        required={false}
+      />,
+    )
+
+    await userEvent.clear(screen.getByRole('textbox'))
+    await userEvent.keyboard('{Enter}')
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
+    expect((onSubmit.mock.calls[0][0] as Values).date).toEqual(emptyRange)
+  })
+
+  it('shows the error when a required date is emptied and sent with Enter', async () => {
+    const onSubmit = vi.fn()
+    render(
+      <BookingForm
+        defaultDate={{ startDate: new Date(2026, 11, 20), endDate: null }}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    await userEvent.clear(screen.getByRole('textbox'))
+    await userEvent.keyboard('{Enter}')
+
+    expect(await screen.findByText('Pick a date')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
   })
 })

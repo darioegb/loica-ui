@@ -63,6 +63,7 @@ export const de: LocaleMessages = {
     apply: 'Übernehmen',
     calendar: 'Kalender',
     cancel: 'Abbrechen',
+    clear: 'Leeren',
     format: (format) => `Format: ${format}`,
     nextMonth: 'Nächster Monat',
     nextYear: 'Nächstes Jahr',
