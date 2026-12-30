@@ -1,5 +1,6 @@
 export { DatePicker, type DatePickerOwnProps, type DatePickerProps } from './datepicker'
 export { DatePickerCalendar, type DatePickerCalendarProps } from './datepicker-calendar'
+export { DatePickerClear, type DatePickerClearProps } from './datepicker-clear'
 export {
   DatePickerCancel,
   DatePickerApply,

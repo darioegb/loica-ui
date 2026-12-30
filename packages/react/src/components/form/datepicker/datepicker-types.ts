@@ -8,13 +8,20 @@ export interface DateRange {
 
 /**
  * Every text the component shows or announces: the buttons of the footer (`apply`, `cancel`), the name of the calendar
- * (`calendar`) and of the button that opens it (`openCalendar`), and the navigation buttons (`previousMonth`,
+ * (`calendar`), of the button that opens it (`openCalendar`) and of the one that clears the value (`clear`), and the navigation buttons (`previousMonth`,
  * `nextMonth`, `previousYear`, `nextYear`, `previousYears`, `nextYears`).
  */
 export interface DatePickerLabels {
   apply: string
   calendar: string
   cancel: string
+  /**
+   * The button that clears the value of a `clearable` DatePicker.
+   *
+   * @since 1.12
+   * @default 'Clear'
+   */
+  clear?: string
   format: (format: string) => string
   nextMonth: string
   /**

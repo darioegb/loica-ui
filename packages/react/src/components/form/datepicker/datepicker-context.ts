@@ -15,6 +15,7 @@ import type {
 
 export interface DatePickerContextProps {
   calendarId: string
+  clearable: boolean
   closeAndRestoreFocus: () => void
   commitTypedValue: (value: DateRange) => void
   colorScheme: ColorScheme

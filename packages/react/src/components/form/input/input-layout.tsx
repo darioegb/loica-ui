@@ -9,18 +9,25 @@ const SIDE_CLASSES = {
 
 interface InputSlotProps {
   children: ReactNode
+  className?: string
   isStyled: boolean
   kind: 'addon' | 'element'
   position: 'after' | 'before'
 }
 
-export function InputSlot({ children, isStyled, kind, position }: Readonly<InputSlotProps>): ReactNode {
+export function InputSlot({
+  children,
+  className,
+  isStyled,
+  kind,
+  position,
+}: Readonly<InputSlotProps>): ReactNode {
   const base = kind === 'addon' ? styles.addOn : styles.element
   const side = SIDE_CLASSES[kind][position]
 
   return (
     <span
-      className={joinClasses(isStyled && base, isStyled && side)}
+      className={joinClasses(isStyled && base, isStyled && side, className)}
       data-loica-input-addon={kind === 'addon' ? '' : undefined}
       data-loica-input-element={kind === 'element' ? '' : undefined}
       data-position={position}
