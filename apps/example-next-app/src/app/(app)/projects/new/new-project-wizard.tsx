@@ -18,7 +18,7 @@ import {
   DescriptionTerm,
   Field,
   Input,
-  Radio,
+  RadioCard,
   RadioGroup,
   Select,
   SelectContent,
@@ -212,12 +212,16 @@ export function NewProjectWizard({
                     onValueChange={(value) => set('visibility', value as Visibility)}
                     value={values.visibility}
                   >
-                    <Field label={tVisibility('workspace')} orientation="inline">
-                      <Radio value="workspace" />
-                    </Field>
-                    <Field label={tVisibility('private')} orientation="inline">
-                      <Radio value="private" />
-                    </Field>
+                    <RadioCard
+                      description={t('visibilityWorkspace')}
+                      label={tVisibility('workspace')}
+                      value="workspace"
+                    />
+                    <RadioCard
+                      description={t('visibilityPrivate')}
+                      label={tVisibility('private')}
+                      value="private"
+                    />
                   </RadioGroup>
                 </Field>
                 <Field label={t('notify')} orientation="inline">
