@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, KeyboardEvent, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { logicalKey } from '../../../overlay/direction'
 import type { ComponentProps } from '../../../theme'
@@ -22,23 +21,23 @@ export type DatePickerMonthsProps = PartProps & {
    * A node, or a function of the month that returns each `DatePickerMonthOption`. Without it the twelve months are rendered.
    */
   children?: ((month: DatePickerMonthData) => ReactNode) | ReactNode
-}
+} & RefAttributes<HTMLDivElement>
 export type DatePickerMonthOptionProps = PartProps &
   Pick<HTMLAttributes<HTMLButtonElement>, 'children'> & {
     /** The month this option stands for, as `DatePickerMonths` gives it to its function. */
     month: DatePickerMonthData
-  }
+  } & RefAttributes<HTMLButtonElement>
 export type DatePickerYearsProps = PartProps & {
   /**
    * A node, or a function of the year that returns each `DatePickerYearOption`. Without it the years of the page are rendered.
    */
   children?: ((year: DatePickerYearData) => ReactNode) | ReactNode
-}
+} & RefAttributes<HTMLDivElement>
 export type DatePickerYearOptionProps = PartProps &
   Pick<HTMLAttributes<HTMLButtonElement>, 'children'> & {
     /** The year this option stands for, as `DatePickerYears` gives it to its function. */
     year: DatePickerYearData
-  }
+  } & RefAttributes<HTMLButtonElement>
 
 const moveBetweenOptions = (event: KeyboardEvent<HTMLButtonElement>): void => {
   const grid = event.currentTarget.parentElement
@@ -58,125 +57,119 @@ const moveBetweenOptions = (event: KeyboardEvent<HTMLButtonElement>): void => {
 }
 
 /** One month of the month view. */
-export const DatePickerMonthOption = forwardRef<HTMLButtonElement, DatePickerMonthOptionProps>(
-  (
-    { children, className, month, style }: DatePickerMonthOptionProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const { variant } = useDatePickerContext('DatePickerMonthOption')
-    const { selectMonth } = useDatePickerPageContext('DatePickerMonthOption')
-    const isStyled = variant !== 'unstyled'
+export function DatePickerMonthOption({
+  children,
+  className,
+  month,
+  ref,
+  style,
+}: DatePickerMonthOptionProps): ReactNode {
+  const { variant } = useDatePickerContext('DatePickerMonthOption')
+  const { selectMonth } = useDatePickerPageContext('DatePickerMonthOption')
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <button
-        aria-pressed={month.selected}
-        className={joinClasses(
-          isStyled && month.selected && styles.selected,
-          isStyled && styles.month,
-          className,
-        )}
-        data-loica-datepicker-month-option=""
-        data-selected={month.selected ? '' : undefined}
-        disabled={month.disabled}
-        onClick={() => {
-          selectMonth(month.index)
-        }}
-        onKeyDown={moveBetweenOptions}
-        ref={ref}
-        style={style}
-        type="button"
-      >
-        {children ?? month.label}
-      </button>
-    )
-  },
-)
-
-DatePickerMonthOption.displayName = 'DatePickerMonthOption'
+  return (
+    <button
+      aria-pressed={month.selected}
+      className={joinClasses(
+        isStyled && month.selected && styles.selected,
+        isStyled && styles.month,
+        className,
+      )}
+      data-loica-datepicker-month-option=""
+      data-selected={month.selected ? '' : undefined}
+      disabled={month.disabled}
+      onClick={() => {
+        selectMonth(month.index)
+      }}
+      onKeyDown={moveBetweenOptions}
+      ref={ref}
+      style={style}
+      type="button"
+    >
+      {children ?? month.label}
+    </button>
+  )
+}
 
 /** The list of months shown in the month view. */
-export const DatePickerMonths = forwardRef<HTMLDivElement, DatePickerMonthsProps>(
-  (
-    { children, className, style }: DatePickerMonthsProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { variant } = useDatePickerContext('DatePickerMonths')
-    const { monthOptions } = useDatePickerPageContext('DatePickerMonths')
-    return (
-      <div
-        className={joinClasses(variant !== 'unstyled' && styles.monthSelectorGrid, className)}
-        data-loica-datepicker-months=""
-        ref={ref}
-        style={style}
-      >
-        {renderItems(monthOptions, children, (month) => (
-          <DatePickerMonthOption key={month.label} month={month} />
-        ))}
-      </div>
-    )
-  },
-)
-
-DatePickerMonths.displayName = 'DatePickerMonths'
+export function DatePickerMonths({
+  children,
+  className,
+  ref,
+  style,
+}: DatePickerMonthsProps): ReactNode {
+  const { variant } = useDatePickerContext('DatePickerMonths')
+  const { monthOptions } = useDatePickerPageContext('DatePickerMonths')
+  return (
+    <div
+      className={joinClasses(variant !== 'unstyled' && styles.monthSelectorGrid, className)}
+      data-loica-datepicker-months=""
+      ref={ref}
+      style={style}
+    >
+      {renderItems(monthOptions, children, (month) => (
+        <DatePickerMonthOption key={month.label} month={month} />
+      ))}
+    </div>
+  )
+}
 
 /** One year of the year view. */
-export const DatePickerYearOption = forwardRef<HTMLButtonElement, DatePickerYearOptionProps>(
-  (
-    { children, className, style, year }: DatePickerYearOptionProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const { variant } = useDatePickerContext('DatePickerYearOption')
-    const { selectYear } = useDatePickerPageContext('DatePickerYearOption')
-    const isStyled = variant !== 'unstyled'
+export function DatePickerYearOption({
+  children,
+  className,
+  ref,
+  style,
+  year,
+}: DatePickerYearOptionProps): ReactNode {
+  const { variant } = useDatePickerContext('DatePickerYearOption')
+  const { selectYear } = useDatePickerPageContext('DatePickerYearOption')
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <button
-        aria-pressed={year.selected}
-        className={joinClasses(
-          isStyled && year.selected && styles.selected,
-          isStyled && styles.year,
-          className,
-        )}
-        data-loica-datepicker-year-option=""
-        data-selected={year.selected ? '' : undefined}
-        disabled={year.disabled}
-        onClick={() => {
-          selectYear(year.value)
-        }}
-        onKeyDown={moveBetweenOptions}
-        ref={ref}
-        style={style}
-        type="button"
-      >
-        {children ?? year.value}
-      </button>
-    )
-  },
-)
-
-DatePickerYearOption.displayName = 'DatePickerYearOption'
+  return (
+    <button
+      aria-pressed={year.selected}
+      className={joinClasses(
+        isStyled && year.selected && styles.selected,
+        isStyled && styles.year,
+        className,
+      )}
+      data-loica-datepicker-year-option=""
+      data-selected={year.selected ? '' : undefined}
+      disabled={year.disabled}
+      onClick={() => {
+        selectYear(year.value)
+      }}
+      onKeyDown={moveBetweenOptions}
+      ref={ref}
+      style={style}
+      type="button"
+    >
+      {children ?? year.value}
+    </button>
+  )
+}
 
 /** The list of years shown in the year view. */
-export const DatePickerYears = forwardRef<HTMLDivElement, DatePickerYearsProps>(
-  (
-    { children, className, style }: DatePickerYearsProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { variant } = useDatePickerContext('DatePickerYears')
-    const { yearOptions } = useDatePickerPageContext('DatePickerYears')
-    return (
-      <div
-        className={joinClasses(variant !== 'unstyled' && styles.yearSelectorGrid, className)}
-        data-loica-datepicker-years=""
-        ref={ref}
-        style={style}
-      >
-        {renderItems(yearOptions, children, (year) => (
-          <DatePickerYearOption key={year.value} year={year} />
-        ))}
-      </div>
-    )
-  },
-)
-
-DatePickerYears.displayName = 'DatePickerYears'
+export function DatePickerYears({
+  children,
+  className,
+  ref,
+  style,
+}: DatePickerYearsProps): ReactNode {
+  const { variant } = useDatePickerContext('DatePickerYears')
+  const { yearOptions } = useDatePickerPageContext('DatePickerYears')
+  return (
+    <div
+      className={joinClasses(variant !== 'unstyled' && styles.yearSelectorGrid, className)}
+      data-loica-datepicker-years=""
+      ref={ref}
+      style={style}
+    >
+      {renderItems(yearOptions, children, (year) => (
+        <DatePickerYearOption key={year.value} year={year} />
+      ))}
+    </div>
+  )
+}

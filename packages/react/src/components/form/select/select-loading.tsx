@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { Loader } from '../../presentation/loader'
@@ -21,33 +20,38 @@ type SelectLoadingRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'childre
 
 export type SelectLoadingProps = Omit<ComponentProps, 'index'> &
   SelectLoadingRootAttributes &
-  SelectLoadingOwnProps
+  SelectLoadingOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * The `Loader` of the list, only while the `Select` is `loading`. Its `children` replace the loader.
  * @since 1.4
  */
-export const SelectLoading = forwardRef<HTMLDivElement, SelectLoadingProps>(
-  (
-    { children, className, label, style }: SelectLoadingProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const { isStyled, loading } = useSelectContext('SelectLoading')
-    if (!loading) return null
+export function SelectLoading({
+  children,
+  className,
+  label,
+  ref,
+  style,
+}: SelectLoadingProps): ReactNode {
+  const { isStyled, loading } = useSelectContext('SelectLoading')
+  if (!loading) return null
 
-    return (
-      <div
-        className={joinClasses(isStyled && styles.loading, className)}
-        data-loica-select-loading=""
-        ref={ref}
-        style={style}
-      >
-        {children ?? (
-          <Loader colorScheme="primary" label={label} size="sm" variant={isStyled ? 'spinner' : 'unstyled'} />
-        )}
-      </div>
-    )
-  },
-)
-
-SelectLoading.displayName = 'SelectLoading'
+  return (
+    <div
+      className={joinClasses(isStyled && styles.loading, className)}
+      data-loica-select-loading=""
+      ref={ref}
+      style={style}
+    >
+      {children ?? (
+        <Loader
+          colorScheme="primary"
+          label={label}
+          size="sm"
+          variant={isStyled ? 'spinner' : 'unstyled'}
+        />
+      )}
+    </div>
+  )
+}

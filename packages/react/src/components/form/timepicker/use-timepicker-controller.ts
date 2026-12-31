@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties, FocusEvent, ForwardedRef, ReactNode } from 'react'
+import type { CSSProperties, FocusEvent, ReactNode, Ref } from 'react'
 import { useCallback, useId, useMemo, useState } from 'react'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -31,7 +31,7 @@ interface TimePickerControllerOptions {
   defaultValue: string
   hour12: boolean
   icon?: ReactNode
-  inputRef: ForwardedRef<HTMLInputElement>
+  inputRef: Ref<HTMLInputElement> | undefined
   isPanel: boolean
   minuteStep: number
   onChange?: (value: string) => void
@@ -74,7 +74,11 @@ export function useTimePickerController({
   variant,
 }: Readonly<TimePickerControllerOptions>): TimePickerController {
   const labels = useLabels('timePicker', DEFAULT_LABELS)
-  const [value, setValue, reset] = useControllableState({ defaultValue, onChange, value: valueProp })
+  const [value, setValue, reset] = useControllableState({
+    defaultValue,
+    onChange,
+    value: valueProp,
+  })
   useFormReset(root, reset)
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState<HTMLInputElement | null>(null)

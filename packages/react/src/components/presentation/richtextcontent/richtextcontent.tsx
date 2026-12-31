@@ -1,5 +1,5 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { useMemo } from 'react'
 import type { ColorScheme, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { createNormalizer } from '../../form/richtexteditor/richtexteditor-normalize'
@@ -56,7 +56,7 @@ export interface RichTextContentOwnProps {
   variant?: RichTextContentVariant
 }
 
-export type RichTextContentProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
+export type RichTextContentProps = Omit<ComponentPropsWithRef<'div'>, 'children'> &
   RichTextContentOwnProps
 
 /**
@@ -68,45 +68,39 @@ export type RichTextContentProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
  *
  * @since 1.10
  */
-export const RichTextContent = forwardRef<HTMLDivElement, RichTextContentProps>(
-  (
-    {
-      allowedFormats,
-      className,
-      colorScheme = 'primary',
-      linkPolicy,
-      maxLength,
-      size = 'md',
-      style,
-      value = '',
-      variant = 'default',
-      ...rest
-    }: RichTextContentProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const restrictions = JSON.stringify({ allowedFormats, linkPolicy, maxLength })
-    const content = useMemo(() => {
-      const options = JSON.parse(restrictions) as RichTextRestrictions
-      const normalizer = createNormalizer(options)
-      const doc = readHtml(value, options.linkPolicy)
-      return renderDoc(normalizer ? normalizer.doc(doc) : doc, options.linkPolicy)
-    }, [value, restrictions])
+export function RichTextContent({
+  allowedFormats,
+  className,
+  colorScheme = 'primary',
+  linkPolicy,
+  maxLength,
+  ref,
+  size = 'md',
+  style,
+  value = '',
+  variant = 'default',
+  ...rest
+}: RichTextContentProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const restrictions = JSON.stringify({ allowedFormats, linkPolicy, maxLength })
+  const content = useMemo(() => {
+    const options = JSON.parse(restrictions) as RichTextRestrictions
+    const normalizer = createNormalizer(options)
+    const doc = readHtml(value, options.linkPolicy)
+    return renderDoc(normalizer ? normalizer.doc(doc) : doc, options.linkPolicy)
+  }, [value, restrictions])
 
-    return (
-      <div
-        ref={ref}
-        className={joinClasses(isStyled && styles.base, isStyled && styles[size], className)}
-        data-loica-richtextcontent=""
-        style={
-          { '--richtextcontent-link': schemeVar(colorScheme, 'text'), ...style } as CSSProperties
-        }
-        {...rest}
-      >
-        {content}
-      </div>
-    )
-  },
-)
-
-RichTextContent.displayName = 'RichTextContent'
+  return (
+    <div
+      ref={ref}
+      className={joinClasses(isStyled && styles.base, isStyled && styles[size], className)}
+      data-loica-richtextcontent=""
+      style={
+        { '--richtextcontent-link': schemeVar(colorScheme, 'text'), ...style } as CSSProperties
+      }
+      {...rest}
+    >
+      {content}
+    </div>
+  )
+}

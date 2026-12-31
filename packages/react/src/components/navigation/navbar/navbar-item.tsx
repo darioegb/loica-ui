@@ -1,7 +1,6 @@
 'use client'
 
-import type { AnchorHTMLAttributes, ForwardedRef, MouseEventHandler, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { AnchorHTMLAttributes, MouseEventHandler, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { NavLink } from '../shared/nav-link'
@@ -32,27 +31,27 @@ type NavbarItemRootAttributes = Pick<
 
 export type NavbarItemProps = Omit<ComponentProps, 'index'> &
   NavbarItemRootAttributes &
-  NavbarItemOwnProps
+  NavbarItemOwnProps &
+  RefAttributes<HTMLElement>
 
 /** A link, or a button without `href`. It has `data-active` and `data-disabled`. */
-export const NavbarItem = forwardRef<HTMLElement, NavbarItemProps>(
-  (
-    { active = false, className, disabled = false, ...rest }: NavbarItemProps,
-    ref: ForwardedRef<HTMLElement>,
-  ): ReactNode => {
-    const { isStyled } = useNavbarContext('NavbarItem')
+export function NavbarItem({
+  active = false,
+  className,
+  disabled = false,
+  ref,
+  ...rest
+}: NavbarItemProps): ReactNode {
+  const { isStyled } = useNavbarContext('NavbarItem')
 
-    return (
-      <NavLink
-        active={active}
-        className={joinClasses(isStyled && styles.item, className)}
-        dataAttribute="data-loica-navbar-item"
-        disabled={disabled}
-        ref={ref}
-        {...rest}
-      />
-    )
-  },
-)
-
-NavbarItem.displayName = 'NavbarItem'
+  return (
+    <NavLink
+      active={active}
+      className={joinClasses(isStyled && styles.item, className)}
+      dataAttribute="data-loica-navbar-item"
+      disabled={disabled}
+      ref={ref}
+      {...rest}
+    />
+  )
+}

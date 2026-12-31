@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Size } from '../../../theme'
 import styles from './descriptionlist.module.css'
@@ -34,7 +33,7 @@ export interface DescriptionListOwnProps {
   variant?: DescriptionListVariant
 }
 
-export type DescriptionListProps = ComponentPropsWithoutRef<'dl'> & DescriptionListOwnProps
+export type DescriptionListProps = ComponentPropsWithRef<'dl'> & DescriptionListOwnProps
 
 /**
  * A list of terms and their details, on the native `dl`: the fields of a record, the facts of a
@@ -42,23 +41,23 @@ export type DescriptionListProps = ComponentPropsWithoutRef<'dl'> & DescriptionL
  *
  * @since 1.2
  */
-export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps>(
-  (
-    { className, layout = 'stacked', size = 'md', variant = 'default', ...rest }: DescriptionListProps,
-    ref: ForwardedRef<HTMLDListElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    return (
-      <dl
-        className={joinClasses(isStyled && styles.descriptionlist, className)}
-        data-layout={layout}
-        data-loica-descriptionlist=""
-        data-size={size}
-        ref={ref}
-        {...rest}
-      />
-    )
-  },
-)
-
-DescriptionList.displayName = 'DescriptionList'
+export function DescriptionList({
+  className,
+  layout = 'stacked',
+  ref,
+  size = 'md',
+  variant = 'default',
+  ...rest
+}: DescriptionListProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  return (
+    <dl
+      className={joinClasses(isStyled && styles.descriptionlist, className)}
+      data-layout={layout}
+      data-loica-descriptionlist=""
+      data-size={size}
+      ref={ref}
+      {...rest}
+    />
+  )
+}

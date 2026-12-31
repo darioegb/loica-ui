@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, ReactNode } from 'react'
+import type { CSSProperties, ReactNode, Ref } from 'react'
 import { createContext, useContext } from 'react'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import type { Period } from './time-utils'
@@ -10,7 +10,7 @@ export interface TimePickerContextProps {
   colorScheme: ColorScheme
   hour12: boolean
   icon?: ReactNode
-  inputRef: ForwardedRef<HTMLInputElement>
+  inputRef: Ref<HTMLInputElement> | undefined
   isPanel: boolean
   labels: TimePickerLabels
   minuteStep: number

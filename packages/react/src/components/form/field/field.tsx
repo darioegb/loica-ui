@@ -1,7 +1,7 @@
 'use client'
 
-import { Children, cloneElement, forwardRef, isValidElement, useId, useMemo } from 'react'
-import type { ForwardedRef, HTMLAttributes, ReactElement, ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useId, useMemo } from 'react'
+import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
@@ -88,7 +88,10 @@ type FieldRootAttributes = Pick<HTMLAttributes<HTMLDivElement>, 'hidden' | 'id' 
   children: ReactNode
 }
 
-export type FieldProps = Omit<ComponentProps, 'index'> & FieldRootAttributes & FieldOwnProps
+export type FieldProps = Omit<ComponentProps, 'index'> &
+  FieldRootAttributes &
+  FieldOwnProps &
+  RefAttributes<HTMLDivElement>
 
 interface WireState {
   controlId: string
@@ -155,92 +158,86 @@ function defaultLayout({
   )
 }
 
-export const Field = forwardRef<HTMLDivElement, FieldProps>(
-  (
-    {
-      children,
-      className,
-      disabled = false,
-      errorText,
-      helperText,
-      invalid = Boolean(errorText),
-      label,
+export function Field({
+  children,
+  className,
+  disabled = false,
+  errorText,
+  helperText,
+  invalid = Boolean(errorText),
+  label,
+  optionalText,
+  orientation = 'vertical',
+  readOnly = false,
+  ref,
+  required = false,
+  variant = 'default',
+  ...rest
+}: FieldProps): ReactNode {
+  const baseId = useId()
+  const isStyled = variant !== 'unstyled'
+  const composed = hasPart(children, FIELD_PARTS)
+  const items = Children.toArray(children)
+  const control = items.find(
+    (child): child is ReactElement<FieldControlProps> =>
+      isValidElement(child) && !isFieldPart(child),
+  )
+  const controlProps = control?.props ?? {}
+  const controlId = controlProps.id ?? `${baseId}-control`
+  const present = presentParts(children, { errorText, helperText, label })
+  const { hasHelper, hasLabel } = present
+  const hasError = invalid && present.hasError
+  const labelId = hasLabel ? `${baseId}-label` : undefined
+  const helperId = `${baseId}-helper`
+  const errorId = `${baseId}-error`
+
+  const describedBy = joinIds(
+    controlProps['aria-describedby'],
+    hasError && errorId,
+    hasHelper && helperId,
+  )
+
+  const context = useMemo(
+    () => ({
+      controlId,
+      disabled,
+      errorId,
+      helperId,
+      invalid,
+      isStyled,
+      labelId,
       optionalText,
-      orientation = 'vertical',
-      readOnly = false,
-      required = false,
-      variant = 'default',
-      ...rest
-    }: FieldProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const baseId = useId()
-    const isStyled = variant !== 'unstyled'
-    const composed = hasPart(children, FIELD_PARTS)
-    const items = Children.toArray(children)
-    const control = items.find(
-      (child): child is ReactElement<FieldControlProps> =>
-        isValidElement(child) && !isFieldPart(child),
-    )
-    const controlProps = control?.props ?? {}
-    const controlId = controlProps.id ?? `${baseId}-control`
-    const present = presentParts(children, { errorText, helperText, label })
-    const { hasHelper, hasLabel } = present
-    const hasError = invalid && present.hasError
-    const labelId = hasLabel ? `${baseId}-label` : undefined
-    const helperId = `${baseId}-helper`
-    const errorId = `${baseId}-error`
+      required,
+    }),
+    [controlId, disabled, errorId, helperId, invalid, isStyled, labelId, optionalText, required],
+  )
 
-    const describedBy = joinIds(
-      controlProps['aria-describedby'],
-      hasError && errorId,
-      hasHelper && helperId,
-    )
+  const wire = (element: ReactElement<FieldControlProps>): ReactElement =>
+    wireControl(element, {
+      controlId,
+      describedBy,
+      disabled,
+      invalid,
+      readOnly,
+      required,
+    })
 
-    const context = useMemo(
-      () => ({
-        controlId,
-        disabled,
-        errorId,
-        helperId,
-        invalid,
-        isStyled,
-        labelId,
-        optionalText,
-        required,
-      }),
-      [controlId, disabled, errorId, helperId, invalid, isStyled, labelId, optionalText, required],
-    )
-
-    const wire = (element: ReactElement<FieldControlProps>): ReactElement =>
-      wireControl(element, {
-        controlId,
-        describedBy,
-        disabled,
-        invalid,
-        readOnly,
-        required,
-      })
-
-    return (
-      <FieldContext.Provider value={context}>
-        <div
-          className={joinClasses(isStyled && styles[orientation], className)}
-          data-disabled={disabled ? '' : undefined}
-          data-invalid={invalid ? '' : undefined}
-          data-orientation={orientation}
-          data-loica-field=""
-          data-required={required ? '' : undefined}
-          ref={ref}
-          {...rest}
-        >
-          {composed
-            ? items.map((child) => (child === control ? wire(control) : child))
-            : defaultLayout({ control, errorText, helperText, label, wire })}
-        </div>
-      </FieldContext.Provider>
-    )
-  },
-)
-
-Field.displayName = 'Field'
+  return (
+    <FieldContext.Provider value={context}>
+      <div
+        className={joinClasses(isStyled && styles[orientation], className)}
+        data-disabled={disabled ? '' : undefined}
+        data-invalid={invalid ? '' : undefined}
+        data-orientation={orientation}
+        data-loica-field=""
+        data-required={required ? '' : undefined}
+        ref={ref}
+        {...rest}
+      >
+        {composed
+          ? items.map((child) => (child === control ? wire(control) : child))
+          : defaultLayout({ control, errorText, helperText, label, wire })}
+      </div>
+    </FieldContext.Provider>
+  )
+}

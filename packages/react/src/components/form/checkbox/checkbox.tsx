@@ -3,11 +3,12 @@
 import type {
   ChangeEvent,
   CSSProperties,
-  ForwardedRef,
   InputHTMLAttributes,
   MouseEvent,
+  ReactNode,
+  RefAttributes,
 } from 'react'
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
 import { joinClasses } from '../../../overlay/class-names'
@@ -68,7 +69,8 @@ type CheckboxRootAttributes = Pick<
 
 export type CheckboxProps = Omit<ComponentProps, 'index'> &
   CheckboxRootAttributes &
-  CheckboxOwnProps
+  CheckboxOwnProps &
+  RefAttributes<HTMLInputElement>
 
 const checkboxColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -78,65 +80,59 @@ const checkboxColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSS
     ...style,
   }) as CSSProperties
 
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  (
-    {
-      className,
-      colorScheme = 'primary',
-      disabled = false,
-      onChange,
-      indeterminate = false,
-      readOnly = false,
-      size = 'md',
-      style,
-      variant = 'solid',
-      ...rest
-    }: CheckboxProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const inputRef = useRef<HTMLInputElement>(null)
-    const isStyled = variant !== 'unstyled'
-    const isInvalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+export function Checkbox({
+  className,
+  colorScheme = 'primary',
+  disabled = false,
+  onChange,
+  indeterminate = false,
+  readOnly = false,
+  ref,
+  size = 'md',
+  style,
+  variant = 'solid',
+  ...rest
+}: CheckboxProps): ReactNode {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const isStyled = variant !== 'unstyled'
+  const isInvalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
 
-    useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
+  useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
 
-    useEffect(() => {
-      if (inputRef.current) inputRef.current.indeterminate = indeterminate
-    }, [indeterminate])
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = indeterminate
+  }, [indeterminate])
 
-    const preventWhenReadOnly = (event: MouseEvent<HTMLInputElement>): void => {
-      if (readOnly) event.preventDefault()
-    }
+  const preventWhenReadOnly = (event: MouseEvent<HTMLInputElement>): void => {
+    if (readOnly) event.preventDefault()
+  }
 
-    const ignoreWhenReadOnly = (event: ChangeEvent<HTMLInputElement>): void => {
-      if (!readOnly) onChange?.(event)
-    }
+  const ignoreWhenReadOnly = (event: ChangeEvent<HTMLInputElement>): void => {
+    if (!readOnly) onChange?.(event)
+  }
 
-    return (
-      <input
-        aria-readonly={readOnly || undefined}
-        className={joinClasses(
-          isStyled && styles.checkbox,
-          isStyled && styles[size],
-          isStyled && styles[variant],
-          isStyled && isInvalid && styles.invalid,
-          className,
-        )}
-        data-disabled={disabled ? '' : undefined}
-        data-indeterminate={indeterminate ? '' : undefined}
-        data-invalid={isInvalid ? '' : undefined}
-        data-loica-checkbox=""
-        data-readonly={readOnly ? '' : undefined}
-        disabled={disabled}
-        onChange={onChange ? ignoreWhenReadOnly : undefined}
-        onClick={preventWhenReadOnly}
-        ref={inputRef}
-        style={checkboxColorVars(isInvalid ? 'error' : colorScheme, style)}
-        type="checkbox"
-        {...rest}
-      />
-    )
-  },
-)
-
-Checkbox.displayName = 'Checkbox'
+  return (
+    <input
+      aria-readonly={readOnly || undefined}
+      className={joinClasses(
+        isStyled && styles.checkbox,
+        isStyled && styles[size],
+        isStyled && styles[variant],
+        isStyled && isInvalid && styles.invalid,
+        className,
+      )}
+      data-disabled={disabled ? '' : undefined}
+      data-indeterminate={indeterminate ? '' : undefined}
+      data-invalid={isInvalid ? '' : undefined}
+      data-loica-checkbox=""
+      data-readonly={readOnly ? '' : undefined}
+      disabled={disabled}
+      onChange={onChange ? ignoreWhenReadOnly : undefined}
+      onClick={preventWhenReadOnly}
+      ref={inputRef}
+      style={checkboxColorVars(isInvalid ? 'error' : colorScheme, style)}
+      type="checkbox"
+      {...rest}
+    />
+  )
+}

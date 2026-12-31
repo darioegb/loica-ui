@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useResolvedLocale } from '../../../locale/locale-provider'
 import { joinClasses } from '../../../overlay/class-names'
 import { mergeRefs } from '../../../overlay/trigger'
@@ -91,7 +91,10 @@ type TreeRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'title'
 >
 
-export type TreeProps = Omit<ComponentProps, 'index'> & TreeRootAttributes & TreeOwnProps
+export type TreeProps = Omit<ComponentProps, 'index'> &
+  TreeRootAttributes &
+  TreeOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const treeColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -104,131 +107,124 @@ const treeColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProp
     ...style,
   }) as CSSProperties
 
-export const Tree = forwardRef<HTMLDivElement, TreeProps>(
-  (
-    {
-      cascade = true,
-      children,
-      className,
-      colorScheme = 'primary',
-      defaultExpanded,
-      defaultValue,
-      expanded: expandedProp,
-      onExpandedChange,
-      onValueChange,
-      selection = 'single',
-      size = 'md',
-      style,
-      value,
-      variant = 'solid',
-      ...rest
-    }: TreeProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const root = useRef<HTMLDivElement | null>(null)
-    const locale = useResolvedLocale()
-    const [activeValue, setActiveValue] = useState<string | undefined>(undefined)
-    const isStyled = variant !== 'unstyled'
-    const {
+export function Tree({
+  cascade = true,
+  children,
+  className,
+  colorScheme = 'primary',
+  defaultExpanded,
+  defaultValue,
+  expanded: expandedProp,
+  onExpandedChange,
+  onValueChange,
+  ref,
+  selection = 'single',
+  size = 'md',
+  style,
+  value,
+  variant = 'solid',
+  ...rest
+}: TreeProps): ReactNode {
+  const root = useRef<HTMLDivElement | null>(null)
+  const locale = useResolvedLocale()
+  const [activeValue, setActiveValue] = useState<string | undefined>(undefined)
+  const isStyled = variant !== 'unstyled'
+  const {
+    activate,
+    checkState,
+    expanded,
+    select,
+    selectAll,
+    selected,
+    selectRange,
+    toggleExpanded,
+  } = useTreeState({
+    cascade,
+    children,
+    defaultExpanded,
+    defaultValue,
+    expanded: expandedProp,
+    onExpandedChange,
+    onValueChange,
+    root,
+    selection,
+    value,
+  })
+  const toggleItem = useCallback(
+    (item: string): void => toggleExpanded(item, !expanded.includes(item)),
+    [expanded, toggleExpanded],
+  )
+
+  const onItemKeyDown = useTreeKeyboard({
+    activate,
+    expanded,
+    locale,
+    multiple: selection === 'multiple',
+    root,
+    select,
+    selectAll,
+    selectRange,
+    toggleExpanded,
+  })
+
+  useEffect(() => {
+    const items = visibleItems(root.current)
+    const values = items.map((item) => item.dataset.loicaTreeValue)
+    if (activeValue !== undefined && values.includes(activeValue)) return
+    const fallback = items.find((item) => item.getAttribute('aria-selected') === 'true') ?? items[0]
+    setActiveValue(fallback?.dataset.loicaTreeValue)
+  }, [activeValue, children, expanded, selected])
+
+  const context = useMemo(
+    () => ({
       activate,
+      activeValue,
       checkState,
       expanded,
+      isStyled,
+      onItemKeyDown,
       select,
-      selectAll,
       selected,
       selectRange,
-      toggleExpanded,
-    } = useTreeState({
-      cascade,
-      children,
-      defaultExpanded,
-      defaultValue,
-      expanded: expandedProp,
-      onExpandedChange,
-      onValueChange,
-      root,
       selection,
-      value,
-    })
-    const toggleItem = useCallback(
-      (item: string): void => toggleExpanded(item, !expanded.includes(item)),
-      [expanded, toggleExpanded],
-    )
-
-    const onItemKeyDown = useTreeKeyboard({
+      setActive: setActiveValue,
+      size,
+      toggleExpanded: toggleItem,
+    }),
+    [
       activate,
+      activeValue,
+      checkState,
       expanded,
-      locale,
-      multiple: selection === 'multiple',
-      root,
+      isStyled,
+      onItemKeyDown,
       select,
-      selectAll,
+      selected,
       selectRange,
-      toggleExpanded,
-    })
+      selection,
+      size,
+      toggleItem,
+    ],
+  )
 
-    useEffect(() => {
-      const items = visibleItems(root.current)
-      const values = items.map((item) => item.dataset.loicaTreeValue)
-      if (activeValue !== undefined && values.includes(activeValue)) return
-      const fallback =
-        items.find((item) => item.getAttribute('aria-selected') === 'true') ?? items[0]
-      setActiveValue(fallback?.dataset.loicaTreeValue)
-    }, [activeValue, children, expanded, selected])
-
-    const context = useMemo(
-      () => ({
-        activate,
-        activeValue,
-        checkState,
-        expanded,
-        isStyled,
-        onItemKeyDown,
-        select,
-        selected,
-        selectRange,
-        selection,
-        setActive: setActiveValue,
-        size,
-        toggleExpanded: toggleItem,
-      }),
-      [
-        activate,
-        activeValue,
-        checkState,
-        expanded,
-        isStyled,
-        onItemKeyDown,
-        select,
-        selected,
-        selectRange,
-        selection,
-        size,
-        toggleItem,
-      ],
-    )
-
-    return (
-      <TreeContext.Provider value={context}>
-        <div
-          aria-multiselectable={selection === 'multiple' ? true : undefined}
-          className={joinClasses(
-            isStyled && styles.tree,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            className,
-          )}
-          data-loica-tree=""
-          ref={mergeRefs(ref, root)}
-          role="tree"
-          style={treeColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {children}
-        </div>
-      </TreeContext.Provider>
-    )
-  },
-)
-
-Tree.displayName = 'Tree'
+  return (
+    <TreeContext.Provider value={context}>
+      <div
+        aria-multiselectable={selection === 'multiple' ? true : undefined}
+        className={joinClasses(
+          isStyled && styles.tree,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-loica-tree=""
+        ref={mergeRefs(ref, root)}
+        role="tree"
+        style={treeColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {children}
+      </div>
+    </TreeContext.Provider>
+  )
+}

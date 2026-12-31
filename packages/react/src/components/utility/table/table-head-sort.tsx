@@ -1,5 +1,4 @@
-import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, RefAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type TableHeadSortRootAttributes = Pick<
@@ -7,14 +6,19 @@ type TableHeadSortRootAttributes = Pick<
   'aria-label' | 'children' | 'id' | 'onClick' | 'title'
 >
 
-export type TableHeadSortProps = Omit<ComponentProps, 'index'> & TableHeadSortRootAttributes
+export type TableHeadSortProps = Omit<ComponentProps, 'index'> &
+  TableHeadSortRootAttributes &
+  RefAttributes<HTMLButtonElement>
 
 /** The button of a sortable head. */
-export const TableHeadSort = forwardRef<HTMLButtonElement, TableHeadSortProps>(
-  (
-    { children, className, style, ...rest }: TableHeadSortProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => (
+export function TableHeadSort({
+  children,
+  className,
+  ref,
+  style,
+  ...rest
+}: TableHeadSortProps): ReactNode {
+  return (
     <button
       className={className}
       data-loica-table-sort=""
@@ -25,7 +29,5 @@ export const TableHeadSort = forwardRef<HTMLButtonElement, TableHeadSortProps>(
     >
       {children}
     </button>
-  ),
-)
-
-TableHeadSort.displayName = 'TableHeadSort'
+  )
+}

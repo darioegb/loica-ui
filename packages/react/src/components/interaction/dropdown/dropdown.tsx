@@ -200,5 +200,3 @@ export function Dropdown({
     </DropdownContext.Provider>
   )
 }
-
-Dropdown.displayName = 'Dropdown'

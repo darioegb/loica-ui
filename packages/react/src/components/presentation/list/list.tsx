@@ -1,5 +1,4 @@
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -53,7 +52,10 @@ type ListRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'role' | 'title'
 >
 
-export type ListProps = Omit<ComponentProps, 'index'> & ListRootAttributes & ListOwnProps
+export type ListProps = Omit<ComponentProps, 'index'> &
+  ListRootAttributes &
+  ListOwnProps &
+  RefAttributes<HTMLUListElement>
 
 const listColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -64,48 +66,42 @@ const listColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProp
     ...style,
   }) as CSSProperties
 
-export const List = forwardRef<HTMLUListElement, ListProps>(
-  (
-    {
-      as,
-      children,
-      className,
-      colorScheme = 'primary',
-      divided,
-      marker = 'none',
-      role,
-      size = 'md',
-      style,
-      variant = 'plain',
-      ...rest
-    }: ListProps,
-    ref: ForwardedRef<HTMLUListElement>,
-  ) => {
-    const Element = as ?? (marker === 'number' ? 'ol' : 'ul')
-    const isStyled = variant !== 'unstyled'
-    const hasDividers = divided ?? variant === 'bordered'
-    const classes = joinClasses(
-      isStyled && styles.list,
-      isStyled && styles[variant],
-      isStyled && styles[size],
-      isStyled && styles[marker],
-      isStyled && hasDividers && styles.divided,
-      className,
-    )
+export function List({
+  as,
+  children,
+  className,
+  colorScheme = 'primary',
+  divided,
+  marker = 'none',
+  ref,
+  role,
+  size = 'md',
+  style,
+  variant = 'plain',
+  ...rest
+}: ListProps): ReactNode {
+  const Element = as ?? (marker === 'number' ? 'ol' : 'ul')
+  const isStyled = variant !== 'unstyled'
+  const hasDividers = divided ?? variant === 'bordered'
+  const classes = joinClasses(
+    isStyled && styles.list,
+    isStyled && styles[variant],
+    isStyled && styles[size],
+    isStyled && styles[marker],
+    isStyled && hasDividers && styles.divided,
+    className,
+  )
 
-    return (
-      <Element
-        className={classes}
-        data-loica-list=""
-        ref={ref as ForwardedRef<HTMLOListElement>}
-        role={role ?? (marker === 'none' ? 'list' : undefined)}
-        style={listColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {children}
-      </Element>
-    )
-  },
-)
-
-List.displayName = 'List'
+  return (
+    <Element
+      className={classes}
+      data-loica-list=""
+      ref={ref as Ref<HTMLOListElement>}
+      role={role ?? (marker === 'none' ? 'list' : undefined)}
+      style={listColorVars(colorScheme, style)}
+      {...rest}
+    >
+      {children}
+    </Element>
+  )
+}

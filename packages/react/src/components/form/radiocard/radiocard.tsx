@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useId } from 'react'
+import type { ComponentPropsWithoutRef, CSSProperties, ReactNode, RefAttributes } from 'react'
+import { useId } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme } from '../../../theme'
 import { schemeVar } from '../../../theme'
@@ -26,7 +26,9 @@ export interface RadioCardOwnProps {
   value: string
 }
 
-export type RadioCardProps = Omit<ComponentPropsWithoutRef<'label'>, 'htmlFor'> & RadioCardOwnProps
+export type RadioCardProps = Omit<ComponentPropsWithoutRef<'label'>, 'htmlFor'> &
+  RadioCardOwnProps &
+  RefAttributes<HTMLInputElement>
 
 const radioCardColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProperties =>
   ({
@@ -42,72 +44,68 @@ const radioCardColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CS
  *
  * @since 1.12
  */
-export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(
-  (
-    {
-      'aria-describedby': describedBy,
-      children,
-      className,
-      description,
-      disabled = false,
-      label,
-      style,
-      value,
-      ...rest
-    }: RadioCardProps,
-    ref: ForwardedRef<HTMLInputElement>,
-  ) => {
-    const group = useRadioGroupContext()
-    if (!group) throw new Error('RadioCard must be used within a <RadioGroup>')
+export function RadioCard({
+  'aria-describedby': describedBy,
+  children,
+  className,
+  description,
+  disabled = false,
+  label,
+  ref,
+  style,
+  value,
+  ...rest
+}: RadioCardProps): ReactNode {
+  const group = useRadioGroupContext()
+  if (!group) throw new Error('RadioCard must be used within a <RadioGroup>')
 
-    const id = useId()
-    const labelId = `${id}-label`
-    const descriptionId = description ? `${id}-description` : undefined
-    const endId = children ? `${id}-end` : undefined
-    const { colorScheme = 'primary', invalid, readOnly, size = 'md', variant = 'solid' } = group
-    const isStyled = variant !== 'unstyled'
+  const id = useId()
+  const labelId = `${id}-label`
+  const descriptionId = description ? `${id}-description` : undefined
+  const endId = children ? `${id}-end` : undefined
+  const { colorScheme = 'primary', invalid, readOnly, size = 'md', variant = 'solid' } = group
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <label
-        {...rest}
-        className={joinClasses(
-          isStyled && styles.radiocard,
-          isStyled && styles[size],
-          isStyled && styles[variant],
-          className,
-        )}
-        data-checked={group.value === value ? '' : undefined}
-        data-disabled={disabled || group.disabled ? '' : undefined}
-        data-invalid={invalid ? '' : undefined}
-        data-loica-radiocard=""
-        data-readonly={readOnly ? '' : undefined}
-        style={radioCardColorVars(invalid ? 'error' : colorScheme, style)}
-      >
-        <Radio
-          aria-describedby={[descriptionId, endId, describedBy].filter(Boolean).join(' ') || undefined}
-          aria-labelledby={labelId}
-          disabled={disabled}
-          ref={ref}
-          value={value}
-        />
-        <span data-loica-radiocard-text="">
-          <span data-loica-radiocard-label="" id={labelId}>
-            {label}
-          </span>
-          {description ? (
-            <span data-loica-radiocard-description="" id={descriptionId}>
-              {description}
-            </span>
-          ) : null}
+  return (
+    <label
+      {...rest}
+      className={joinClasses(
+        isStyled && styles.radiocard,
+        isStyled && styles[size],
+        isStyled && styles[variant],
+        className,
+      )}
+      data-checked={group.value === value ? '' : undefined}
+      data-disabled={disabled || group.disabled ? '' : undefined}
+      data-invalid={invalid ? '' : undefined}
+      data-loica-radiocard=""
+      data-readonly={readOnly ? '' : undefined}
+      style={radioCardColorVars(invalid ? 'error' : colorScheme, style)}
+    >
+      <Radio
+        aria-describedby={
+          [descriptionId, endId, describedBy].filter(Boolean).join(' ') || undefined
+        }
+        aria-labelledby={labelId}
+        disabled={disabled}
+        ref={ref}
+        value={value}
+      />
+      <span data-loica-radiocard-text="">
+        <span data-loica-radiocard-label="" id={labelId}>
+          {label}
         </span>
-        {children ? (
-          <span data-loica-radiocard-end="" id={endId}>
-            {children}
+        {description ? (
+          <span data-loica-radiocard-description="" id={descriptionId}>
+            {description}
           </span>
         ) : null}
-      </label>
-    )
-  },
-)
-
-RadioCard.displayName = 'RadioCard'
+      </span>
+      {children ? (
+        <span data-loica-radiocard-end="" id={endId}>
+          {children}
+        </span>
+      ) : null}
+    </label>
+  )
+}

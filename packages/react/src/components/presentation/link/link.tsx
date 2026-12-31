@@ -1,7 +1,6 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { useAnchorElement } from '../../../link/use-anchor-element'
 import { useLabels } from '../../../locale/locale-provider'
 import { joinClasses } from '../../../overlay/class-names'
@@ -68,7 +67,7 @@ export interface LinkOwnProps {
   variant?: LinkVariant
 }
 
-export type LinkProps = ComponentPropsWithoutRef<'a'> & LinkOwnProps
+export type LinkProps = ComponentPropsWithRef<'a'> & LinkOwnProps
 
 const DEFAULT_LABELS: LinkLabels = { external: 'opens in a new tab' }
 
@@ -86,58 +85,52 @@ const linkColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSProp
  *
  * @since 1.1
  */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  (
-    {
-      children,
-      className,
-      colorScheme = 'primary',
-      disabled = false,
-      external = false,
-      href,
-      label,
-      onClick,
-      rel,
-      size,
-      style,
-      target,
-      variant = 'underline',
-      ...rest
-    }: LinkProps,
-    ref: ForwardedRef<HTMLAnchorElement>,
-  ) => {
-    const text = useLabels('link', DEFAULT_LABELS)
-    const opensIn = target ?? (external ? '_blank' : undefined)
-    const Anchor = useAnchorElement({ disabled, href, target: opensIn })
-    const isStyled = variant !== 'unstyled'
+export function Link({
+  children,
+  className,
+  colorScheme = 'primary',
+  disabled = false,
+  external = false,
+  href,
+  label,
+  onClick,
+  ref,
+  rel,
+  size,
+  style,
+  target,
+  variant = 'underline',
+  ...rest
+}: LinkProps): ReactNode {
+  const text = useLabels('link', DEFAULT_LABELS)
+  const opensIn = target ?? (external ? '_blank' : undefined)
+  const Anchor = useAnchorElement({ disabled, href, target: opensIn })
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <Anchor
-        {...rest}
-        aria-disabled={disabled || undefined}
-        className={joinClasses(
-          isStyled && styles.link,
-          isStyled && size && styles[size],
-          isStyled && styles[variant],
-          className,
-        )}
-        data-disabled={disabled ? '' : undefined}
-        data-external={external ? '' : undefined}
-        data-loica-link=""
-        href={disabled ? undefined : href}
-        onClick={disabled ? ignoreClick : onClick}
-        ref={ref}
-        rel={external ? joinClasses('noopener noreferrer', rel) : rel}
-        role={disabled ? 'link' : undefined}
-        style={linkColorVars(colorScheme, style)}
-        tabIndex={disabled ? -1 : undefined}
-        target={opensIn}
-      >
-        {children ?? label}
-        {external ? <span style={visuallyHidden}> ({text.external})</span> : null}
-      </Anchor>
-    )
-  },
-)
-
-Link.displayName = 'Link'
+  return (
+    <Anchor
+      {...rest}
+      aria-disabled={disabled || undefined}
+      className={joinClasses(
+        isStyled && styles.link,
+        isStyled && size && styles[size],
+        isStyled && styles[variant],
+        className,
+      )}
+      data-disabled={disabled ? '' : undefined}
+      data-external={external ? '' : undefined}
+      data-loica-link=""
+      href={disabled ? undefined : href}
+      onClick={disabled ? ignoreClick : onClick}
+      ref={ref}
+      rel={external ? joinClasses('noopener noreferrer', rel) : rel}
+      role={disabled ? 'link' : undefined}
+      style={linkColorVars(colorScheme, style)}
+      tabIndex={disabled ? -1 : undefined}
+      target={opensIn}
+    >
+      {children ?? label}
+      {external ? <span style={visuallyHidden}> ({text.external})</span> : null}
+    </Anchor>
+  )
+}

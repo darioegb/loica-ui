@@ -5,7 +5,6 @@ import { NumberInput, numberFormat } from '..'
 const spin = (): HTMLElement => screen.getByRole('spinbutton')
 
 const dollars = (value: number): string => `$${value.toFixed(2)}`
-const euros = (value: number): string => `EUR ${value.toFixed(2)}`
 
 const readWith =
   (prefix: string) =>
@@ -38,44 +37,7 @@ describe('NumberInput formatValue and parseValue', () => {
     expect(spin()).toHaveValue('$12.00')
   })
 
-  it('wins over format and parse when both are given', async () => {
-    const onValueChange = vi.fn()
-    render(
-      <NumberInput
-        aria-label="Price"
-        defaultValue={5}
-        format={euros}
-        formatValue={dollars}
-        onValueChange={onValueChange}
-        parse={readWith('EUR ')}
-        parseValue={readWith('$')}
-      />,
-    )
-    expect(spin()).toHaveValue('$5.00')
-    await userEvent.clear(spin())
-    await userEvent.type(spin(), '$7')
-    expect(onValueChange).toHaveBeenLastCalledWith(7)
-  })
-
-  it('keeps working with the old names', async () => {
-    const onValueChange = vi.fn()
-    render(
-      <NumberInput
-        aria-label="Price"
-        defaultValue={5}
-        format={euros}
-        onValueChange={onValueChange}
-        parse={readWith('EUR ')}
-      />,
-    )
-    expect(spin()).toHaveValue('EUR 5.00')
-    expect(spin()).toHaveAttribute('aria-valuetext', 'EUR 5.00')
-    await userEvent.clear(spin())
-    await userEvent.type(spin(), 'EUR 9')
-    expect(onValueChange).toHaveBeenLastCalledWith(9)
-  })
-
-  it('has no value text without either name', () => {
+  it('has no value text without formatValue', () => {
     render(<NumberInput aria-label="Price" defaultValue={5} />)
     expect(spin()).not.toHaveAttribute('aria-valuetext')
   })
@@ -100,16 +62,15 @@ describe('NumberInput formatValue and parseValue', () => {
   })
 })
 
-describe('numberFormat names', () => {
-  it('gives the new names and the old ones, which are the same functions', () => {
+describe('numberFormat', () => {
+  it('gives a formatValue and a parseValue', () => {
     const result = numberFormat('de', { useGrouping: true })
-    expect(result.formatValue).toBe(result.format)
-    expect(result.parseValue).toBe(result.parse)
+    expect(Object.keys(result).sort()).toEqual(['formatValue', 'parseValue'])
     expect(result.formatValue(1234.5)).toBe('1.234,5')
     expect(result.parseValue('1.234,5')).toBe(1234.5)
   })
 
-  it('is spread on a NumberInput with both names', async () => {
+  it('is spread on a NumberInput', async () => {
     render(
       <NumberInput
         {...numberFormat('de', { useGrouping: true })}

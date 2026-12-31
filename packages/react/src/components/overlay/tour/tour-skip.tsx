@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode } from 'react'
 import type { ButtonProps } from '../../interaction/button'
 import { TourButton } from './tour-button'
 import { useTourContext } from './tour-context'
@@ -13,22 +12,17 @@ export type TourSkipProps = ButtonProps
  * renders nothing on the last step, which has `done`.
  * @since 1.4
  */
-export const TourSkip = forwardRef<HTMLButtonElement, TourSkipProps>(
-  (props: TourSkipProps, ref: ForwardedRef<HTMLButtonElement>): ReactNode => {
-    const { isLast, labels, onClose } = useTourContext('TourSkip')
-    if (isLast) return null
+export function TourSkip(props: TourSkipProps): ReactNode {
+  const { isLast, labels, onClose } = useTourContext('TourSkip')
+  if (isLast) return null
 
-    return (
-      <TourButton
-        data-loica-tour-skip=""
-        {...props}
-        action={() => onClose('skip')}
-        defaultVariant="ghost"
-        label={labels.skip}
-        ref={ref}
-      />
-    )
-  },
-)
-
-TourSkip.displayName = 'TourSkip'
+  return (
+    <TourButton
+      data-loica-tour-skip=""
+      {...props}
+      action={() => onClose('skip')}
+      defaultVariant="ghost"
+      label={labels.skip}
+    />
+  )
+}

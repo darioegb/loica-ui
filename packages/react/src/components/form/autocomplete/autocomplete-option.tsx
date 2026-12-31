@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode, RefAttributes } from 'react'
 import { SelectOption, type SelectOptionProps } from '../select/select-option'
 import { useAutocompleteContext } from './autocomplete-context'
 
@@ -33,7 +32,8 @@ export interface AutocompleteOptionOwnProps {
 }
 
 export type AutocompleteOptionProps = Omit<SelectOptionProps, keyof AutocompleteOptionOwnProps> &
-  AutocompleteOptionOwnProps
+  AutocompleteOptionOwnProps &
+  RefAttributes<HTMLDivElement>
 
 /**
  * An option of the list: choosing it puts its text in the field. Its `children` are its text. It
@@ -41,20 +41,19 @@ export type AutocompleteOptionProps = Omit<SelectOptionProps, keyof Autocomplete
  * while the arrows are on it, plus `aria-selected` when its text is the one in the field.
  * @since 1.5
  */
-export const AutocompleteOption = forwardRef<HTMLDivElement, AutocompleteOptionProps>(
-  (
-    { children, label, value, ...rest }: AutocompleteOptionProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    useAutocompleteContext('AutocompleteOption')
-    const text = typeof children === 'string' ? children : undefined
+export function AutocompleteOption({
+  children,
+  label,
+  ref,
+  value,
+  ...rest
+}: AutocompleteOptionProps): ReactNode {
+  useAutocompleteContext('AutocompleteOption')
+  const text = typeof children === 'string' ? children : undefined
 
-    return (
-      <SelectOption {...rest} label={label} ref={ref} value={value ?? label ?? text ?? ''}>
-        {children}
-      </SelectOption>
-    )
-  },
-)
-
-AutocompleteOption.displayName = 'AutocompleteOption'
+  return (
+    <SelectOption {...rest} label={label} ref={ref} value={value ?? label ?? text ?? ''}>
+      {children}
+    </SelectOption>
+  )
+}

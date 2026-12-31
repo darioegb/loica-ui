@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ForwardedRef, KeyboardEvent, ReactNode } from 'react'
-import { forwardRef, useId } from 'react'
+import type { ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react'
+import { useId } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { Kbd } from '../../presentation/kbd'
 import { nodeText } from './commandpalette-filter'
@@ -51,10 +51,7 @@ export interface CommandPaletteItemOwnProps {
   value?: string
 }
 
-export type CommandPaletteItemProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'onSelect' | 'role'
-> &
+export type CommandPaletteItemProps = Omit<ComponentPropsWithRef<'div'>, 'onSelect' | 'role'> &
   CommandPaletteItemOwnProps
 
 const keysOf = (shortcut: string | string[]): string[] =>
@@ -66,83 +63,77 @@ const keysOf = (shortcut: string | string[]): string[] =>
  *
  * @since 1.3
  */
-export const CommandPaletteItem = forwardRef<HTMLDivElement, CommandPaletteItemProps>(
-  (
-    {
-      children,
-      className,
-      disabled = false,
-      icon,
-      keywords = [],
-      onClick,
-      onKeyDown,
-      onMouseDown,
-      onPointerMove,
-      onSelect,
-      shortcut,
-      value,
-      ...rest
-    }: CommandPaletteItemProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const { activeId, isStyled, matches, select, setActiveId } =
-      useCommandPaletteContext('CommandPaletteItem')
-    const id = useId()
-    const visible = matches(value ?? nodeText(children), keywords)
-    const keys = shortcut ? keysOf(shortcut) : []
+export function CommandPaletteItem({
+  children,
+  className,
+  disabled = false,
+  icon,
+  keywords = [],
+  onClick,
+  onKeyDown,
+  onMouseDown,
+  onPointerMove,
+  onSelect,
+  ref,
+  shortcut,
+  value,
+  ...rest
+}: CommandPaletteItemProps): ReactNode {
+  const { activeId, isStyled, matches, select, setActiveId } =
+    useCommandPaletteContext('CommandPaletteItem')
+  const id = useId()
+  const visible = matches(value ?? nodeText(children), keywords)
+  const keys = shortcut ? keysOf(shortcut) : []
 
-    return (
-      <div
-        aria-disabled={disabled || undefined}
-        aria-selected={activeId === id}
-        className={joinClasses(isStyled && styles.item, className)}
-        data-active={activeId === id ? '' : undefined}
-        data-disabled={disabled ? '' : undefined}
-        data-loica-commandpalette-item=""
-        hidden={!visible}
-        id={id}
-        onClick={(event) => {
-          onClick?.(event)
-          if (!disabled && !event.defaultPrevented) select(onSelect)
-        }}
-        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-          onKeyDown?.(event)
-          if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-            event.preventDefault()
-            event.currentTarget.click()
-          }
-        }}
-        onMouseDown={(event) => {
-          onMouseDown?.(event)
+  return (
+    <div
+      aria-disabled={disabled || undefined}
+      aria-selected={activeId === id}
+      className={joinClasses(isStyled && styles.item, className)}
+      data-active={activeId === id ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
+      data-loica-commandpalette-item=""
+      hidden={!visible}
+      id={id}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!disabled && !event.defaultPrevented) select(onSelect)
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event)
+        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
           event.preventDefault()
-        }}
-        onPointerMove={(event) => {
-          onPointerMove?.(event)
-          if (!disabled && activeId !== id) setActiveId(id)
-        }}
-        ref={ref}
-        role="option"
-        tabIndex={-1}
-        {...rest}
-      >
-        {icon ? (
-          <span aria-hidden="true" data-loica-commandpalette-icon="">
-            {icon}
-          </span>
-        ) : null}
-        <span data-loica-commandpalette-label="">{children}</span>
-        {keys.length > 0 ? (
-          <span data-loica-commandpalette-shortcut="">
-            {keys.map((key) => (
-              <Kbd key={key} size="sm">
-                {key}
-              </Kbd>
-            ))}
-          </span>
-        ) : null}
-      </div>
-    )
-  },
-)
-
-CommandPaletteItem.displayName = 'CommandPaletteItem'
+          event.currentTarget.click()
+        }
+      }}
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        event.preventDefault()
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event)
+        if (!disabled && activeId !== id) setActiveId(id)
+      }}
+      ref={ref}
+      role="option"
+      tabIndex={-1}
+      {...rest}
+    >
+      {icon ? (
+        <span aria-hidden="true" data-loica-commandpalette-icon="">
+          {icon}
+        </span>
+      ) : null}
+      <span data-loica-commandpalette-label="">{children}</span>
+      {keys.length > 0 ? (
+        <span data-loica-commandpalette-shortcut="">
+          {keys.map((key) => (
+            <Kbd key={key} size="sm">
+              {key}
+            </Kbd>
+          ))}
+        </span>
+      ) : null}
+    </div>
+  )
+}

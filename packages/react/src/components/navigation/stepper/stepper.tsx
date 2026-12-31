@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { Children, forwardRef, useMemo } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { Children, useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { useLabels } from '../../../locale/locale-provider'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
@@ -57,7 +57,10 @@ type StepperRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'title'
 >
 
-export type StepperProps = Omit<ComponentProps, 'index'> & StepperRootAttributes & StepperOwnProps
+export type StepperProps = Omit<ComponentProps, 'index'> &
+  StepperRootAttributes &
+  StepperOwnProps &
+  RefAttributes<HTMLOListElement>
 
 const DEFAULT_LABELS: StepperLabels = {
   completed: 'Completed',
@@ -74,50 +77,44 @@ const stepperColorVars = (colorScheme: ColorScheme, style?: CSSProperties): CSSP
     ...style,
   }) as CSSProperties
 
-export const Stepper = forwardRef<HTMLOListElement, StepperProps>(
-  (
-    {
-      activeStep = 0,
-      children,
-      className,
-      colorScheme = 'primary',
-      orientation = 'horizontal',
-      size = 'md',
-      style,
-      variant = 'solid',
-      ...rest
-    }: StepperProps,
-    ref: ForwardedRef<HTMLOListElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    const mergedLabels = useLabels('stepper', DEFAULT_LABELS)
-    const context = useMemo(
-      () => ({ activeStep, isStyled, labels: mergedLabels }),
-      [activeStep, isStyled, mergedLabels],
-    )
+export function Stepper({
+  activeStep = 0,
+  children,
+  className,
+  colorScheme = 'primary',
+  orientation = 'horizontal',
+  ref,
+  size = 'md',
+  style,
+  variant = 'solid',
+  ...rest
+}: StepperProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  const mergedLabels = useLabels('stepper', DEFAULT_LABELS)
+  const context = useMemo(
+    () => ({ activeStep, isStyled, labels: mergedLabels }),
+    [activeStep, isStyled, mergedLabels],
+  )
 
-    return (
-      <StepperContext.Provider value={context}>
-        <ol
-          className={joinClasses(
-            isStyled && styles.stepper,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            className,
-          )}
-          data-orientation={orientation}
-          data-loica-stepper=""
-          ref={ref}
-          style={stepperColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {Children.map(children, (child, index) => (
-            <StepIndexContext.Provider value={index}>{child}</StepIndexContext.Provider>
-          ))}
-        </ol>
-      </StepperContext.Provider>
-    )
-  },
-)
-
-Stepper.displayName = 'Stepper'
+  return (
+    <StepperContext.Provider value={context}>
+      <ol
+        className={joinClasses(
+          isStyled && styles.stepper,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-orientation={orientation}
+        data-loica-stepper=""
+        ref={ref}
+        style={stepperColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {Children.map(children, (child, index) => (
+          <StepIndexContext.Provider value={index}>{child}</StepIndexContext.Provider>
+        ))}
+      </ol>
+    </StepperContext.Provider>
+  )
+}

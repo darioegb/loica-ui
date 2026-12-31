@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ElementType, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Breakpoints, Spaces } from '../../../theme'
 import styles from './stack.module.css'
@@ -87,7 +86,7 @@ export interface StackOwnProps {
   wrap?: boolean
 }
 
-export type StackProps = ComponentPropsWithoutRef<'div'> & StackOwnProps
+export type StackProps = ComponentPropsWithRef<'div'> & StackOwnProps
 
 const isList = (element: StackElement): boolean => element === 'ul' || element === 'ol'
 
@@ -97,39 +96,33 @@ const isList = (element: StackElement): boolean => element === 'ul' || element =
  *
  * @since 1.2
  */
-export const Stack = forwardRef<HTMLDivElement, StackProps>(
-  (
-    {
-      align,
-      as = 'div',
-      className,
-      direction = 'column',
-      gap = 4,
-      justify,
-      stackBelow,
-      variant = 'default',
-      wrap = false,
-      ...rest
-    }: StackProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const Element = as as ElementType
-    return (
-      <Element
-        className={joinClasses(variant !== 'unstyled' && styles.stack, className)}
-        data-align={align}
-        data-direction={direction}
-        data-gap={gap}
-        data-justify={justify}
-        data-loica-stack=""
-        data-stack-below={stackBelow}
-        data-wrap={wrap ? '' : undefined}
-        ref={ref}
-        role={isList(as) ? 'list' : undefined}
-        {...rest}
-      />
-    )
-  },
-)
-
-Stack.displayName = 'Stack'
+export function Stack({
+  align,
+  as = 'div',
+  className,
+  direction = 'column',
+  gap = 4,
+  justify,
+  ref,
+  stackBelow,
+  variant = 'default',
+  wrap = false,
+  ...rest
+}: StackProps): ReactNode {
+  const Element = as as ElementType
+  return (
+    <Element
+      className={joinClasses(variant !== 'unstyled' && styles.stack, className)}
+      data-align={align}
+      data-direction={direction}
+      data-gap={gap}
+      data-justify={justify}
+      data-loica-stack=""
+      data-stack-below={stackBelow}
+      data-wrap={wrap ? '' : undefined}
+      ref={ref}
+      role={isList(as) ? 'list' : undefined}
+      {...rest}
+    />
+  )
+}

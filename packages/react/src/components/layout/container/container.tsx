@@ -1,18 +1,10 @@
-import type { ComponentPropsWithoutRef, ElementType, ForwardedRef } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { Containers, Spaces } from '../../../theme'
 import styles from './container.module.css'
 
 export type ContainerElement =
-  | 'article'
-  | 'aside'
-  | 'div'
-  | 'footer'
-  | 'header'
-  | 'main'
-  | 'nav'
-  | 'section'
+  'article' | 'aside' | 'div' | 'footer' | 'header' | 'main' | 'nav' | 'section'
 
 export type ContainerSize = keyof Containers | 'full'
 
@@ -52,30 +44,31 @@ export interface ContainerOwnProps {
   variant?: ContainerVariant
 }
 
-export type ContainerProps = ComponentPropsWithoutRef<'div'> & ContainerOwnProps
+export type ContainerProps = ComponentPropsWithRef<'div'> & ContainerOwnProps
 
 /**
  * Keeps its content to a readable width and centers it on the page, with a gutter on each side.
  *
  * @since 1.2
  */
-export const Container = forwardRef<HTMLDivElement, ContainerProps>(
-  (
-    { as = 'div', className, gutter = 4, size = '3xl', variant = 'default', ...rest }: ContainerProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const Element = as as ElementType
-    return (
-      <Element
-        className={joinClasses(variant !== 'unstyled' && styles.container, className)}
-        data-gutter={gutter}
-        data-loica-container=""
-        data-size={size}
-        ref={ref}
-        {...rest}
-      />
-    )
-  },
-)
-
-Container.displayName = 'Container'
+export function Container({
+  as = 'div',
+  className,
+  gutter = 4,
+  ref,
+  size = '3xl',
+  variant = 'default',
+  ...rest
+}: ContainerProps): ReactNode {
+  const Element = as as ElementType
+  return (
+    <Element
+      className={joinClasses(variant !== 'unstyled' && styles.container, className)}
+      data-gutter={gutter}
+      data-loica-container=""
+      data-size={size}
+      ref={ref}
+      {...rest}
+    />
+  )
+}

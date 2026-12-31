@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { Children, forwardRef, isValidElement, useContext, useId, useMemo } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { Children, isValidElement, useContext, useId, useMemo } from 'react'
 import { hasPart } from '../../../overlay/has-part'
 import type { ComponentProps } from '../../../theme'
 import { TreeItemContext, TreeLevelContext, useTreeContext } from './tree-context'
@@ -28,7 +28,8 @@ type TreeItemRootAttributes = Pick<
 
 export type TreeItemProps = Omit<ComponentProps, 'index'> &
   TreeItemRootAttributes &
-  TreeItemOwnProps
+  TreeItemOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const isGroup = (child: ReactNode): boolean => isValidElement(child) && child.type === TreeItemGroup
 
@@ -38,71 +39,65 @@ const isGroup = (child: ReactNode): boolean => isValidElement(child) && child.ty
  * `TreeItemRow` with the label inside and the group after it. `aria-label` names the row. It has
  * `data-selected`, `data-expanded`, `data-disabled` and `data-checked`, and sets `--tree-level`.
  */
-export const TreeItem = forwardRef<HTMLDivElement, TreeItemProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      children,
-      className,
-      disabled = false,
-      style,
+export function TreeItem({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  disabled = false,
+  ref,
+  style,
+  value,
+  ...rest
+}: TreeItemProps): ReactNode {
+  const tree = useTreeContext('TreeItem')
+  const level = useContext(TreeLevelContext) + 1
+  const groupId = useId()
+  const labelId = useId()
+  const nodes = Children.toArray(children)
+  const group = nodes.find(isGroup)
+  const hasChildren = group !== undefined
+  const expanded = hasChildren && tree.expanded.includes(value)
+  const selected = tree.selected.includes(value)
+  const checked = tree.checkState(value)
+
+  const context = useMemo(
+    () => ({
+      ariaLabel,
+      checked,
+      disabled,
+      expanded,
+      groupId,
+      hasChildren,
+      labelId,
+      level,
+      selected,
       value,
-      ...rest
-    }: TreeItemProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const tree = useTreeContext('TreeItem')
-    const level = useContext(TreeLevelContext) + 1
-    const groupId = useId()
-    const labelId = useId()
-    const nodes = Children.toArray(children)
-    const group = nodes.find(isGroup)
-    const hasChildren = group !== undefined
-    const expanded = hasChildren && tree.expanded.includes(value)
-    const selected = tree.selected.includes(value)
-    const checked = tree.checkState(value)
+    }),
+    [ariaLabel, checked, disabled, expanded, groupId, hasChildren, labelId, level, selected, value],
+  )
 
-    const context = useMemo(
-      () => ({
-        ariaLabel,
-        checked,
-        disabled,
-        expanded,
-        groupId,
-        hasChildren,
-        labelId,
-        level,
-        selected,
-        value,
-      }),
-      [ariaLabel, checked, disabled, expanded, groupId, hasChildren, labelId, level, selected, value],
-    )
-
-    return (
-      <TreeItemContext.Provider value={context}>
-        <div
-          {...rest}
-          className={className}
-          data-checked={checked === undefined ? undefined : String(checked)}
-          data-disabled={disabled ? '' : undefined}
-          data-expanded={expanded ? '' : undefined}
-          data-loica-tree-item=""
-          data-selected={selected ? '' : undefined}
-          ref={ref}
-          style={{ '--tree-level': level, ...style } as CSSProperties}
-        >
-          {hasPart(children, [TreeItemRow]) ? (
-            children
-          ) : (
-            <>
-              <TreeItemRow>{nodes.filter((node) => node !== group)}</TreeItemRow>
-              {group}
-            </>
-          )}
-        </div>
-      </TreeItemContext.Provider>
-    )
-  },
-)
-
-TreeItem.displayName = 'TreeItem'
+  return (
+    <TreeItemContext.Provider value={context}>
+      <div
+        {...rest}
+        className={className}
+        data-checked={checked === undefined ? undefined : String(checked)}
+        data-disabled={disabled ? '' : undefined}
+        data-expanded={expanded ? '' : undefined}
+        data-loica-tree-item=""
+        data-selected={selected ? '' : undefined}
+        ref={ref}
+        style={{ '--tree-level': level, ...style } as CSSProperties}
+      >
+        {hasPart(children, [TreeItemRow]) ? (
+          children
+        ) : (
+          <>
+            <TreeItemRow>{nodes.filter((node) => node !== group)}</TreeItemRow>
+            {group}
+          </>
+        )}
+      </div>
+    </TreeItemContext.Provider>
+  )
+}

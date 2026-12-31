@@ -1,5 +1,4 @@
-import type { ElementType, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { ElementType, HTMLAttributes, ReactNode, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import type { FontWeightName } from '../shared/font-weight'
@@ -51,7 +50,10 @@ type HeadingRootAttributes = Pick<
   'aria-label' | 'aria-labelledby' | 'children' | 'hidden' | 'id' | 'lang' | 'title'
 >
 
-export type HeadingProps = Omit<ComponentProps, 'index'> & HeadingRootAttributes & HeadingOwnProps
+export type HeadingProps = Omit<ComponentProps, 'index'> &
+  HeadingRootAttributes &
+  HeadingOwnProps &
+  RefAttributes<HTMLHeadingElement>
 
 const sizeClass = {
   1: styles.size1,
@@ -73,42 +75,36 @@ const weightClass = {
  * A heading with the text styles `heading-1` to `heading-6` of the theme. The `level` is the
  * element of the outline of the page and the `size` is how it looks.
  */
-export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
-  (
-    {
-      className,
-      level = 2,
-      size,
-      truncate = false,
-      variant = 'default',
-      weight,
-      ...rest
-    }: HeadingProps,
-    ref: ForwardedRef<HTMLHeadingElement>,
-  ) => {
-    const Element = `h${level}` as ElementType
-    const resolvedSize = size ?? level
-    const inherits = resolvedSize === 'inherit'
-    const isStyled = variant !== 'unstyled'
-    return (
-      <Element
-        className={joinClasses(
-          isStyled && styles.heading,
-          isStyled && sizeClass[inherits ? level : resolvedSize],
-          isStyled && inherits && styles.sizeInherit,
-          isStyled && weight && weightClass[weight],
-          truncate && styles.truncate,
-          className,
-        )}
-        data-loica-heading=""
-        data-size={resolvedSize}
-        data-truncate={truncate ? '' : undefined}
-        data-weight={weight}
-        ref={ref}
-        {...rest}
-      />
-    )
-  },
-)
-
-Heading.displayName = 'Heading'
+export function Heading({
+  className,
+  level = 2,
+  ref,
+  size,
+  truncate = false,
+  variant = 'default',
+  weight,
+  ...rest
+}: HeadingProps): ReactNode {
+  const Element = `h${level}` as ElementType
+  const resolvedSize = size ?? level
+  const inherits = resolvedSize === 'inherit'
+  const isStyled = variant !== 'unstyled'
+  return (
+    <Element
+      className={joinClasses(
+        isStyled && styles.heading,
+        isStyled && sizeClass[inherits ? level : resolvedSize],
+        isStyled && inherits && styles.sizeInherit,
+        isStyled && weight && weightClass[weight],
+        truncate && styles.truncate,
+        className,
+      )}
+      data-loica-heading=""
+      data-size={resolvedSize}
+      data-truncate={truncate ? '' : undefined}
+      data-weight={weight}
+      ref={ref}
+      {...rest}
+    />
+  )
+}

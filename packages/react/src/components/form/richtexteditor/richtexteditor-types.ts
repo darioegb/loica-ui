@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode, RefAttributes } from 'react'
 import type { ColorScheme, Size } from '../../../theme'
 import type { ButtonProps } from '../../interaction/button'
 
@@ -174,10 +174,11 @@ export interface RichTextEditorOwnProps {
 }
 
 export type RichTextEditorProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
+  ComponentPropsWithRef<'div'>,
   'children' | 'contentEditable' | 'defaultValue' | 'dangerouslySetInnerHTML' | 'onChange' | 'role'
 > &
-  RichTextEditorOwnProps
+  RichTextEditorOwnProps &
+  RefAttributes<HTMLDivElement>
 
 export type RichTextEditorToolName =
   | 'alignCenter'
@@ -217,9 +218,9 @@ export type RichTextEditorToolProps = Omit<
 > &
   RichTextEditorToolOwnProps
 
-export type RichTextEditorToolbarProps = ComponentPropsWithoutRef<'div'>
+export type RichTextEditorToolbarProps = ComponentPropsWithRef<'div'>
 
-export type RichTextEditorGroupProps = ComponentPropsWithoutRef<'span'>
+export type RichTextEditorGroupProps = ComponentPropsWithRef<'span'>
 
 export interface RichTextEditorContentOwnProps {
   /** Text shown while the editor is empty. */
@@ -227,7 +228,7 @@ export interface RichTextEditorContentOwnProps {
 }
 
 export type RichTextEditorContentProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
+  ComponentPropsWithRef<'div'>,
   'children' | 'contentEditable' | 'dangerouslySetInnerHTML' | 'defaultValue' | 'onChange' | 'role'
 > &
   RichTextEditorContentOwnProps

@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties, ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import { useLabels } from '../../../locale/locale-provider'
@@ -52,7 +52,8 @@ type BreadcrumbRootAttributes = Pick<
 
 export type BreadcrumbProps = Omit<ComponentProps, 'index'> &
   BreadcrumbRootAttributes &
-  BreadcrumbOwnProps
+  BreadcrumbOwnProps &
+  RefAttributes<HTMLElement>
 
 const DEFAULT_LABELS: BreadcrumbLabels = { breadcrumb: 'Breadcrumb' }
 
@@ -65,51 +66,45 @@ const breadcrumbColorVars = (colorScheme: ColorScheme, style?: CSSProperties): C
     ...style,
   }) as CSSProperties
 
-export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      'aria-labelledby': ariaLabelledBy,
-      children,
-      className,
-      colorScheme = 'primary',
-      separator = '/',
-      size = 'md',
-      style,
-      variant = 'plain',
-      ...rest
-    }: BreadcrumbProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const text = useLabels('breadcrumb', DEFAULT_LABELS)
-    const isStyled = variant !== 'unstyled'
-    const context = useMemo(() => ({ isStyled, separator }), [isStyled, separator])
+export function Breadcrumb({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  children,
+  className,
+  colorScheme = 'primary',
+  ref,
+  separator = '/',
+  size = 'md',
+  style,
+  variant = 'plain',
+  ...rest
+}: BreadcrumbProps): ReactNode {
+  const text = useLabels('breadcrumb', DEFAULT_LABELS)
+  const isStyled = variant !== 'unstyled'
+  const context = useMemo(() => ({ isStyled, separator }), [isStyled, separator])
 
-    return (
-      <BreadcrumbContext.Provider value={context}>
-        <nav
-          aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : text.breadcrumb)}
-          aria-labelledby={ariaLabelledBy}
-          className={joinClasses(
-            isStyled && styles.breadcrumb,
-            isStyled && styles[variant],
-            isStyled && styles[size],
-            className,
-          )}
-          data-loica-breadcrumb=""
-          ref={ref}
-          style={breadcrumbColorVars(colorScheme, style)}
-          {...rest}
-        >
-          {hasPart(children, [BreadcrumbList]) ? (
-            children
-          ) : (
-            <BreadcrumbList>{children}</BreadcrumbList>
-          )}
-        </nav>
-      </BreadcrumbContext.Provider>
-    )
-  },
-)
-
-Breadcrumb.displayName = 'Breadcrumb'
+  return (
+    <BreadcrumbContext.Provider value={context}>
+      <nav
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : text.breadcrumb)}
+        aria-labelledby={ariaLabelledBy}
+        className={joinClasses(
+          isStyled && styles.breadcrumb,
+          isStyled && styles[variant],
+          isStyled && styles[size],
+          className,
+        )}
+        data-loica-breadcrumb=""
+        ref={ref}
+        style={breadcrumbColorVars(colorScheme, style)}
+        {...rest}
+      >
+        {hasPart(children, [BreadcrumbList]) ? (
+          children
+        ) : (
+          <BreadcrumbList>{children}</BreadcrumbList>
+        )}
+      </nav>
+    </BreadcrumbContext.Provider>
+  )
+}

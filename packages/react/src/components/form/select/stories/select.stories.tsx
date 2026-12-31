@@ -123,8 +123,8 @@ function Example({
  *
  * **Width.** The `Select` renders no element, so its `className` and `style` go to the `SelectTrigger` it draws for
  * **options**; when you write your own `SelectTrigger`, give it the class there. Like the `Input`, a field is never
- * narrower than `--field-min-width`, which is `12rem` (or the width of its parent, when that is smaller) unless you
- * set it, so a `width` below that does nothing: set `--field-min-width: 0` on it, or `min-w-0` with Tailwind, and then
+ * narrower than `--loica-field-min-width`, which is `12rem` (or the width of its parent, when that is smaller) unless you
+ * set it, so a `width` below that does nothing: set `--loica-field-min-width: 0px` on it, or `min-w-0` with Tailwind, and then
  * give it a `width`.
  *
  * Every part takes `className`, `style` and `ref`, carries a `data-loica-select-<part>` attribute, and with `variant="unstyled"` it has no Loica class.

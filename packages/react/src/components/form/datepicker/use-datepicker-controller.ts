@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties, FocusEvent, ForwardedRef, ReactNode } from 'react'
+import type { CSSProperties, FocusEvent, ReactNode, Ref } from 'react'
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef } from 'react'
 import type { ColorScheme, Shape, Size } from '../../../theme'
 import { useLabels, useLocale } from '../../../locale/locale-provider'
@@ -46,7 +46,7 @@ interface DatePickerControllerOptions {
   locale?: string
   displayFormat?: string
   icon?: ReactNode
-  inputRef: ForwardedRef<HTMLInputElement>
+  inputRef: Ref<HTMLInputElement> | undefined
   isPanel: boolean
   isRange: boolean
   maxDate?: Date
@@ -285,11 +285,7 @@ export function useDatePickerController({
   const onSelectDate = useCallback(
     (day: number, isSecondCalendar?: boolean): void => {
       select(
-        new Date(
-          isSecondCalendar ? secondYear : year,
-          isSecondCalendar ? secondMonth : month,
-          day,
-        ),
+        new Date(isSecondCalendar ? secondYear : year, isSecondCalendar ? secondMonth : month, day),
       )
     },
     [month, secondMonth, secondYear, select, year],

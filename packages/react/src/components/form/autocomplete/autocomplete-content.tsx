@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useEffect, useMemo, useState } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Portal } from '../../../overlay'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
@@ -23,7 +23,8 @@ type AutocompleteContentRootAttributes = Pick<
 >
 
 export type AutocompleteContentProps = Omit<ComponentProps, 'index'> &
-  AutocompleteContentRootAttributes
+  AutocompleteContentRootAttributes &
+  RefAttributes<HTMLDivElement>
 
 /**
  * The panel with the suggestions. It is as wide as the field, scrolls when it is long and shows only
@@ -33,62 +34,61 @@ export type AutocompleteContentProps = Omit<ComponentProps, 'index'> &
  * `AutocompleteEmpty` it renders them as written.
  * @since 1.5
  */
-export const AutocompleteContent = forwardRef<HTMLDivElement, AutocompleteContentProps>(
-  (
-    { 'aria-label': ariaLabel, children, className, style }: AutocompleteContentProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const context = useAutocompleteContext('AutocompleteContent')
-    const { anchor, close, flip, isStyled, offset, open, placement, shift } = context
-    const { position, setPanel } = useFloatingPanel({
-      anchor,
-      enabled: open,
-      flip,
-      offset,
-      onDismiss: (reason) => close(reason === 'escape'),
-      ownsFocus: false,
-      placement,
-      shift,
-    })
-    const contentContext = useMemo(
-      () => ({ ariaLabel, searchPlaceholder: undefined, setSearch: () => undefined }),
-      [ariaLabel],
-    )
-    const [width, setWidth] = useState<number | undefined>(undefined)
+export function AutocompleteContent({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  ref,
+  style,
+}: AutocompleteContentProps): ReactNode {
+  const context = useAutocompleteContext('AutocompleteContent')
+  const { anchor, close, flip, isStyled, offset, open, placement, shift } = context
+  const { position, setPanel } = useFloatingPanel({
+    anchor,
+    enabled: open,
+    flip,
+    offset,
+    onDismiss: (reason) => close(reason === 'escape'),
+    ownsFocus: false,
+    placement,
+    shift,
+  })
+  const contentContext = useMemo(
+    () => ({ ariaLabel, searchPlaceholder: undefined, setSearch: () => undefined }),
+    [ariaLabel],
+  )
+  const [width, setWidth] = useState<number | undefined>(undefined)
 
-    useEffect(() => {
-      if (open && anchor) setWidth(anchor.getBoundingClientRect().width)
-    }, [anchor, open])
+  useEffect(() => {
+    if (open && anchor) setWidth(anchor.getBoundingClientRect().width)
+  }, [anchor, open])
 
-    return (
-      <Portal>
-        <SelectContentContext.Provider value={contentContext}>
-          <div
-            className={joinClasses(isStyled && selectStyles.panel, className)}
-            data-loica-autocomplete-content=""
-            data-placement={position.placement}
-            hidden={!open}
-            ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
-            style={{
-              ...position.style,
-              minWidth: width,
-              opacity: position.isPositioned ? undefined : 0,
-              ...style,
-            }}
-          >
-            {hasPart(children, CONTENT_PARTS) ? (
-              children
-            ) : (
-              <>
-                <AutocompleteLoading />
-                <AutocompleteList>{children}</AutocompleteList>
-              </>
-            )}
-          </div>
-        </SelectContentContext.Provider>
-      </Portal>
-    )
-  },
-)
-
-AutocompleteContent.displayName = 'AutocompleteContent'
+  return (
+    <Portal>
+      <SelectContentContext.Provider value={contentContext}>
+        <div
+          className={joinClasses(isStyled && selectStyles.panel, className)}
+          data-loica-autocomplete-content=""
+          data-placement={position.placement}
+          hidden={!open}
+          ref={mergeRefs<HTMLDivElement>(setPanel, ref)}
+          style={{
+            ...position.style,
+            minWidth: width,
+            opacity: position.isPositioned ? undefined : 0,
+            ...style,
+          }}
+        >
+          {hasPart(children, CONTENT_PARTS) ? (
+            children
+          ) : (
+            <>
+              <AutocompleteLoading />
+              <AutocompleteList>{children}</AutocompleteList>
+            </>
+          )}
+        </div>
+      </SelectContentContext.Provider>
+    </Portal>
+  )
+}

@@ -1,7 +1,6 @@
 'use client'
 
-import type { ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode } from 'react'
 import { OverlayClose, type OverlayCloseProps } from '../../../overlay/overlay-close'
 import { InputSlot } from '../input/input-layout'
 import { useDatePickerContext } from './datepicker-context'
@@ -18,32 +17,28 @@ export type DatePickerClearProps = OverlayCloseProps
  *
  * @since 1.12
  */
-export const DatePickerClear = forwardRef<HTMLElement, DatePickerClearProps>(
-  ({ label, ...props }: DatePickerClearProps, ref: ForwardedRef<HTMLElement>): ReactNode => {
-    const { labels, variant } = useDatePickerContext('DatePickerClear')
-    const { canClear, onClear } = useDatePickerInputContext('DatePickerClear')
-    if (!canClear) return null
+export function DatePickerClear({ label, ref, ...props }: DatePickerClearProps): ReactNode {
+  const { labels, variant } = useDatePickerContext('DatePickerClear')
+  const { canClear, onClear } = useDatePickerInputContext('DatePickerClear')
+  if (!canClear) return null
 
-    const isStyled = variant !== 'unstyled'
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <InputSlot
-        className={isStyled ? styles.clearSlot : undefined}
-        isStyled={isStyled}
-        kind="element"
-        position="after"
-      >
-        <OverlayClose
-          {...props}
-          closeClassName={isStyled ? styles.clear : undefined}
-          data-loica-datepicker-clear=""
-          label={label ?? labels.clear}
-          onClose={onClear}
-          ref={ref}
-        />
-      </InputSlot>
-    )
-  },
-)
-
-DatePickerClear.displayName = 'DatePickerClear'
+  return (
+    <InputSlot
+      className={isStyled ? styles.clearSlot : undefined}
+      isStyled={isStyled}
+      kind="element"
+      position="after"
+    >
+      <OverlayClose
+        {...props}
+        closeClassName={isStyled ? styles.clear : undefined}
+        data-loica-datepicker-clear=""
+        label={label ?? labels.clear}
+        onClose={onClear}
+        ref={ref}
+      />
+    </InputSlot>
+  )
+}

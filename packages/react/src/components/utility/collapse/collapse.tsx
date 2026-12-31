@@ -1,5 +1,4 @@
-import type { CSSProperties, ForwardedRef, HTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref, RefAttributes } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import { hasPart } from '../../../overlay/has-part'
 import type { ColorScheme, ComponentProps, Size } from '../../../theme'
@@ -49,7 +48,8 @@ type CollapseRootAttributes = Pick<
 
 export type CollapseProps = Omit<ComponentProps, 'index'> &
   CollapseRootAttributes &
-  CollapseOwnProps
+  CollapseOwnProps &
+  RefAttributes<HTMLElement>
 
 const collapseColorVars = (
   colorScheme?: ColorScheme,
@@ -64,49 +64,43 @@ const collapseColorVars = (
       } as CSSProperties)
     : style
 
-export const Collapse = forwardRef<HTMLElement, CollapseProps>(
-  (
-    {
-      as: tag = 'div',
-      children,
-      className,
-      colorScheme,
-      open = false,
-      size = 'md',
-      style,
-      variant = 'filled',
-      ...rest
-    }: CollapseProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const Root = tag as 'div'
-    const isStyled = variant !== 'unstyled'
-    const content = hasPart(children, [CollapseClip]) ? (
-      children
-    ) : (
-      <CollapseClip>
-        {hasPart(children, [CollapseBody]) ? children : <CollapseBody>{children}</CollapseBody>}
-      </CollapseClip>
-    )
+export function Collapse({
+  as: tag = 'div',
+  children,
+  className,
+  colorScheme,
+  open = false,
+  ref,
+  size = 'md',
+  style,
+  variant = 'filled',
+  ...rest
+}: CollapseProps): ReactNode {
+  const Root = tag as 'div'
+  const isStyled = variant !== 'unstyled'
+  const content = hasPart(children, [CollapseClip]) ? (
+    children
+  ) : (
+    <CollapseClip>
+      {hasPart(children, [CollapseBody]) ? children : <CollapseBody>{children}</CollapseBody>}
+    </CollapseClip>
+  )
 
-    return (
-      <Root
-        className={joinClasses(
-          isStyled && styles.collapse,
-          isStyled && styles[variant],
-          isStyled && styles[size],
-          className,
-        )}
-        data-open={open ? '' : undefined}
-        data-loica-collapse=""
-        ref={ref as ForwardedRef<HTMLDivElement>}
-        style={collapseColorVars(colorScheme, style)}
-        {...rest}
-      >
-        {content}
-      </Root>
-    )
-  },
-)
-
-Collapse.displayName = 'Collapse'
+  return (
+    <Root
+      className={joinClasses(
+        isStyled && styles.collapse,
+        isStyled && styles[variant],
+        isStyled && styles[size],
+        className,
+      )}
+      data-open={open ? '' : undefined}
+      data-loica-collapse=""
+      ref={ref as Ref<HTMLDivElement>}
+      style={collapseColorVars(colorScheme, style)}
+      {...rest}
+    >
+      {content}
+    </Root>
+  )
+}

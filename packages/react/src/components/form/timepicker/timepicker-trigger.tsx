@@ -1,7 +1,7 @@
 'use client'
 
-import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useContext } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useContext } from 'react'
 import { ClockIcon } from '../../../overlay/icons'
 import type { ComponentProps } from '../../../theme'
 import { InputSlot } from '../input/input-layout'
@@ -27,51 +27,45 @@ type TimePickerTriggerRootAttributes = Pick<
 
 export type TimePickerTriggerProps = Omit<ComponentProps, 'index'> &
   TimePickerTriggerRootAttributes &
-  TimePickerTriggerOwnProps
+  TimePickerTriggerOwnProps &
+  RefAttributes<HTMLButtonElement>
 
 /**
  * The button that opens and closes the panel. It is disabled with its `TimePickerInput`, or on its
  * own.
  */
-export const TimePickerTrigger = forwardRef<HTMLButtonElement, TimePickerTriggerProps>(
-  (
-    {
-      'aria-label': ariaLabel,
-      children,
-      className,
-      disabled,
-      id,
-      position = 'after',
-      style,
-      title,
-    }: TimePickerTriggerProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ): ReactNode => {
-    const { icon, labels, open, panelId, toggle, variant } =
-      useTimePickerContext('TimePickerTrigger')
-    const input = useContext(TimePickerInputContext)
-    const blocked = disabled ?? Boolean(input?.blocked)
+export function TimePickerTrigger({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  disabled,
+  id,
+  position = 'after',
+  ref,
+  style,
+  title,
+}: TimePickerTriggerProps): ReactNode {
+  const { icon, labels, open, panelId, toggle, variant } = useTimePickerContext('TimePickerTrigger')
+  const input = useContext(TimePickerInputContext)
+  const blocked = disabled ?? Boolean(input?.blocked)
 
-    return (
-      <InputSlot isStyled={variant !== 'unstyled'} kind="element" position={position}>
-        <PickerTrigger
-          className={className}
-          controls={panelId}
-          data-loica-timepicker-trigger=""
-          disabled={blocked}
-          icon={children ?? icon ?? <ClockIcon />}
-          id={id}
-          label={ariaLabel ?? labels.openTimePicker}
-          onClick={toggle}
-          open={open}
-          ref={ref}
-          style={style}
-          title={title}
-          unstyled={variant === 'unstyled'}
-        />
-      </InputSlot>
-    )
-  },
-)
-
-TimePickerTrigger.displayName = 'TimePickerTrigger'
+  return (
+    <InputSlot isStyled={variant !== 'unstyled'} kind="element" position={position}>
+      <PickerTrigger
+        className={className}
+        controls={panelId}
+        data-loica-timepicker-trigger=""
+        disabled={blocked}
+        icon={children ?? icon ?? <ClockIcon />}
+        id={id}
+        label={ariaLabel ?? labels.openTimePicker}
+        onClick={toggle}
+        open={open}
+        ref={ref}
+        style={style}
+        title={title}
+        unstyled={variant === 'unstyled'}
+      />
+    </InputSlot>
+  )
+}

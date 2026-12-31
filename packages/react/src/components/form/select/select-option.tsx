@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react'
-import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode, RefAttributes, RefObject } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ComponentProps } from '../../../theme'
 import { useSelectContext, type SelectOptionRecord } from './select-context'
@@ -46,7 +46,9 @@ export interface SelectOptionOwnProps {
   value: string
 }
 
-export type SelectOptionProps = Omit<ComponentProps, 'index'> & SelectOptionOwnProps
+export type SelectOptionProps = Omit<ComponentProps, 'index'> &
+  SelectOptionOwnProps &
+  RefAttributes<HTMLDivElement>
 
 const isActivationKey = (key: string): boolean => key === 'Enter' || key === ' '
 
@@ -91,91 +93,85 @@ function useOptionRecord(
  * parts as written. It has `data-active` while the arrows are on it, plus `aria-selected` and
  * `aria-disabled`, to style them.
  */
-export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
-  (
-    {
-      children,
-      className,
-      description,
-      disabled = false,
-      icon,
-      label,
-      style,
-      value,
-    }: SelectOptionProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ): ReactNode => {
-    const context = useSelectContext('SelectOption')
-    const id = useId()
-    const descriptionId = useId()
-    const textId = useId()
-    const { filter, isStyled, locale, query, register, select, setActiveId } = context
-    const { resolved, textRef } = useOptionRecord(
-      { children, disabled, icon, label, value },
-      register,
-    )
+export function SelectOption({
+  children,
+  className,
+  description,
+  disabled = false,
+  icon,
+  label,
+  ref,
+  style,
+  value,
+}: SelectOptionProps): ReactNode {
+  const context = useSelectContext('SelectOption')
+  const id = useId()
+  const descriptionId = useId()
+  const textId = useId()
+  const { filter, isStyled, locale, query, register, select, setActiveId } = context
+  const { resolved, textRef } = useOptionRecord(
+    { children, disabled, icon, label, value },
+    register,
+  )
 
-    const selected = context.isSelected(value)
-    const matches = matchesQuery(resolved, query, locale, filter)
-    const [described, setDescribed] = useState(Boolean(description))
-    const optionContext = useMemo(
-      () => ({ description, descriptionId, icon, selected, setDescribed, textId, textRef }),
-      [description, descriptionId, icon, selected, textId, textRef],
-    )
+  const selected = context.isSelected(value)
+  const matches = matchesQuery(resolved, query, locale, filter)
+  const [described, setDescribed] = useState(Boolean(description))
+  const optionContext = useMemo(
+    () => ({ description, descriptionId, icon, selected, setDescribed, textId, textRef }),
+    [description, descriptionId, icon, selected, textId, textRef],
+  )
 
-    const handlePointerMove = (): void => {
-      if (!disabled && context.activeId !== id) setActiveId(id)
-    }
+  const handlePointerMove = (): void => {
+    if (!disabled && context.activeId !== id) setActiveId(id)
+  }
 
-    const handleClick = (event: MouseEvent<HTMLDivElement>): void => {
-      event.preventDefault()
-      if (!disabled) select(value)
-    }
+  const handleClick = (event: MouseEvent<HTMLDivElement>): void => {
+    event.preventDefault()
+    if (!disabled) select(value)
+  }
 
-    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-      if (!isActivationKey(event.key)) return
-      event.preventDefault()
-      if (!disabled) select(value)
-    }
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (!isActivationKey(event.key)) return
+    event.preventDefault()
+    if (!disabled) select(value)
+  }
 
-    return (
-      <SelectOptionContext.Provider value={optionContext}>
-        <div
-          aria-disabled={disabled || undefined}
-          aria-labelledby={described ? `${textId} ${descriptionId}` : undefined}
-          aria-selected={selected}
-          className={joinClasses(isStyled && styles.option, className)}
-          data-active={context.activeId === id ? '' : undefined}
-          data-label={resolved}
-          data-loica-select-option=""
-          data-value={value}
-          hidden={!matches}
-          id={id}
-          onClick={handleClick}
-          onKeyDown={handleKeyDown}
-          onMouseDown={(event) => event.preventDefault()}
-          onPointerMove={handlePointerMove}
-          ref={ref}
-          role="option"
-          style={style}
-          tabIndex={-1}
-        >
-          {hasPart(children, OPTION_PARTS) ? (
-            children
-          ) : (
-            <>
-              <SelectOptionIcon />
-              <SelectOptionBody>
-                <SelectOptionText>{children ?? label}</SelectOptionText>
-                <SelectOptionDescription />
-              </SelectOptionBody>
-              <SelectOptionCheck />
-            </>
-          )}
-        </div>
-      </SelectOptionContext.Provider>
-    )
-  },
-)
-
-SelectOption.displayName = 'SelectOption'
+  return (
+    <SelectOptionContext.Provider value={optionContext}>
+      <div
+        aria-disabled={disabled || undefined}
+        aria-labelledby={described ? `${textId} ${descriptionId}` : undefined}
+        aria-selected={selected}
+        className={joinClasses(isStyled && styles.option, className)}
+        data-active={context.activeId === id ? '' : undefined}
+        data-label={resolved}
+        data-loica-select-option=""
+        data-value={value}
+        hidden={!matches}
+        id={id}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        onMouseDown={(event) => event.preventDefault()}
+        onPointerMove={handlePointerMove}
+        ref={ref}
+        role="option"
+        style={style}
+        tabIndex={-1}
+      >
+        {hasPart(children, OPTION_PARTS) ? (
+          children
+        ) : (
+          <>
+            <SelectOptionIcon />
+            <SelectOptionBody>
+              <SelectOptionText>{children ?? label}</SelectOptionText>
+              <SelectOptionDescription />
+            </SelectOptionBody>
+            <SelectOptionCheck />
+          </>
+        )}
+      </div>
+    </SelectOptionContext.Provider>
+  )
+}

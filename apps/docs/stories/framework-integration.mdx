@@ -109,6 +109,11 @@ hydration is the `data-loica-color-mode` of `<html>` and the mode that `useTheme
 The directives live in the ESM build, which is what Next.js and the other bundlers resolve. The CommonJS build is a
 single file with none.
 
+**Server Actions.** A form whose `action` is a Server Action needs no extra code from Loica: the controls send their
+value by `name`, a submit `Button` shows `loading` while the action is pending, and the controls go back to their
+`defaultValue` when React resets the form. The Forms guide has a complete form with errors,
+in <a href='./?path=/docs/guides-forms--docs#form-actions' target='_top'>Form actions</a>.
+
 ### Rich text from a form to a page
 
 The text of a `RichTextEditor` comes back to the server as a string that the client can write to whatever it likes, so the
@@ -192,14 +197,13 @@ export function Providers({ children }: { children: ReactNode }) {
 The link of React Router takes `to` and not `href`, so wrap it:
 
 ```tsx
-import { forwardRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { LinkProvider, type LinkComponentProps } from '@loica-ui/react'
 
-const RouterAnchor = forwardRef<HTMLAnchorElement, LinkComponentProps>(({ href, ...rest }, ref) => (
-  <RouterLink {...rest} ref={ref} to={href} />
-))
-RouterAnchor.displayName = 'RouterAnchor'
+function RouterAnchor({ href, ...rest }: LinkComponentProps) {
+  return <RouterLink {...rest} to={href} />
+}
 
 export function Links({ children }: { children: ReactNode }) {
   return <LinkProvider component={RouterAnchor}>{children}</LinkProvider>

@@ -1,7 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ForwardedRef, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { joinClasses } from '../../../overlay/class-names'
 import { visuallyHidden } from '../../../overlay/visually-hidden'
@@ -92,7 +92,7 @@ export interface StatOwnProps {
   variant?: StatVariant
 }
 
-export type StatProps = Omit<ComponentPropsWithoutRef<'dl'>, 'children'> & StatOwnProps
+export type StatProps = Omit<ComponentPropsWithRef<'dl'>, 'children'> & StatOwnProps
 
 const DEFAULT_LABELS: StatLabels = {
   down: 'Decrease',
@@ -106,8 +106,13 @@ const paths: Record<StatTrend, string> = {
   up: 'M4 10l4-4 4 4',
 }
 
-const statColorVars = (colorScheme: ColorScheme | undefined, style?: CSSProperties): CSSProperties | undefined =>
-  colorScheme === undefined ? style : ({ '--stat-change': schemeVar(colorScheme, 'text'), ...style } as CSSProperties)
+const statColorVars = (
+  colorScheme: ColorScheme | undefined,
+  style?: CSSProperties,
+): CSSProperties | undefined =>
+  colorScheme === undefined
+    ? style
+    : ({ '--stat-change': schemeVar(colorScheme, 'text'), ...style } as CSSProperties)
 
 /**
  * A number with its name, how it changed and a line of help: a metric of a dashboard. Put it in a `Card`, it is
@@ -115,60 +120,70 @@ const statColorVars = (colorScheme: ColorScheme | undefined, style?: CSSProperti
  *
  * @since 1.2
  */
-export const Stat = forwardRef<HTMLDListElement, StatProps>(
-  (
-    {
-      change,
-      className,
-      colorScheme,
-      formatOptions,
-      helpText,
-      label,
-      locale,
-      size = 'md',
-      style,
-      trend,
-      value,
-      variant = 'default',
-      ...rest
-    }: StatProps,
-    ref: ForwardedRef<HTMLDListElement>,
-  ) => {
-    const resolvedLocale = useResolvedLocale(locale)
-    const labels = useLabels('stat', DEFAULT_LABELS)
-    const isStyled = variant !== 'unstyled'
-    const text = useMemo(
-      () => (typeof value === 'number' ? new Intl.NumberFormat(resolvedLocale, formatOptions).format(value) : value),
-      [formatOptions, resolvedLocale, value],
-    )
+export function Stat({
+  change,
+  className,
+  colorScheme,
+  formatOptions,
+  helpText,
+  label,
+  locale,
+  ref,
+  size = 'md',
+  style,
+  trend,
+  value,
+  variant = 'default',
+  ...rest
+}: StatProps): ReactNode {
+  const resolvedLocale = useResolvedLocale(locale)
+  const labels = useLabels('stat', DEFAULT_LABELS)
+  const isStyled = variant !== 'unstyled'
+  const text = useMemo(
+    () =>
+      typeof value === 'number'
+        ? new Intl.NumberFormat(resolvedLocale, formatOptions).format(value)
+        : value,
+    [formatOptions, resolvedLocale, value],
+  )
 
-    return (
-      <dl
-        className={joinClasses(isStyled && styles.stat, className)}
-        data-loica-stat=""
-        data-size={size}
-        data-trend={trend}
-        ref={ref}
-        style={statColorVars(colorScheme, style)}
-        {...rest}
-      >
-        <dt data-loica-stat-label="">{label}</dt>
-        <dd data-loica-stat-value="">{text}</dd>
-        {change === undefined || change === null || change === false ? null : (
-          <dd data-loica-stat-change="">
-            {trend ? (
-              <svg aria-hidden="true" data-loica-stat-icon="" fill="none" height="1em" viewBox="0 0 16 16" width="1em">
-                <path d={paths[trend]} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-              </svg>
-            ) : null}
-            {trend ? <span style={visuallyHidden}>{labels[trend]}: </span> : null}
-            {change}
-          </dd>
-        )}
-        {helpText ? <dd data-loica-stat-help="">{helpText}</dd> : null}
-      </dl>
-    )
-  },
-)
-
-Stat.displayName = 'Stat'
+  return (
+    <dl
+      className={joinClasses(isStyled && styles.stat, className)}
+      data-loica-stat=""
+      data-size={size}
+      data-trend={trend}
+      ref={ref}
+      style={statColorVars(colorScheme, style)}
+      {...rest}
+    >
+      <dt data-loica-stat-label="">{label}</dt>
+      <dd data-loica-stat-value="">{text}</dd>
+      {change === undefined || change === null || change === false ? null : (
+        <dd data-loica-stat-change="">
+          {trend ? (
+            <svg
+              aria-hidden="true"
+              data-loica-stat-icon=""
+              fill="none"
+              height="1em"
+              viewBox="0 0 16 16"
+              width="1em"
+            >
+              <path
+                d={paths[trend]}
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+              />
+            </svg>
+          ) : null}
+          {trend ? <span style={visuallyHidden}>{labels[trend]}: </span> : null}
+          {change}
+        </dd>
+      )}
+      {helpText ? <dd data-loica-stat-help="">{helpText}</dd> : null}
+    </dl>
+  )
+}

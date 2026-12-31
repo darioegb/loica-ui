@@ -1,5 +1,4 @@
-import type { ForwardedRef, ReactNode, TdHTMLAttributes } from 'react'
-import { forwardRef } from 'react'
+import type { ReactNode, RefAttributes, TdHTMLAttributes } from 'react'
 import type { ComponentProps } from '../../../theme'
 
 type TableEmptyCellRootAttributes = Pick<
@@ -7,14 +6,20 @@ type TableEmptyCellRootAttributes = Pick<
   'children' | 'colSpan' | 'hidden' | 'id'
 >
 
-export type TableEmptyCellProps = Omit<ComponentProps, 'index'> & TableEmptyCellRootAttributes
+export type TableEmptyCellProps = Omit<ComponentProps, 'index'> &
+  TableEmptyCellRootAttributes &
+  RefAttributes<HTMLTableCellElement>
 
 /** The `<td>` of a `TableEmpty`, 100 columns wide by default. */
-export const TableEmptyCell = forwardRef<HTMLTableCellElement, TableEmptyCellProps>(
-  (
-    { children, className, colSpan = 100, style, ...rest }: TableEmptyCellProps,
-    ref: ForwardedRef<HTMLTableCellElement>,
-  ): ReactNode => (
+export function TableEmptyCell({
+  children,
+  className,
+  colSpan = 100,
+  ref,
+  style,
+  ...rest
+}: TableEmptyCellProps): ReactNode {
+  return (
     <td
       className={className}
       colSpan={colSpan}
@@ -25,7 +30,5 @@ export const TableEmptyCell = forwardRef<HTMLTableCellElement, TableEmptyCellPro
     >
       {children}
     </td>
-  ),
-)
-
-TableEmptyCell.displayName = 'TableEmptyCell'
+  )
+}

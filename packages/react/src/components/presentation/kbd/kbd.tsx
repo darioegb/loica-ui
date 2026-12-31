@@ -1,5 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { joinClasses } from '../../../overlay/class-names'
 import type { ColorScheme, Size } from '../../../theme'
 import { tagColorVars } from '../shared/tag-vars'
@@ -39,7 +38,7 @@ export interface KbdOwnProps {
   variant?: KbdVariant
 }
 
-export type KbdProps = ComponentPropsWithoutRef<'kbd'> & KbdOwnProps
+export type KbdProps = ComponentPropsWithRef<'kbd'> & KbdOwnProps
 
 /**
  * A key, or a combination of keys, that the user presses. It scales with the text around it, and
@@ -47,38 +46,32 @@ export type KbdProps = ComponentPropsWithoutRef<'kbd'> & KbdOwnProps
  *
  * @since 1.1
  */
-export const Kbd = forwardRef<HTMLElement, KbdProps>(
-  (
-    {
-      children,
-      className,
-      colorScheme = 'secondary',
-      label,
-      size,
-      style,
-      variant = 'outline',
-      ...rest
-    }: KbdProps,
-    ref: ForwardedRef<HTMLElement>,
-  ) => {
-    const isStyled = variant !== 'unstyled'
-    return (
-      <kbd
-        className={joinClasses(
-          isStyled && styles.kbd,
-          isStyled && size && styles[size],
-          isStyled && tag[variant],
-          className,
-        )}
-        data-loica-kbd=""
-        ref={ref}
-        style={tagColorVars('kbd', colorScheme, style)}
-        {...rest}
-      >
-        {children ?? label}
-      </kbd>
-    )
-  },
-)
-
-Kbd.displayName = 'Kbd'
+export function Kbd({
+  children,
+  className,
+  colorScheme = 'secondary',
+  label,
+  ref,
+  size,
+  style,
+  variant = 'outline',
+  ...rest
+}: KbdProps): ReactNode {
+  const isStyled = variant !== 'unstyled'
+  return (
+    <kbd
+      className={joinClasses(
+        isStyled && styles.kbd,
+        isStyled && size && styles[size],
+        isStyled && tag[variant],
+        className,
+      )}
+      data-loica-kbd=""
+      ref={ref}
+      style={tagColorVars('kbd', colorScheme, style)}
+      {...rest}
+    >
+      {children ?? label}
+    </kbd>
+  )
+}

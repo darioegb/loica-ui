@@ -1,12 +1,7 @@
 'use client'
 
-import type {
-  ComponentPropsWithoutRef,
-  CSSProperties,
-  ForwardedRef,
-  ReactNode,
-} from 'react'
-import { forwardRef } from 'react'
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { useFormStatus } from 'react-dom'
 import { useAnchorElement } from '../../../link/use-anchor-element'
 import { joinClasses } from '../../../overlay/class-names'
 import { ignoreClick } from '../../../overlay/ignore-click'
@@ -45,9 +40,10 @@ export interface ButtonOwnProps {
   /**
    * Shows a `Loader` and makes the Button ignore its clicks, so it keeps the focus. It is announced
    * as busy and disabled. Without `loadingText` the content is hidden while loading, but still names
-   * the Button.
+   * the Button. Left out, a Button with `type="submit"` is loading while the action of the `<form>`
+   * around it is pending, as `useFormStatus` reports it; set it, `false` included, to decide yourself.
    *
-   * @default false
+   * @default true while the form action of a submit Button is pending, false otherwise
    */
   loading?: boolean
   /** Text shown instead of the content while `loading`. */
@@ -86,7 +82,7 @@ export interface ButtonOwnProps {
 
 export type ButtonVariant = 'solid' | 'outline' | 'link' | 'icon' | 'ghost' | 'unstyled'
 
-export type ButtonProps = ComponentPropsWithoutRef<'button'> & ButtonOwnProps
+export type ButtonProps = ComponentPropsWithRef<'button'> & ButtonOwnProps
 
 const buttonColorVars = (colorScheme: ColorScheme): CSSProperties =>
   ({
@@ -178,81 +174,77 @@ const linkAttributes = (
   tabIndex: disabled ? -1 : undefined,
 })
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      children,
-      className,
-      href,
-      iconLeft,
-      iconRight,
-      label,
-      loadingText,
-      onClick,
-      rel,
-      style,
-      target,
-      colorScheme = 'secondary',
-      disabled = false,
-      loading = false,
-      shape = 'rounded',
-      size = 'md',
-      type = 'button',
-      variant = 'solid',
-      ...rest
-    }: ButtonProps,
-    ref: ForwardedRef<HTMLButtonElement>,
-  ) => {
-    const content = children ?? label
-    const inactive = disabled || loading
-    const Anchor = useAnchorElement({ disabled: inactive, href, target })
+export function Button({
+  children,
+  className,
+  href,
+  iconLeft,
+  iconRight,
+  label,
+  loadingText,
+  onClick,
+  ref,
+  rel,
+  style,
+  target,
+  colorScheme = 'secondary',
+  disabled = false,
+  loading: loadingProp,
+  shape = 'rounded',
+  size = 'md',
+  type = 'button',
+  variant = 'solid',
+  ...rest
+}: ButtonProps): ReactNode {
+  const { pending } = useFormStatus()
+  const loading = loadingProp ?? (type === 'submit' && href === undefined && pending)
+  const content = children ?? label
+  const inactive = disabled || loading
+  const Anchor = useAnchorElement({ disabled: inactive, href, target })
 
-    const common = {
-      ...stateAttributes(loading, inactive),
-      className: buttonClassName({ className, inactive, shape, size, variant }),
-      'data-loica-button': '',
-      style: { ...buttonColorVars(colorScheme), ...style },
-    }
+  const common = {
+    ...stateAttributes(loading, inactive),
+    className: buttonClassName({ className, inactive, shape, size, variant }),
+    'data-loica-button': '',
+    style: { ...buttonColorVars(colorScheme), ...style },
+  }
 
-    const body = (
-      <ButtonBody
-        content={content}
-        iconLeft={iconLeft}
-        iconRight={iconRight}
-        loading={loading}
-        loadingText={loadingText}
-      />
-    )
+  const body = (
+    <ButtonBody
+      content={content}
+      iconLeft={iconLeft}
+      iconRight={iconRight}
+      loading={loading}
+      loadingText={loadingText}
+    />
+  )
 
-    if (href !== undefined) {
-      return (
-        <Anchor
-          {...common}
-          {...rest}
-          {...linkAttributes(href, disabled, inactive, onClick)}
-          ref={ref}
-          rel={rel}
-          target={target}
-        >
-          {body}
-        </Anchor>
-      )
-    }
-
+  if (href !== undefined) {
     return (
-      <button
+      <Anchor
         {...common}
-        aria-disabled={loading && !disabled ? true : undefined}
-        disabled={disabled}
-        ref={ref}
-        type={type}
         {...rest}
-        onClick={loading ? ignoreClick : onClick}
+        {...linkAttributes(href, disabled, inactive, onClick)}
+        ref={ref}
+        rel={rel}
+        target={target}
       >
         {body}
-      </button>
+      </Anchor>
     )
-  },
-)
+  }
 
-Button.displayName = 'Button'
+  return (
+    <button
+      {...common}
+      aria-disabled={loading && !disabled ? true : undefined}
+      disabled={disabled}
+      ref={ref}
+      type={type}
+      {...rest}
+      onClick={loading ? ignoreClick : onClick}
+    >
+      {body}
+    </button>
+  )
+}

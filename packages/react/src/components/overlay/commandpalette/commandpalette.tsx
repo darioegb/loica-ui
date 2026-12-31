@@ -1,7 +1,7 @@
 'use client'
 
-import type { ForwardedRef, HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useMemo } from 'react'
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react'
+import { useMemo } from 'react'
 import { useLabels, useResolvedLocale } from '../../../locale/locale-provider'
 import { createCountFormatter } from '../../../overlay/format-count'
 import { joinClasses } from '../../../overlay/class-names'
@@ -57,8 +57,8 @@ export interface CommandPaletteOwnProps {
    */
   defaultOpen?: boolean
   /**
-   * How an item is matched by the search: a function that gets the text of the item, the query and the keywords of the
-   * item, and returns whether it is shown. By default every word of the query has to be in the text or in a keyword,
+   * How an item is matched by the search: a function that gets the text of the item, the search and the keywords of the
+   * item, and returns whether it is shown. By default every word of the search has to be in the text or in a keyword,
    * ignoring the case and the accents. `false` shows every item, for results that you filter yourself (a request).
    *
    * @since 1.3
@@ -70,13 +70,6 @@ export interface CommandPaletteOwnProps {
    * @since 1.3
    */
   onOpenChange?: (open: boolean) => void
-  /**
-   * The old name of `onSearchChange`. It still works, and `onSearchChange` wins when both are set.
-   *
-   * @since 1.3
-   * @deprecated Use `onSearchChange`.
-   */
-  onQueryChange?: (query: string) => void
   /**
    * Called with the text of the search when the user types, as in the `Select` and the `Autocomplete`.
    *
@@ -97,13 +90,6 @@ export interface CommandPaletteOwnProps {
    * @since 1.3
    */
   placeholder?: string
-  /**
-   * The old name of `search`. It still works, and `search` wins when both are set.
-   *
-   * @since 1.3
-   * @deprecated Use `search`.
-   */
-  query?: string
   /**
    * The text of the search, for a controlled one. Pair it with `onSearchChange`.
    *
@@ -131,7 +117,8 @@ export type CommandPaletteProps = Pick<
   HTMLAttributes<HTMLDialogElement>,
   'aria-describedby' | 'aria-label' | 'aria-labelledby' | 'className' | 'style'
 > &
-  CommandPaletteOwnProps
+  CommandPaletteOwnProps &
+  RefAttributes<HTMLDialogElement>
 
 const createDefaultLabels = (locale: string): CommandPaletteLabels => {
   const format = createCountFormatter(locale)
@@ -151,68 +138,60 @@ const createDefaultLabels = (locale: string): CommandPaletteLabels => {
  *
  * @since 1.3
  */
-export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>(
-  (
-    {
-      backdropClassName,
-      children,
-      className,
-      closeOnEscape = true,
-      closeOnOutside = true,
-      closeOnSelect = true,
-      defaultOpen = false,
-      filter,
-      onOpenChange,
-      onQueryChange,
-      onSearchChange,
-      open,
-      placeholder,
-      query,
-      search,
-      size = 'md',
-      variant = 'default',
-      ...rest
-    }: CommandPaletteProps,
-    ref: ForwardedRef<HTMLDialogElement>,
-  ) => {
-    const locale = useResolvedLocale()
-    const defaults = useMemo(() => createDefaultLabels(locale), [locale])
-    const labels = useLabels('commandPalette', defaults)
-    const isStyled = variant !== 'unstyled'
+export function CommandPalette({
+  backdropClassName,
+  children,
+  className,
+  closeOnEscape = true,
+  closeOnOutside = true,
+  closeOnSelect = true,
+  defaultOpen = false,
+  filter,
+  onOpenChange,
+  onSearchChange,
+  open,
+  placeholder,
+  search,
+  ref,
+  size = 'md',
+  variant = 'default',
+  ...rest
+}: CommandPaletteProps): ReactNode {
+  const locale = useResolvedLocale()
+  const defaults = useMemo(() => createDefaultLabels(locale), [locale])
+  const labels = useLabels('commandPalette', defaults)
+  const isStyled = variant !== 'unstyled'
 
-    return (
-      <Modal
-        closeOnEscape={closeOnEscape}
-        closeOnOutside={closeOnOutside}
-        defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
-        open={open}
-        size={size}
-        variant={variant}
-      >
-        <ModalBackdrop className={backdropClassName}>
-          <ModalContent
-            {...rest}
-            aria-label={rest['aria-label'] ?? labels.label}
-            className={joinClasses(isStyled && styles.palette, className)}
-            data-loica-commandpalette=""
-            ref={ref}
+  return (
+    <Modal
+      closeOnEscape={closeOnEscape}
+      closeOnOutside={closeOnOutside}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      open={open}
+      size={size}
+      variant={variant}
+    >
+      <ModalBackdrop className={backdropClassName}>
+        <ModalContent
+          {...rest}
+          aria-label={rest['aria-label'] ?? labels.label}
+          className={joinClasses(isStyled && styles.palette, className)}
+          data-loica-commandpalette=""
+          ref={ref}
+        >
+          <CommandPaletteBody
+            closeOnSelect={closeOnSelect}
+            filter={filter}
+            labels={labels}
+            onSearchChange={onSearchChange}
+            placeholder={placeholder}
+            search={search}
           >
-            <CommandPaletteBody
-              closeOnSelect={closeOnSelect}
-              filter={filter}
-              labels={labels}
-              onSearchChange={onSearchChange ?? onQueryChange}
-              placeholder={placeholder}
-              search={search ?? query}
-            >
-              {children}
-            </CommandPaletteBody>
-          </ModalContent>
-        </ModalBackdrop>
-      </Modal>
-    )
-  },
-)
-
-CommandPalette.displayName = 'CommandPalette'
+            {children}
+          </CommandPaletteBody>
+        </ModalContent>
+      </ModalBackdrop>
+    </Modal>
+  )
+}

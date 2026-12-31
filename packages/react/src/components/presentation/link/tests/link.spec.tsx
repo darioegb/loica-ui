@@ -1,18 +1,18 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { createRef, forwardRef } from 'react'
+import type { ReactNode } from 'react'
+import { createRef } from 'react'
 import { LinkProvider } from '../../../../link'
 import type { LinkComponentProps } from '../../../../link'
 import { LocaleProvider } from '../../../../locale/locale-provider'
 import { Link } from '..'
 
-const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-  ({ children, href, ...rest }: LinkComponentProps, ref) => (
+function RouterLink({ children, href, ref, ...rest }: LinkComponentProps): ReactNode {
+  return (
     <a {...rest} data-router="" href={`/app${href}`} ref={ref}>
       {children}
     </a>
-  ),
-)
-RouterLink.displayName = 'RouterLink'
+  )
+}
 
 describe('Link component', () => {
   it('renders an anchor with its children and href', () => {
