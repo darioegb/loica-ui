@@ -59,6 +59,8 @@ Releases are managed with [Changesets](https://github.com/changesets/changesets)
 
 After a pull request is merged, the Release workflow opens a **Version packages** pull request; merging it publishes to npm and deploys the docs. A pull request that only changes the docs deploys them when it is merged, unless `main` has unpublished changesets.
 
+The docs of 1.x stay at [/v1/](https://darioegb.github.io/loica-ui/v1/), and the menu in the header of the docs goes from one version to the other. They are built from the `1.x` branch in every deploy, because a deploy replaces the whole site. A push to `1.x` deploys nothing: to publish a change to its docs, run the Docs workflow by hand on `main`. The menu of each branch is in `apps/docs/.storybook/versions.ts`.
+
 A pull request runs only the checks its changes need, and **Required** sums them up for branch protection:
 
 | Check | Runs when | What it does |

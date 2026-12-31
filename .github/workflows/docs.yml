@@ -63,6 +63,18 @@ jobs:
         if: steps.guard.outputs.deploy == 'true'
         run: pnpm build:docs
 
+      # A deploy replaces the whole site, so the docs of 1.x go in each one. Only the robots.txt of the root counts,
+      # and the sitemap of 1.x would list the pages of the root.
+      - name: Build the docs of 1.x
+        if: steps.guard.outputs.deploy == 'true'
+        run: |
+          git worktree add "$RUNNER_TEMP/v1" origin/1.x
+          cd "$RUNNER_TEMP/v1"
+          pnpm install --frozen-lockfile
+          pnpm build:docs
+          rm apps/docs/storybook-static/robots.txt apps/docs/storybook-static/sitemap.xml
+          cp -R apps/docs/storybook-static "$GITHUB_WORKSPACE/apps/docs/storybook-static/v1"
+
       - name: Setup Pages
         if: steps.guard.outputs.deploy == 'true'
         uses: actions/configure-pages@v5
