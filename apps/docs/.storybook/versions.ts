@@ -7,14 +7,9 @@ export interface DocsVersion {
   href: string
 }
 
-/**
- * The docs of the older majors, archived under `/v1`, `/v2`... when a new major is released. While the
- * list is empty the header shows only the current version, and with the first entry it becomes a menu.
- *
- * @example { label: 'v1', href: '/loica-ui/v1/' }
- */
-const archived: DocsVersion[] = []
+/** These docs are served under `/v1`, and the root of the site has the ones of the latest major. */
+const latest: DocsVersion = { href: pkg.homepage, label: 'v2' }
 
 export const currentVersion: DocsVersion = { href: './', label: `v${pkg.version}` }
 
-export const versions: DocsVersion[] = [currentVersion, ...archived]
+export const versions: DocsVersion[] = [latest, currentVersion]
