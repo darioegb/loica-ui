@@ -4,10 +4,12 @@ import { createContext, useContext } from 'react'
 import type { InputFieldProps } from '../input/input-field'
 
 export interface DatePickerInputContextProps {
+  canClear: boolean
   disabled: boolean
   fieldProps: InputFieldProps
   hint: string
   hintId: string
+  onClear: () => void
   onTriggerClick: () => void
   setRef: (node: HTMLInputElement | null) => void
 }

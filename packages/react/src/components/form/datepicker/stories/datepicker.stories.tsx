@@ -7,6 +7,7 @@ import {
   DatePickerApply,
   DatePickerCalendar,
   DatePickerCancel,
+  DatePickerClear,
   DatePickerDay,
   DatePickerField,
   DatePickerFooter,
@@ -35,8 +36,11 @@ const defaultDateRangeValue = { startDate: null, endDate: null }
 const colorSchemes = Object.keys(defaultTheme.colors)
 const toDate = (value?: Date): Date | undefined => (value === undefined ? undefined : new Date(value))
 
-const ControlledDatePicker = (props: Partial<DatePickerProps>): ReactElement => {
-  const [value, setValue] = useState<DateRange>(defaultDateRangeValue)
+const ControlledDatePicker = ({
+  initialValue = defaultDateRangeValue,
+  ...props
+}: Partial<DatePickerProps> & { initialValue?: DateRange }): ReactElement => {
+  const [value, setValue] = useState<DateRange>(initialValue)
   return <DatePicker {...props} onValueChange={setValue} value={value} />
 }
 
@@ -60,8 +64,8 @@ const StatefulDatePicker = ({ maxDate, minDate, ...args }: DatePickerProps): Rea
  * the parts.
  *
  * On its own it shows an input with a button that opens the calendar. To change what it shows or the order, give
- * it its parts as children: `DatePickerInput` is the field with the button (a `DatePickerField` and a
- * `DatePickerTrigger`, in the order you want), and `DatePickerCalendar` the calendar
+ * it its parts as children: `DatePickerInput` is the field with the button (a `DatePickerField`, a
+ * `DatePickerClear` that shows only with `clearable`, and a `DatePickerTrigger`, in the order you want), and `DatePickerCalendar` the calendar
  * (a popup under the input, or always visible with `panel`). The `DatePicker` keeps the value and the state
  * and shares them with its parts. All the props of the `DatePicker` keep working when it has no children; with
  * children, the props of the field (`placeholder`, `disabled`, `readOnly`, `onBlur`, `id`, `name`,
@@ -110,6 +114,7 @@ export default {
   },
   argTypes: {
     className: { control: 'text' },
+    clearable: { control: 'boolean' },
     value: { control: false },
     panel: { control: 'boolean' },
     range: { control: 'boolean' },
@@ -356,6 +361,31 @@ export const MonthPicker: Story = {
 }
 
 /**
+ * **clearable** shows a button that clears the value, for a date that is optional. It shows only while there is a value,
+ * calls `onValueChange` with both dates in `null` and gives the focus back to the field. Emptying the field by hand
+ * clears the value too, with or without it. The name of the button is the `datePicker.clear` text of the
+ * `LocaleProvider`, and in an input with its own parts the button is the `DatePickerClear`.
+ */
+export const Clearable: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `const [value, setValue] = useState<DateRange>({ startDate: new Date(2026, 11, 20), endDate: null })
+
+<DatePicker aria-label="End date" clearable onValueChange={setValue} value={value} />`,
+      },
+    },
+  },
+  render: () => (
+    <ControlledDatePicker
+      aria-label='End date'
+      clearable
+      initialValue={{ startDate: new Date(2026, 11, 20), endDate: null }}
+    />
+  ),
+}
+
+/**
  * DatePicker with minimum and maximum selectable dates.
  */
 export const WithMinMaxDates: Story = {
@@ -418,6 +448,8 @@ export const Panel: Story = {
  * DatePicker localized to Spanish through **locale** and the `datePicker` texts of the `LocaleProvider`.
  * Every key is optional: `locale` alone localizes the month and weekday names and the date format,
  * and the messages only need the texts you want to change.
+ * `formatDay`, `formatMonth` and `formatYear` are the letters of the format the user reads (`dd/mm/aaaa`), in the
+ * placeholder and for screen readers. `displayFormat` always takes `dd`, `mm` and `yyyy`.
  */
 export const Localized: Story = {
   parameters: {
@@ -429,6 +461,7 @@ export const Localized: Story = {
       apply: 'Aplicar',
       calendar: 'Calendario',
       cancel: 'Cancelar',
+      formatYear: 'aaaa',
       nextMonth: 'Mes siguiente',
       nextYears: 'Años siguientes',
       openCalendar: 'Abrir calendario',
@@ -453,6 +486,7 @@ export const Localized: Story = {
           apply: 'Aplicar',
           calendar: 'Calendario',
           cancel: 'Cancelar',
+          formatYear: 'aaaa',
           nextMonth: 'Mes siguiente',
           nextYears: 'Años siguientes',
           openCalendar: 'Abrir calendario',
@@ -724,9 +758,10 @@ export const Tailwind: Story = {
   parameters: {
     docs: {
       source: {
-        code: `<DatePicker onValueChange={handleValueChange} value={value} variant="unstyled">
+        code: `<DatePicker clearable onValueChange={handleValueChange} value={value} variant="unstyled">
   <DatePickerInput aria-label="Pick a date" className="relative" placeholder="Pick a date">
-    <DatePickerField className="w-full rounded-lg border border-border bg-surface py-2.5 pr-11 pl-4 text-sm text-foreground outline-none hover:border-border-hover focus:border-blue-500 focus:ring-3 focus:ring-blue-200" />
+    <DatePickerField className="w-full rounded-lg border border-border bg-surface py-2.5 pr-18 pl-4 text-sm text-foreground outline-none hover:border-border-hover focus:border-blue-500 focus:ring-3 focus:ring-blue-200" />
+    <DatePickerClear className="absolute inset-y-0 right-11 flex items-center text-[var(--loica-muted)] hover:text-foreground" />
     <DatePickerTrigger className="absolute inset-y-0 right-0 flex items-center px-3 text-muted hover:text-foreground" />
   </DatePickerInput>
   <DatePickerCalendar className="w-72 rounded-xl border border-border bg-surface p-3 text-sm text-foreground shadow-lg">
@@ -792,9 +827,10 @@ export const Tailwind: Story = {
     },
   },
   render: () => (
-    <ControlledDatePicker variant='unstyled'>
+    <ControlledDatePicker clearable variant='unstyled'>
       <DatePickerInput aria-label='Pick a date' className='relative' placeholder='Pick a date'>
-        <DatePickerField className='w-full rounded-lg border border-border bg-surface py-2.5 pr-11 pl-4 text-sm text-foreground outline-none hover:border-border-hover focus:border-blue-500 focus:ring-3 focus:ring-blue-200' />
+        <DatePickerField className='w-full rounded-lg border border-border bg-surface py-2.5 pr-18 pl-4 text-sm text-foreground outline-none hover:border-border-hover focus:border-blue-500 focus:ring-3 focus:ring-blue-200' />
+        <DatePickerClear className='absolute inset-y-0 right-11 flex items-center text-[var(--loica-muted)] hover:text-foreground' />
         <DatePickerTrigger className='absolute inset-y-0 right-0 flex items-center px-3 text-muted hover:text-foreground' />
       </DatePickerInput>
       <DatePickerCalendar className='w-72 rounded-xl border border-border bg-surface p-3 text-sm text-foreground shadow-lg'>
@@ -872,9 +908,10 @@ export const Bootstrap: Story = {
   parameters: {
     docs: {
       source: {
-        code: `<DatePicker onValueChange={handleValueChange} value={value} variant="unstyled">
+        code: `<DatePicker clearable onValueChange={handleValueChange} value={value} variant="unstyled">
   <DatePickerInput aria-label="Pick a date" className="position-relative" placeholder="Pick a date">
-    <DatePickerField className="form-control pe-5" />
+    <DatePickerField className="form-control" style={{ paddingInlineEnd: '5rem' }} />
+    <DatePickerClear className="btn btn-sm btn-outline-secondary border-0 position-absolute top-50 end-0 translate-middle-y me-5" />
     <DatePickerTrigger className="btn btn-sm btn-outline-secondary border-0 position-absolute top-50 end-0 translate-middle-y me-1" />
   </DatePickerInput>
   <DatePickerCalendar className="card shadow p-3" style={{ width: '19rem' }}>
@@ -941,9 +978,10 @@ export const Bootstrap: Story = {
     },
   },
   render: () => (
-    <ControlledDatePicker variant='unstyled'>
+    <ControlledDatePicker clearable variant='unstyled'>
       <DatePickerInput aria-label='Pick a date' className='position-relative' placeholder='Pick a date'>
-        <DatePickerField className='form-control pe-5' />
+        <DatePickerField className='form-control' style={{ paddingInlineEnd: '5rem' }} />
+        <DatePickerClear className='btn btn-sm btn-outline-secondary border-0 position-absolute top-50 end-0 translate-middle-y me-5' />
         <DatePickerTrigger className='btn btn-sm btn-outline-secondary border-0 position-absolute top-50 end-0 translate-middle-y me-1' />
       </DatePickerInput>
       <DatePickerCalendar className='card shadow p-3' style={{ width: '19rem' }}>

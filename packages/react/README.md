@@ -88,6 +88,7 @@ import '@loica-ui/react/css/input.css'
 - [Popover](https://darioegb.github.io/loica-ui/?path=/docs/components-popover--docs)
 - [ProgressBar](https://darioegb.github.io/loica-ui/?path=/docs/components-progressbar--docs)
 - [Radio](https://darioegb.github.io/loica-ui/?path=/docs/components-radio--docs)
+- [RadioCard](https://darioegb.github.io/loica-ui/?path=/docs/components-radiocard--docs)
 - [Rating](https://darioegb.github.io/loica-ui/?path=/docs/components-rating--docs)
 - [RichTextContent](https://darioegb.github.io/loica-ui/?path=/docs/components-richtextcontent--docs)
 - [RichTextEditor](https://darioegb.github.io/loica-ui/?path=/docs/components-richtexteditor--docs)

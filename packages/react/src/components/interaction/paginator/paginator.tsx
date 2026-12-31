@@ -10,7 +10,7 @@ import type { ColorScheme, ComponentProps, Shape, Size } from '../../../theme'
 import { PaginatorContext, type PaginatorLabels, type PaginatorVariant } from './paginator-context'
 import { PaginatorList } from './paginator-list'
 import styles from './paginator.module.css'
-import { getPaginatorItems } from './paginator-range'
+import { getPaginatorItems, type PaginatorEntry } from './paginator-range'
 import { usePaginatorFit } from './use-paginator-fit'
 
 export interface PaginatorChange {
@@ -205,18 +205,16 @@ export function Paginator({
   const [root, setRoot] = useState<HTMLElement | null>(null)
   const rootRef = useMemo(() => mergeRefs(ref, setRoot), [ref])
   const shown = usePaginatorFit({ current, pages: Math.max(pages, 1), root })
-  const entries = useMemo(
-    () =>
-      pages < 1
-        ? []
-        : getPaginatorItems({
-            boundaryCount: shown.boundaryCount,
-            count: pages,
-            page: current,
-            siblingCount: shown.siblingCount,
-          }),
-    [current, pages, shown.boundaryCount, shown.siblingCount],
-  )
+  const entries = useMemo((): PaginatorEntry[] => {
+    if (pages < 1) return []
+    if (shown.onlyCurrent) return [current]
+    return getPaginatorItems({
+      boundaryCount: shown.boundaryCount,
+      count: pages,
+      page: current,
+      siblingCount: shown.siblingCount,
+    })
+  }, [current, pages, shown.boundaryCount, shown.onlyCurrent, shown.siblingCount])
   const go = useCallback(
     (target: number): void => {
       if (target === current) return

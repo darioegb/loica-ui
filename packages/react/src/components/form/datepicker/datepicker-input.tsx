@@ -14,16 +14,19 @@ import {
   validateFormatDate,
 } from '../../../utils/dates'
 import type { DatePickerRootAttributes, DateRange } from './datepicker-types'
+import { DatePickerClear } from './datepicker-clear'
 import { DatePickerField } from './datepicker-field'
 import { DatePickerFormatHint } from './datepicker-format-hint'
 import { DatePickerInputContext } from './datepicker-input-context'
 import { DatePickerTrigger } from './datepicker-trigger'
 import { useDatePickerContext } from './datepicker-context'
+import { DEFAULT_DATE_PICKER_VALUE } from './datepicker-reducer'
+import { localizeFormat } from './format-letters'
 import { useDatePickerFieldProps } from './use-datepicker-field-props'
 
 export interface DatePickerInputOwnProps {
   /**
-   * The parts to show instead of the default field and button: a `DatePickerField` and a `DatePickerTrigger`, in the order you want. A `DatePickerFormatHint` among them takes the place of the default one.
+   * The parts to show instead of the default field and button: a `DatePickerField`, a `DatePickerClear` and a `DatePickerTrigger`, in the order you want. A `DatePickerFormatHint` among them takes the place of the default one.
    */
   children?: ReactNode
   /** Called with the current value when the input loses focus. */
@@ -54,7 +57,9 @@ export function DatePickerInput({
     state: {
       value: { startDate, endDate },
     },
+    clearable,
     commitTypedValue,
+    dispatch,
     displayFormat,
     inputRef,
     isPanel,
@@ -80,7 +85,6 @@ export function DatePickerInput({
       language,
     }),
   )
-  const [isButtonClick, setIsButtonClick] = useState(true)
 
   const hintId = useId()
   const fieldRef = useRef<HTMLInputElement>(null)
@@ -94,34 +98,34 @@ export function DatePickerInput({
     [commitTypedValue, endDate, startDate],
   )
 
-  // Only a complete text with a valid format commits, so there is no partial value to wait out.
-  useEffect(() => {
-    const single = currentFormat.length
-    if (![single, single * 2 + 3].includes(inputValue.length) || isButtonClick) {
-      return
-    }
+  // Only an empty text or a complete one with a valid format commits, so there is no partial value to wait out.
+  const commitText = useCallback(
+    (text: string): void => {
+      if (text === '') {
+        commitIfChanged(DEFAULT_DATE_PICKER_VALUE)
+        return
+      }
 
-    if (
-      inputValue.length === single &&
-      !isRange &&
-      validateFormatDate(inputValue, language, currentFormat)
-    ) {
-      commitIfChanged({
-        startDate: getDateFromDateString(inputValue, currentFormat),
-        endDate: null,
-      })
-    } else if (
-      inputValue.length === single * 2 + 3 &&
-      validateFormatDate(inputValue.split(' - ')[0], language, currentFormat) &&
-      validateFormatDate(inputValue.split(' - ')[1], language, currentFormat)
-    ) {
-      const [startDateString, endDateString] = inputValue.split(' - ')
-      commitIfChanged({
-        startDate: getDateFromDateString(startDateString, currentFormat),
-        endDate: getDateFromDateString(endDateString, currentFormat),
-      })
-    }
-  }, [commitIfChanged, currentFormat, inputValue, isButtonClick, isRange, language])
+      const single = currentFormat.length
+      if (text.length === single && !isRange && validateFormatDate(text, language, currentFormat)) {
+        commitIfChanged({
+          startDate: getDateFromDateString(text, currentFormat),
+          endDate: null,
+        })
+      } else if (
+        text.length === single * 2 + 3 &&
+        validateFormatDate(text.split(' - ')[0], language, currentFormat) &&
+        validateFormatDate(text.split(' - ')[1], language, currentFormat)
+      ) {
+        const [startDateString, endDateString] = text.split(' - ')
+        commitIfChanged({
+          startDate: getDateFromDateString(startDateString, currentFormat),
+          endDate: getDateFromDateString(endDateString, currentFormat),
+        })
+      }
+    },
+    [commitIfChanged, currentFormat, isRange, language],
+  )
 
   useEffect(() => {
     setInputValue(
@@ -136,15 +140,27 @@ export function DatePickerInput({
   }, [startDate, endDate, typedFormat, isRange, language])
 
   const handleButtonClick = useCallback((): void => {
-    setIsButtonClick(true)
     fieldRef.current?.focus()
     toggle()
   }, [toggle])
 
-  const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>): void => {
-    setIsButtonClick(false)
-    setInputValue(e.target.value)
-  }, [])
+  // Committed here and not in an effect, which would also run when the parent changes the value and commit the old text.
+  const handleChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>): void => {
+      setInputValue(e.target.value)
+      commitText(e.target.value)
+    },
+    [commitText],
+  )
+
+  // The button unmounts, so focus moves to the input.
+  const handleClear = useCallback((): void => {
+    setInputValue('')
+    commitIfChanged(DEFAULT_DATE_PICKER_VALUE)
+    dispatch({ type: 'CLOSE_MODAL' })
+    fieldRef.current?.focus()
+  }, [commitIfChanged, dispatch])
+
   const handleBlur = useCallback((): void => {
     onBlur?.({ startDate, endDate })
   }, [endDate, onBlur, startDate])
@@ -152,7 +168,9 @@ export function DatePickerInput({
   const singleMask = currentFormat.replace(/[a-zA-Z]/g, '#')
   const mask = isRange ? `${singleMask} - ${singleMask}` : singleMask
   const describedBy = [rest['aria-describedby'], hintId].filter(Boolean).join(' ')
-  const hint = labels.format(isRange ? `${currentFormat} - ${currentFormat}` : currentFormat)
+  const shownDate = localizeFormat(currentFormat, labels)
+  const shownFormat = isRange ? `${shownDate} - ${shownDate}` : shownDate
+  const hint = labels.format(shownFormat)
 
   const fieldProps = useDatePickerFieldProps({
     describedBy,
@@ -160,7 +178,7 @@ export function DatePickerInput({
     mask,
     onBlur: handleBlur,
     onChange: handleChange,
-    placeholder: placeholder ?? (isRange ? `${currentFormat} - ${currentFormat}` : currentFormat),
+    placeholder: placeholder ?? shownFormat,
     readOnly,
     rest,
     shape,
@@ -168,16 +186,20 @@ export function DatePickerInput({
     value: inputValue,
     variant,
   })
+  const isLocked = disabled || Boolean(readOnly)
+  const canClear = clearable && !isLocked && Boolean(startDate ?? endDate)
   const inputContext = useMemo(
     () => ({
-      disabled: disabled || Boolean(readOnly),
+      canClear,
+      disabled: isLocked,
       fieldProps,
       hint,
       hintId,
+      onClear: handleClear,
       onTriggerClick: handleButtonClick,
       setRef,
     }),
-    [disabled, fieldProps, handleButtonClick, hint, hintId, readOnly, setRef],
+    [canClear, fieldProps, handleButtonClick, handleClear, hint, hintId, isLocked, setRef],
   )
 
   if (isPanel) return null
@@ -197,6 +219,7 @@ export function DatePickerInput({
           children ?? (
             <>
               <DatePickerField />
+              <DatePickerClear />
               <DatePickerTrigger />
             </>
           )

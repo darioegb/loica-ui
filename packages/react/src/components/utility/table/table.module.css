@@ -31,6 +31,10 @@
   caption-side: bottom;
 }
 
+:global(:where([data-loica-table-head])) {
+  text-align: start;
+}
+
 :global(:where([data-loica-table] [data-align='start'])) {
   text-align: start;
 }
@@ -41,10 +45,6 @@
 
 :global(:where([data-loica-table] [data-align='end'])) {
   text-align: end;
-}
-
-:global(:where([data-loica-table-head])) {
-  text-align: start;
 }
 
 :global(:where([data-loica-table-element][data-sticky] > [data-loica-table-header] > tr > th)) {
@@ -236,7 +236,6 @@
 .striped tfoot th,
 .striped tfoot td {
   background-color: var(--loica-surface-muted);
-  text-align: start;
 }
 
 .striped tbody tr:nth-child(even) {

@@ -232,6 +232,8 @@
     "due": "Fecha de entrega",
     "duePlaceholder": "Elige una fecha",
     "visibility": "Quién puede verlo",
+    "visibilityPrivate": "Solo el responsable y el equipo",
+    "visibilityWorkspace": "Todo el espacio de trabajo",
     "notify": "Avisar al equipo por correo",
     "noDescription": "Sin descripción",
     "startsOnTrack": "El proyecto empieza en plazo y sin progreso. Puedes cambiarlo desde la lista.",

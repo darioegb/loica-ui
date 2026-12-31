@@ -12,6 +12,7 @@
   column-gap: var(--loica-space-4);
   flex-wrap: nowrap;
   font-family: var(--loica-font-family);
+  max-inline-size: 100%;
   row-gap: var(--loica-space-2);
 }
 
@@ -85,14 +86,10 @@
     column-gap: var(--loica-space-2);
   }
 
-  .list {
-    gap: 0;
-  }
-
   .page,
   .edge,
   .ellipsis {
-    min-inline-size: calc(var(--paginator-box) * 0.7);
+    min-inline-size: var(--loica-space-8);
   }
 
   .page,

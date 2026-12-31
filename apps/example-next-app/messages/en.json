@@ -232,6 +232,8 @@
     "due": "Due date",
     "duePlaceholder": "Pick a date",
     "visibility": "Who can see it",
+    "visibilityPrivate": "Only the owner and the team",
+    "visibilityWorkspace": "Everyone in the workspace",
     "notify": "Notify the team by email",
     "noDescription": "No description",
     "startsOnTrack": "The project starts on track with no progress. You can change that from the list.",

@@ -102,6 +102,7 @@ import {
   PopoverTrigger,
   ProgressBar,
   Radio,
+  RadioCard,
   RadioGroup,
   Rating,
   RichTextContent,
@@ -543,6 +544,16 @@ const entries: Entry[] = [
       </RadioGroup>
     ),
     ['Radio', 'RadioGroup'],
+  ],
+  [
+    'RadioCard',
+    () => (
+      <RadioGroup aria-label="Plan" defaultValue="a">
+        <RadioCard description="Up to 3 projects" label="A" value="a">
+          $5
+        </RadioCard>
+      </RadioGroup>
+    ),
   ],
   ['Rating', () => <Rating aria-label="Score" defaultValue={3} />],
   [

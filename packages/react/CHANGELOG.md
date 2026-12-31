@@ -1,5 +1,25 @@
 # @loica-ui/react
 
+## 1.12.0
+
+### Minor Changes
+
+- [#556](https://github.com/darioegb/loica-ui/pull/556) [`4efce2f106647d9c6c8282348758c34cbd584a5c`](https://github.com/darioegb/loica-ui/commit/4efce2f106647d9c6c8282348758c34cbd584a5c) Thanks [@darioegb](https://github.com/darioegb)! - New `clearable` prop of the `DatePicker`: a button next to the one of the calendar that clears the value and gives the focus back to the field. It shows only while there is a value and the field is not `disabled` or `readOnly`, and its name is the new `datePicker.clear` text of the `LocaleProvider`. In a `DatePickerInput` with its own parts, place it with the new `DatePickerClear`.
+
+- [#561](https://github.com/darioegb/loica-ui/pull/561) [`d863f76e0bba9fe8d02c84907c638fdb06d83a73`](https://github.com/darioegb/loica-ui/commit/d863f76e0bba9fe8d02c84907c638fdb06d83a73) Thanks [@darioegb](https://github.com/darioegb)! - The format of the date that the `DatePicker` shows in the placeholder and reads to screen readers can use the letters of the language, with the new `formatDay`, `formatMonth` and `formatYear` texts of `datePicker` in the `LocaleProvider`. The bundled languages have them, so with their messages the placeholder changes: `dd/mm/aaaa` in Spanish and Portuguese, `jj/mm/aaaa` in French, `gg/mm/aaaa` in Italian and `TT.MM.JJJJ` in German. `displayFormat` still takes `dd`, `mm` and `yyyy`, and a `placeholder` of your own is not touched.
+
+- [#562](https://github.com/darioegb/loica-ui/pull/562) [`40cdaad5a247f61e1d1a5a1cfab206876f572684`](https://github.com/darioegb/loica-ui/commit/40cdaad5a247f61e1d1a5a1cfab206876f572684) Thanks [@darioegb](https://github.com/darioegb)! - New `RadioCard` component: an option of a `RadioGroup` as a card, for a choice that needs more than a word, such as a shipping method or a plan. It has a `label`, a `description` and room at the end for a price, and a press anywhere on it chooses it. It holds a native radio, so the keyboard, the forms and the value of the `RadioGroup` work as they do with a `Radio`.
+
+### Patch Changes
+
+- [#556](https://github.com/darioegb/loica-ui/pull/556) [`4efce2f106647d9c6c8282348758c34cbd584a5c`](https://github.com/darioegb/loica-ui/commit/4efce2f106647d9c6c8282348758c34cbd584a5c) Thanks [@darioegb](https://github.com/darioegb)! - `DatePicker` clears its value when the user empties the field: it calls `onValueChange` with `{ startDate: null, endDate: null }`. Before, the field looked empty but the form kept the previous date and sent it. If your handler assumed that `startDate` was never `null` again after a date was chosen, it can now get it.
+
+- [#556](https://github.com/darioegb/loica-ui/pull/556) [`4efce2f106647d9c6c8282348758c34cbd584a5c`](https://github.com/darioegb/loica-ui/commit/4efce2f106647d9c6c8282348758c34cbd584a5c) Thanks [@darioegb](https://github.com/darioegb)! - `DatePicker` no longer calls `onValueChange` with the date the user typed when the parent changes the value after it, such as the `reset()` of a form or a "Clear" button outside the field. Before, the old date came back into the form.
+
+- [#559](https://github.com/darioegb/loica-ui/pull/559) [`e34b1cd76d4109bae2583a92dc6abaa03ef7f7c4`](https://github.com/darioegb/loica-ui/commit/e34b1cd76d4109bae2583a92dc6abaa03ef7f7c4) Thanks [@darioegb](https://github.com/darioegb)! - The buttons of the `Paginator` are easier to press on a narrow screen. Below `40rem` they shrank to 22 px (`sm`) and 28 px (`md`) with no space between them; now they are at least 32 px wide in every size and keep their gap, and the row shows fewer pages to make room. When not even the ellipses fit it shows only the current page between the buttons, and a `Paginator` inside a flex container no longer grows past it.
+
+- [#557](https://github.com/darioegb/loica-ui/pull/557) [`c2f608b6457254fa155d9ac334d84e8ef51dc611`](https://github.com/darioegb/loica-ui/commit/c2f608b6457254fa155d9ac334d84e8ef51dc611) Thanks [@darioegb](https://github.com/darioegb)! - `TableHead` follows its `align`. The rule that starts the text of a head came after the ones of `align` and won over them, so `align="center"` and `align="end"` did nothing, and in the `striped` variant they did nothing in the cells of the footer either. A head or a footer cell that already had `align` now moves to that side, over the cells of its column.
+
 ## 1.11.0
 
 ### Minor Changes

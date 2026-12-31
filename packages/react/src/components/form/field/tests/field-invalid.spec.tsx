@@ -9,6 +9,7 @@ import { Input } from '../../input'
 import { NumberInput } from '../../numberinput'
 import { PinInput } from '../../pininput'
 import { RadioGroup, Radio } from '../../radio'
+import { RadioCard } from '../../radiocard'
 import { Rating } from '../../rating'
 import { RichTextEditor } from '../../richtexteditor'
 import { SegmentedControl } from '../../segmentedcontrol'
@@ -37,6 +38,14 @@ const controls: [string, () => ReactNode][] = [
     () => (
       <RadioGroup>
         <Radio value="a" />
+      </RadioGroup>
+    ),
+  ],
+  [
+    'RadioGroup of RadioCard',
+    () => (
+      <RadioGroup>
+        <RadioCard label="A" value="a" />
       </RadioGroup>
     ),
   ],
